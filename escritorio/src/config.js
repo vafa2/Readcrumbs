@@ -12,5 +12,5 @@
 // ============================================================================
 
 module.exports = {
-  SERVIDOR_PUBLICADO: "https://shiori.onrender.com",
+  SERVIDOR_PUBLICADO: "https://readcrumbs-cakz.onrender.com",
 };

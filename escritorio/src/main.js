@@ -45,7 +45,7 @@ function elegirServidor() {
   return SERVIDOR_PUBLICADO;
 }
 
-const ORIGEN = new URL(elegirServidor()).origin; // "https://shiori.onrender.com"
+const ORIGEN = new URL(elegirServidor()).origin; // "https://readcrumbs-cakz.onrender.com"
 
 if (app.isPackaged && !ORIGEN.startsWith("https://")) {
   // Sin HTTPS la cookie de sesión viajaría sin cifrar. Mejor no arrancar.
