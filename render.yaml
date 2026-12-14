@@ -3,7 +3,7 @@
 # Paso a paso en docs/05-publicar-en-internet.md
 services:
   - type: web
-    name: shiori
+    name: readcrumbs
     runtime: python
     plan: free
     buildCommand: pip install -r backend/requirements.txt
