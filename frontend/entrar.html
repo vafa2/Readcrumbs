@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · Shiori</title>
+  <meta name="description" content="Entra en Shiori o crea tu cuenta para empezar tu cuaderno de lecturas.">
+  <!-- noindex: esta página no debe aparecer en Google. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f1f0ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161a19" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+  <link rel="manifest" href="/assets/site.webmanifest">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/entrar.css">
+  <!-- type="module" permite usar import/export entre archivos JS y hace
+       que el script espere a que el HTML esté cargado. -->
+  <script type="module" src="/assets/js/entrar.js"></script>
+</head>
+<body class="acceso">
+  <a class="saltar" href="#contenido">Saltar al formulario</a>
+
+  <!-- Columna izquierda: decorativa, con una cita del Quijote. -->
+  <aside class="acceso__lamina" aria-label="Cita">
+    <a class="marca" href="/" aria-label="Shiori, inicio">
+      <span class="cinta" aria-hidden="true"></span>
+      <span class="marca__kanji" aria-hidden="true">栞</span>
+      <span class="marca__nombre">Shiori</span>
+    </a>
+    <span class="acceso__kanji" aria-hidden="true">栞</span>
+    <figure class="acceso__cita">
+      <blockquote>
+        <p>El que lee mucho y anda mucho, ve mucho y sabe mucho.</p>
+      </blockquote>
+      <figcaption class="versalitas">Miguel de Cervantes · <cite>Don Quijote</cite>, II, 25</figcaption>
+    </figure>
+  </aside>
+
+  <main id="contenido" class="acceso__hoja">
+    <a class="marca acceso__marca-movil" href="/" aria-label="Shiori, inicio">
+      <span class="cinta" aria-hidden="true"></span>
+      <span class="marca__kanji" aria-hidden="true">栞</span>
+      <span class="marca__nombre">Shiori</span>
+    </a>
+
+    <!-- Pestañas. role="tablist", role="tab" y aria-selected le dicen a los
+         lectores de pantalla que son pestañas y cuál está activa. -->
+    <div class="pestanas" role="tablist" aria-label="Entrar o crear cuenta">
+      <button type="button" class="pestanas__boton" role="tab" id="tab-entrar" aria-controls="panel-entrar" aria-selected="true">Entrar</button>
+      <button type="button" class="pestanas__boton" role="tab" id="tab-crear" aria-controls="panel-crear" aria-selected="false" tabindex="-1">Crear cuenta</button>
+    </div>
+
+    <!-- Formulario: entrar ---------------------------------------------- -->
+    <section id="panel-entrar" class="panel" role="tabpanel" aria-labelledby="tab-entrar">
+      <h1 class="panel__titulo">Hola otra vez.</h1>
+      <p class="panel__entrada">Tu cuaderno está donde lo dejaste.</p>
+
+      <!-- novalidate: las comprobaciones las hace nuestro JavaScript para
+           mostrar mensajes en español y con el mismo estilo. -->
+      <form id="form-entrar" class="formulario" novalidate>
+        <div class="campo">
+          <label for="entrar-usuario">Email o nombre de usuario</label>
+          <input class="entrada" id="entrar-usuario" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="entrar-usuario-error">
+          <p class="error-campo" id="entrar-usuario-error"></p>
+        </div>
+
+        <div class="campo">
+          <label for="entrar-clave">Contraseña</label>
+          <div class="clave">
+            <input class="entrada" id="entrar-clave" name="password" type="password" autocomplete="current-password" required aria-describedby="entrar-clave-error">
+            <button type="button" class="clave__ver" aria-controls="entrar-clave" aria-pressed="false">Mostrar</button>
+          </div>
+          <p class="error-campo" id="entrar-clave-error"></p>
+        </div>
+
+        <!-- role="alert": el lector de pantalla lee el mensaje en cuanto aparece. -->
+        <p class="aviso" role="alert"></p>
+
+        <button class="boton formulario__enviar" type="submit">Entrar</button>
+      </form>
+    </section>
+
+    <!-- Formulario: crear cuenta ----------------------------------------- -->
+    <section id="panel-crear" class="panel" role="tabpanel" aria-labelledby="tab-crear" hidden>
+      <h1 class="panel__titulo">Empieza tu cuaderno.</h1>
+      <p class="panel__entrada">Solo necesitas un email. Lo que apuntes aquí no lo ve nadie más.</p>
+
+      <form id="form-crear" class="formulario" novalidate>
+        <div class="campo">
+          <label for="crear-nombre">Cómo te llamas <span class="opcional">(opcional)</span></label>
+          <input class="entrada" id="crear-nombre" name="display_name" autocomplete="name" maxlength="60">
+        </div>
+
+        <div class="campo">
+          <label for="crear-usuario">Nombre de usuario</label>
+          <input class="entrada" id="crear-usuario" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="30" pattern="[a-zA-Z0-9_.]{3,30}" required aria-describedby="crear-usuario-ayuda crear-usuario-error">
+          <p class="campo__ayuda" id="crear-usuario-ayuda">De 3 a 30 caracteres: letras sin tilde, números, punto o guion bajo.</p>
+          <p class="error-campo" id="crear-usuario-error"></p>
+        </div>
+
+        <div class="campo">
+          <label for="crear-email">Email</label>
+          <input class="entrada" id="crear-email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required aria-describedby="crear-email-error">
+          <p class="error-campo" id="crear-email-error"></p>
+        </div>
+
+        <div class="campo">
+          <label for="crear-clave">Contraseña</label>
+          <div class="clave">
+            <input class="entrada" id="crear-clave" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="crear-clave-ayuda crear-clave-error">
+            <button type="button" class="clave__ver" aria-controls="crear-clave" aria-pressed="false">Mostrar</button>
+          </div>
+          <p class="campo__ayuda" id="crear-clave-ayuda">Al menos 8 caracteres. Una frase que recuerdes es mejor que una palabra rara.</p>
+          <p class="error-campo" id="crear-clave-error"></p>
+        </div>
+
+        <p class="aviso" role="alert"></p>
+
+        <button class="boton formulario__enviar" type="submit">Crear cuenta</button>
+        <p class="formulario__legal">
+          Al crear la cuenta aceptas cómo se tratan tus datos, explicado en
+          <a class="enlace" href="/privacidad">privacidad</a>.
+        </p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

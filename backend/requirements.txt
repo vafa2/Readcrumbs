@@ -1,0 +1,8 @@
+# Dependencias de Python del backend. Se instalan con:
+#   pip install -r backend/requirements.txt
+fastapi==0.168.1          # el framework web: define las rutas de la API
+uvicorn[standard]==0.57.0 # el servidor que ejecuta la app de FastAPI
+psycopg[binary]==3.3.10   # el "driver": la librería que habla con Postgres
+python-dotenv==1.2.4      # lee variables de configuración del fichero .env
+argon2-cffi==25.1.0       # convierte contraseñas en "hashes" seguros (nunca se guardan tal cual)
+email-validator==2.4.0    # comprueba que un email tiene un formato válido

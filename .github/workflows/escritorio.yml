@@ -1,0 +1,63 @@
+# ============================================================================
+# Publicar una versión de la app de escritorio de Shiori
+# ----------------------------------------------------------------------------
+# GitHub Actions es un servicio de GitHub que ejecuta tareas en sus propios
+# ordenadores cuando pasa algo en el repositorio. Este archivo le dice:
+#
+#   "Cuando suba una etiqueta que empiece por v (v1.0.0, v1.2.3...),
+#    coge un Windows, compila el instalador de Shiori y publícalo en
+#    GitHub Releases."
+#
+# La app instalada en cada ordenador mira esa página de Releases para saber
+# si hay versión nueva. Paso a paso en docs/07-app-de-escritorio.md
+# ============================================================================
+
+name: App de escritorio
+
+on:
+  push:
+    tags: ["v*"]
+
+# Permiso para crear la versión (release) en el repositorio.
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: escritorio
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: escritorio/package-lock.json
+
+      # Si la etiqueta es v1.2.0 pero package.json dice 1.1.0, la app no se
+      # daría cuenta de que hay versión nueva. Mejor parar aquí.
+      - name: Comprobar que la etiqueta coincide con la versión
+        shell: bash
+        run: |
+          VERSION="v$(node -p "require('./package.json').version")"
+          if [ "$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::La etiqueta es $GITHUB_REF_NAME pero package.json dice $VERSION. Cambia una de las dos."
+            exit 1
+          fi
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      # electron-builder crea Shiori-Setup.exe y latest.yml y los sube a un
+      # borrador de release. GITHUB_TOKEN es una contraseña temporal que
+      # GitHub da a esta tarea; no hay que crear nada.
+      - name: Compilar y publicar
+        run: npm run publicar
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

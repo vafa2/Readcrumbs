@@ -1,0 +1,24 @@
+# Configuración para publicar Shiori en Render (https://render.com) con un clic.
+# Render lee este fichero al conectar el repositorio ("Blueprint").
+# Paso a paso en docs/05-publicar-en-internet.md
+services:
+  - type: web
+    name: shiori
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /robots.txt
+    envVars:
+      - key: DATABASE_URL
+        sync: false          # el valor lo pegas tú en el panel (viene de Neon)
+      - key: SITE_URL
+        sync: false          # p. ej. https://shiori.onrender.com
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: TRUST_PROXY
+        value: "true"        # Render pone un proxy delante: ver ratelimit.py
+      - key: ALLOW_SIGNUPS
+        value: "true"
+      - key: GOOGLE_VERIFICATION_FILE
+        sync: false          # lo rellenas cuando des de alta la web en Google Search Console

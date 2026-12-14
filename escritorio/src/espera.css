@@ -1,0 +1,139 @@
+/* =========================================================================
+   Shiori escritorio · pantalla de espera
+   -------------------------------------------------------------------------
+   Lo que se ve unos segundos al abrir la app, o si no hay conexión. Usa los
+   mismos colores y letras que la web (frontend/assets/css/base.css), en
+   versión reducida: esta página va dentro de la app y no puede depender
+   del servidor para tener estilo.
+   ========================================================================= */
+
+@font-face {
+  font-family: "Newsreader";
+  font-weight: 300 700;
+  src: url("fuentes/newsreader-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Instrument Sans";
+  font-weight: 400 600;
+  src: url("fuentes/instrument-sans-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Shippori Mincho";
+  font-weight: 500;
+  src: url("fuentes/shippori-mincho-shiori.woff2") format("woff2");
+  unicode-range: U+681E;
+}
+
+:root {
+  --papel: #f1f0ea;
+  --tinta: #1d2422;
+  --tinta-2: #4b5450;
+  --tinta-3: #636c67;
+  --hilo: #d2d2c6;
+  --akane: #a2443a;
+  --akane-hondo: #7d3229;
+  --letra-libro: "Newsreader", "Palatino Linotype", Georgia, serif;
+  --letra-ui: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --letra-kanji: "Shippori Mincho", "Yu Mincho", serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papel: #161a19;
+    --tinta: #e7e5dc;
+    --tinta-2: #b9bbb2;
+    --tinta-3: #959b95;
+    --hilo: #2f3634;
+    --akane: #d77a6c;
+    --akane-hondo: #e89a8d;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--letra-ui);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.espera {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  max-width: 26rem;
+  padding: 4.5rem 1.75rem 2rem;
+  text-align: center;
+}
+
+/* La cinta marcapáginas, colgando sobre el nombre. */
+.cinta {
+  --ancho-cinta: 0.875rem;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--ancho-cinta);
+  height: 3.25rem;
+  margin-left: calc(var(--ancho-cinta) / -2);
+  background: var(--akane);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--ancho-cinta) * 0.6), 0 100%);
+  transform-origin: top;
+  animation: cinta 1.6s cubic-bezier(.2, .7, .2, 1) infinite alternate;
+}
+@keyframes cinta {
+  from { transform: scaleY(0.55); }
+  to   { transform: scaleY(1); }
+}
+.en-pausa .cinta { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cinta { animation: none; }
+}
+
+.espera__kanji {
+  margin: 0;
+  font: 500 3rem / 1 var(--letra-kanji);
+  color: var(--tinta-3);
+}
+
+.espera__nombre {
+  margin: 0 0 1.25rem;
+  font: 500 2rem / 1.1 var(--letra-libro);
+  letter-spacing: 0.01em;
+}
+
+.espera__mensaje {
+  margin: 0;
+  font: italic 400 1.1875rem / 1.4 var(--letra-libro);
+}
+
+.espera__detalle {
+  margin: 0.35rem 0 0;
+  min-height: 2.6em; /* reserva el hueco para que nada salte al cambiar el texto */
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--tinta-2);
+}
+
+.boton {
+  margin-top: 1rem;
+  min-height: 2.75rem;
+  padding: 0 1.75rem;
+  border: 1px solid var(--tinta);
+  border-radius: 2px;
+  background: var(--tinta);
+  color: var(--papel);
+  font: 500 0.9375rem / 1 var(--letra-ui);
+  cursor: pointer;
+  transition: background-color .2s, border-color .2s;
+}
+.boton:hover { background: var(--akane-hondo); border-color: var(--akane-hondo); }
+.boton:focus-visible { outline: 2px solid var(--akane); outline-offset: 3px; }
+.boton[hidden] { display: none; }

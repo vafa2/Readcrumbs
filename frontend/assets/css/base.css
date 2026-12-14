@@ -1,0 +1,466 @@
+/* =========================================================================
+   Shiori · estilos comunes a todas las páginas
+   -------------------------------------------------------------------------
+   Orden del archivo:
+     1. Tipografías (@font-face)
+     2. Variables de diseño (colores, tipos, espacios) y modo oscuro
+     3. Reset mínimo y estilos base de HTML
+     4. Piezas reutilizables: cinta, botones, enlaces, campos, cabecera, pie
+   ========================================================================= */
+
+
+/* 1. Tipografías ----------------------------------------------------------
+   Las fuentes están dentro del proyecto (carpeta /fonts) en vez de cargarse
+   desde Google: la web va más rápida y no se envía la IP de cada visitante
+   a terceros (algo que el RGPD europeo mira con lupa).
+   "unicode-range" hace que el navegador solo descargue el archivo
+   "latin-ext" si la página contiene letras como ł, ő o ș. */
+
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../fonts/newsreader-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../fonts/newsreader-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../fonts/newsreader-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../fonts/newsreader-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("../fonts/instrument-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("../fonts/instrument-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Este archivo solo contiene un carácter: 栞 (shiori). Pesa 1 KB. */
+@font-face {
+  font-family: "Shippori Mincho";
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url("../fonts/shippori-mincho-shiori.woff2") format("woff2");
+  unicode-range: U+681E;
+}
+
+
+/* 2. Variables de diseño --------------------------------------------------
+   Las "custom properties" (--nombre) son variables de CSS. Se definen una
+   vez aquí y se usan en todo el sitio con var(--nombre). Cambiar un color
+   en este bloque lo cambia en todas las páginas.
+
+   La paleta sale de tintes tradicionales japoneses, apagados a propósito:
+     papel   -> washi, papel de fibra con un punto verdoso, no crema
+     tinta   -> sumi, negro de tinta con un matiz verde
+     akane   -> rojo de raíz de rubia; es el color de la cinta marcapáginas
+     aiiro   -> índigo; estado "Quiero leer"
+     matcha  -> verde té; estado "Leyendo"
+     kincha  -> ocre dorado; estado "Leído" y notas */
+
+:root {
+  --papel: #f1f0ea;
+  --papel-hondo: #e6e5dc;
+  --papel-alto: #f8f7f3;
+  --tinta: #1d2422;
+  --tinta-2: #4b5450;
+  --tinta-3: #636c67;
+  --hilo: #d2d2c6;
+  --hilo-fuerte: #b5b6a9;
+
+  --akane: #a2443a;
+  --akane-hondo: #7d3229;
+  --aiiro: #3d5266;
+  --matcha: #586a42;
+  --kincha: #9a7128;
+
+  /* Tipos de letra. Si una fuente no carga, se usa la siguiente de la lista. */
+  --letra-libro: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --letra-ui: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --letra-kanji: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
+
+  /* Escala tipográfica fluida: clamp(mínimo, ideal, máximo).
+     El tamaño crece con el ancho de la pantalla sin saltos bruscos. */
+  --t-0: 0.8125rem;
+  --t-1: 0.9375rem;
+  --t-2: 1.0625rem;
+  --t-3: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --t-4: clamp(1.6rem, 1.3rem + 1.4vw, 2.25rem);
+  --t-5: clamp(2.4rem, 1.6rem + 3.6vw, 4.6rem);
+
+  /* Espaciado: cada paso es aproximadamente 1,5 veces el anterior. */
+  --e-1: 0.25rem;
+  --e-2: 0.5rem;
+  --e-3: 0.75rem;
+  --e-4: 1.125rem;
+  --e-5: 1.75rem;
+  --e-6: 2.75rem;
+  --e-7: 4.25rem;
+  --e-8: 6.5rem;
+
+  --ancho: 72rem;          /* ancho máximo del contenido */
+  --radio: 2px;            /* esquinas casi rectas, como el papel cortado */
+  --curva: cubic-bezier(.2, .7, .2, 1);
+
+  color-scheme: light dark;
+}
+
+/* Modo oscuro automático: si el sistema del visitante está en oscuro,
+   se cambian solo los valores de las variables; el resto del CSS no se toca. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papel: #161a19;
+    --papel-hondo: #1e2322;
+    --papel-alto: #1b201f;
+    --tinta: #e7e5dc;
+    --tinta-2: #b9bbb2;
+    --tinta-3: #959b95;
+    --hilo: #2f3634;
+    --hilo-fuerte: #46504d;
+
+    --akane: #d77a6c;
+    --akane-hondo: #e89a8d;
+    --aiiro: #93a9bf;
+    --matcha: #a3b78a;
+    --kincha: #d3aa5e;
+  }
+}
+
+
+/* 3. Reset y base ---------------------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--papel);
+  color: var(--tinta);
+  font-family: var(--letra-ui);
+  font-size: var(--t-2);
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  /* Grano de papel muy suave, dibujado con un filtro SVG (sin imágenes). */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0 0.13 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+main { flex: 1; }
+
+/* El atributo hidden de HTML siempre gana, aunque una clase diga display:grid. */
+[hidden] { display: none !important; }
+
+img, svg { display: block; max-width: 100%; }
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--letra-libro);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  /* Newsreader ajusta el dibujo de la letra al tamaño (eje "opsz"). */
+  font-optical-sizing: auto;
+  text-wrap: balance;
+}
+
+p { margin: 0; text-wrap: pretty; }
+
+a { color: inherit; }
+
+::selection { background: color-mix(in srgb, var(--akane) 28%, transparent); }
+
+/* Contorno visible al navegar con teclado (Tab). Nunca se quita: es
+   la forma en que una persona sin ratón sabe dónde está. */
+:focus-visible {
+  outline: 2px solid var(--akane);
+  outline-offset: 3px;
+  border-radius: var(--radio);
+}
+
+/* Texto solo para lectores de pantalla (invisible en pantalla). */
+.solo-lector {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Enlace "Saltar al contenido": aparece solo al pulsar Tab al entrar. */
+.saltar {
+  position: absolute;
+  left: var(--e-4);
+  top: -4rem;
+  z-index: 10;
+  padding: var(--e-2) var(--e-4);
+  background: var(--tinta);
+  color: var(--papel);
+  font-size: var(--t-1);
+  text-decoration: none;
+}
+.saltar:focus { top: var(--e-3); }
+
+/* Si la persona ha pedido al sistema menos animaciones, se respetan. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.envoltura {
+  width: min(100% - 2 * var(--e-5), var(--ancho));
+  margin-inline: auto;
+}
+
+/* Versalitas: mayúsculas pequeñas y espaciadas, como en los índices de
+   los libros. Se usan para etiquetas y datos secundarios. */
+.versalitas {
+  font-family: var(--letra-ui);
+  font-size: var(--t-0);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tinta-3);
+}
+
+
+/* 4. Piezas reutilizables ------------------------------------------------- */
+
+/* La cinta: el motivo de toda la identidad. Es un rectángulo estrecho con
+   el extremo cortado en "cola de golondrina", como la cinta de tela que
+   llevan cosida algunos libros de tapa dura. clip-path recorta la forma. */
+.cinta {
+  --ancho-cinta: 0.875rem;
+  --largo-cinta: 3.25rem;
+  --color-cinta: var(--akane);
+  display: block;
+  width: var(--ancho-cinta);
+  height: var(--largo-cinta);
+  background: var(--color-cinta);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--ancho-cinta) * 0.6), 0 100%);
+}
+
+/* Botones ------------------------------------------------------------------ */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-2);
+  min-height: 2.75rem;            /* 44 px: tamaño táctil mínimo recomendado */
+  padding: 0 var(--e-5);
+  border: 1px solid var(--tinta);
+  border-radius: var(--radio);
+  background: var(--tinta);
+  color: var(--papel);
+  font: 500 var(--t-1) / 1 var(--letra-ui);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .2s var(--curva), border-color .2s var(--curva), color .2s var(--curva);
+}
+.boton:hover { background: var(--akane-hondo); border-color: var(--akane-hondo); }
+@media (prefers-color-scheme: dark) {
+  .boton:hover { background: var(--akane); border-color: var(--akane); color: #161a19; }
+}
+.boton[disabled], .boton[aria-busy="true"] { opacity: .6; cursor: progress; }
+
+.boton--hueco {
+  background: transparent;
+  color: var(--tinta);
+  border-color: var(--hilo-fuerte);
+}
+.boton--hueco:hover { background: transparent; color: var(--akane-hondo); border-color: var(--akane); }
+@media (prefers-color-scheme: dark) {
+  .boton--hueco:hover { background: transparent; color: var(--akane); }
+}
+
+.boton--peligro {
+  background: transparent;
+  color: var(--akane-hondo);
+  border-color: color-mix(in srgb, var(--akane) 50%, transparent);
+}
+.boton--peligro:hover { background: var(--akane-hondo); color: var(--papel); }
+
+/* Enlace con subrayado fino que se vuelve color cinta al pasar el ratón. */
+.enlace {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  text-decoration-color: var(--hilo-fuerte);
+  transition: text-decoration-color .2s, color .2s;
+}
+.enlace:hover { color: var(--akane-hondo); text-decoration-color: currentColor; }
+@media (prefers-color-scheme: dark) { .enlace:hover { color: var(--akane); } }
+
+/* Campos de formulario ------------------------------------------------------ */
+.campo { display: grid; gap: var(--e-2); }
+.campo > label, .campo__etiqueta {
+  font-size: var(--t-1);
+  font-weight: 500;
+  color: var(--tinta);
+}
+.campo__ayuda { font-size: var(--t-0); color: var(--tinta-3); }
+
+.entrada {
+  width: 100%;
+  min-height: 2.875rem;
+  padding: var(--e-2) var(--e-3);
+  border: 1px solid var(--hilo-fuerte);
+  border-radius: var(--radio);
+  background: var(--papel-alto);
+  color: var(--tinta);
+  font: 400 var(--t-2) / 1.4 var(--letra-ui);
+  transition: border-color .15s, box-shadow .15s;
+}
+.entrada::placeholder { color: var(--tinta-3); opacity: .8; }
+.entrada:hover { border-color: var(--tinta-3); }
+.entrada:focus { outline: none; border-color: var(--tinta); box-shadow: 0 0 0 3px color-mix(in srgb, var(--akane) 22%, transparent); }
+.entrada[aria-invalid="true"] { border-color: var(--akane); }
+textarea.entrada { min-height: 8rem; resize: vertical; font-family: var(--letra-libro); font-size: var(--t-2); line-height: 1.55; }
+select.entrada {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23636c67' stroke-width='1.5'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .85rem center;
+}
+
+/* Mensajes de error/éxito dentro de formularios. */
+.aviso {
+  display: flex;
+  gap: var(--e-3);
+  padding: var(--e-3) var(--e-4);
+  border-left: 3px solid var(--akane);
+  background: color-mix(in srgb, var(--akane) 8%, var(--papel));
+  color: var(--tinta);
+  font-size: var(--t-1);
+}
+.aviso:empty { display: none; }
+.aviso--bien { border-left-color: var(--matcha); background: color-mix(in srgb, var(--matcha) 10%, var(--papel)); }
+.error-campo { color: var(--akane-hondo); font-size: var(--t-0); }
+.error-campo:empty { display: none; }
+@media (prefers-color-scheme: dark) { .error-campo { color: var(--akane); } }
+
+/* Cabecera ------------------------------------------------------------------ */
+.cabecera {
+  position: relative;
+  padding-block: var(--e-5) var(--e-4);
+}
+.cabecera__fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-4);
+}
+
+/* Marca: el kanji 栞 seguido del nombre. La cinta cuelga del borde
+   superior de la pantalla justo encima del kanji. */
+.marca {
+  position: relative;
+  isolation: isolate;     /* la cinta (z-index -1) queda detrás del texto pero delante del fondo */
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--e-3);
+  color: var(--tinta);
+  text-decoration: none;
+}
+.marca__kanji {
+  font-family: var(--letra-kanji);
+  font-size: 1.9rem;
+  line-height: 1;
+  font-weight: 500;
+}
+.marca__nombre {
+  font-family: var(--letra-libro);
+  font-size: 1.3rem;
+  letter-spacing: 0.02em;
+}
+.marca .cinta {
+  position: absolute;
+  left: 0.55rem;
+  top: calc(-1 * var(--e-5) - 2px);
+  --ancho-cinta: 0.6rem;
+  --largo-cinta: 1.9rem;
+  transform-origin: top center;
+  transition: height .35s var(--curva);
+  z-index: -1;
+}
+.marca:hover .cinta { --largo-cinta: 2.4rem; }
+
+.navegacion {
+  display: flex;
+  align-items: center;
+  gap: var(--e-5);
+  font-size: var(--t-1);
+}
+.navegacion a:not(.boton) { text-decoration: none; color: var(--tinta-2); }
+.navegacion a:not(.boton):hover { color: var(--tinta); text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+.navegacion .boton { min-height: 2.5rem; padding-inline: var(--e-4); }
+
+/* Pie: tratado como el colofón de un libro (la nota final que cuenta
+   con qué letra y dónde se imprimió). */
+.colofon {
+  margin-top: var(--e-8);
+  padding-block: var(--e-6) var(--e-5);
+  border-top: 1px solid var(--hilo);
+  font-size: var(--t-0);
+  color: var(--tinta-3);
+}
+.colofon__fila {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--e-4);
+}
+.colofon a { color: var(--tinta-2); }
+.colofon__texto { max-width: 34rem; font-family: var(--letra-libro); font-style: italic; font-size: var(--t-1); }
+
+@media (max-width: 40rem) {
+  .navegacion { gap: var(--e-4); }
+  .navegacion__secundario { display: none; }
+}

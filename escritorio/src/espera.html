@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <!-- Esta página va dentro de la app y no carga nada de fuera: su propia
+       política de seguridad solo permite sus archivos. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'">
+  <title>Shiori</title>
+  <link rel="stylesheet" href="espera.css">
+  <script src="espera.js" defer></script>
+</head>
+<body>
+  <main class="espera">
+    <span class="cinta" aria-hidden="true"></span>
+    <p class="espera__kanji" aria-hidden="true">栞</p>
+    <h1 class="espera__nombre">Shiori</h1>
+    <!-- role="status": los lectores de pantalla leen el mensaje cuando cambia. -->
+    <div role="status">
+      <p class="espera__mensaje" id="mensaje">Abriendo tu cuaderno…</p>
+      <p class="espera__detalle" id="detalle"></p>
+    </div>
+    <button class="boton" id="reintentar" type="button" hidden>Reintentar</button>
+  </main>
+</body>
+</html>

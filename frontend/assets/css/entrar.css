@@ -1,0 +1,132 @@
+/* =========================================================================
+   Shiori · entrar y crear cuenta (entrar.html)
+   Dos columnas como un libro abierto: a la izquierda una lámina con una
+   cita, a la derecha la hoja con el formulario. En móvil, solo la hoja.
+   ========================================================================= */
+
+.acceso {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  min-height: 100dvh;
+}
+
+/* Lámina izquierda ---------------------------------------------------------- */
+.acceso__lamina {
+  /* sticky: la lámina se queda quieta ocupando la pantalla aunque el
+     formulario sea más largo y haya que bajar. */
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--e-5) var(--e-6) var(--e-6);
+  background: var(--papel-hondo);
+  border-right: 1px solid var(--hilo);
+  overflow: hidden;
+}
+
+/* Un 栞 enorme y casi transparente, como una marca de agua del papel. */
+.acceso__kanji {
+  position: absolute;
+  right: -0.08em;
+  top: 50%;
+  translate: 0 -55%;
+  font-family: var(--letra-kanji);
+  font-size: clamp(16rem, 32vw, 30rem);
+  line-height: 1;
+  color: var(--tinta);
+  opacity: .055;
+  pointer-events: none;
+  user-select: none;
+}
+
+.acceso__cita { position: relative; margin: 0; max-width: 24rem; }
+.acceso__cita blockquote { margin: 0 0 var(--e-4); }
+.acceso__cita p {
+  font-family: var(--letra-libro);
+  font-style: italic;
+  font-size: var(--t-4);
+  line-height: 1.25;
+  font-weight: 350;
+}
+.acceso__cita p::before { content: "«"; }
+.acceso__cita p::after { content: "»"; }
+.acceso__cita cite { font-style: normal; }
+.acceso__cita figcaption { color: var(--tinta-2); }
+
+/* Hoja derecha -------------------------------------------------------------- */
+.acceso__hoja {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: var(--e-7) var(--e-5);
+}
+.acceso__marca-movil { display: none; }
+
+/* Pestañas: dos palabras subrayadas; la activa lleva la cinta debajo. */
+.pestanas {
+  display: flex;
+  gap: var(--e-5);
+  margin-bottom: var(--e-6);
+  border-bottom: 1px solid var(--hilo);
+}
+.pestanas__boton {
+  position: relative;
+  padding: var(--e-2) 0 var(--e-3);
+  border: 0;
+  background: none;
+  color: var(--tinta-3);
+  font: 500 var(--t-1) / 1.2 var(--letra-ui);
+  letter-spacing: 0.01em;
+  cursor: pointer;
+}
+.pestanas__boton:hover { color: var(--tinta); }
+.pestanas__boton[aria-selected="true"] { color: var(--tinta); }
+.pestanas__boton[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--akane);
+}
+
+.panel__titulo { font-size: var(--t-4); }
+.panel__entrada { margin-top: var(--e-2); color: var(--tinta-2); }
+
+.formulario { display: grid; gap: var(--e-5); margin-top: var(--e-6); }
+.formulario__enviar { width: 100%; margin-top: var(--e-2); }
+.formulario__legal { font-size: var(--t-0); color: var(--tinta-3); }
+.opcional { font-weight: 400; color: var(--tinta-3); }
+
+/* Campo de contraseña con botón "Mostrar" dentro. */
+.clave { position: relative; }
+.clave .entrada { padding-right: 5.5rem; }
+.clave__ver {
+  position: absolute;
+  top: 50%;
+  right: var(--e-2);
+  translate: 0 -50%;
+  min-height: 2.25rem;
+  padding: 0 var(--e-3);
+  border: 0;
+  border-radius: var(--radio);
+  background: none;
+  color: var(--tinta-2);
+  font: 500 var(--t-0) / 1 var(--letra-ui);
+  cursor: pointer;
+}
+.clave__ver:hover { color: var(--tinta); background: var(--papel-hondo); }
+
+/* Móvil y tableta vertical: se esconde la lámina. */
+@media (max-width: 52rem) {
+  .acceso { grid-template-columns: 1fr; }
+  .acceso__lamina { display: none; }
+  .acceso__hoja { justify-content: flex-start; padding-top: var(--e-5); }
+  .acceso__marca-movil { display: inline-flex; align-self: flex-start; margin-bottom: var(--e-7); }
+}

@@ -1,0 +1,20 @@
+# Docker Compose arranca Postgres en un "contenedor": una especie de
+# mini-ordenador aislado, así no tienes que instalar Postgres a mano.
+#   Arrancar:                  docker compose up -d
+#   Parar:                     docker compose down
+#   Borrar también los datos:  docker compose down -v
+# Las tablas las crea el backend la primera vez que arranca.
+services:
+  db:
+    image: postgres:16          # versión oficial de Postgres 16
+    environment:                # usuario, contraseña y base de datos que se crean al arrancar
+      POSTGRES_USER: shiori
+      POSTGRES_PASSWORD: shiori
+      POSTGRES_DB: shiori
+    ports:
+      - "5432:5432"             # puerto de tu ordenador : puerto del contenedor
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # los datos se guardan aunque pares el contenedor
+
+volumes:
+  pgdata:

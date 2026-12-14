@@ -1,0 +1,17 @@
+# Configuración local (puede tener contraseñas): nunca se sube
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# App de escritorio: librerías descargadas e instaladores compilados
+escritorio/node_modules/
+escritorio/dist/
+
+# Sistema y editor
+.DS_Store
+Thumbs.db
+.vscode/

@@ -1,0 +1,507 @@
+/* =========================================================================
+   Shiori · tu biblioteca (biblioteca.html)
+   La lista se presenta como un registro de lecturas (filas con filetes
+   finos), no como una cuadrícula de portadas. Cada fila lleva colgada una
+   cinta del color de su estante.
+   ========================================================================= */
+
+/* Colores de cada estado, reutilizados en cintas, pestañas y etiquetas. */
+.biblioteca {
+  --c-quiero_leer: var(--aiiro);
+  --c-leyendo: var(--matcha);
+  --c-leido: var(--kincha);
+}
+
+/* Menú de la cuenta ---------------------------------------------------------- */
+.menu-cuenta { position: relative; }
+.menu-cuenta__boton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  min-height: 2.5rem;
+  padding: 0 var(--e-3);
+  border: 1px solid transparent;
+  border-radius: var(--radio);
+  background: none;
+  color: var(--tinta-2);
+  font: 500 var(--t-1) / 1 var(--letra-ui);
+  cursor: pointer;
+}
+.menu-cuenta__boton:hover, .menu-cuenta__boton[aria-expanded="true"] { color: var(--tinta); border-color: var(--hilo); }
+.menu-cuenta__boton svg { transition: rotate .2s var(--curva); }
+.menu-cuenta__boton[aria-expanded="true"] svg { rotate: 180deg; }
+
+.menu-cuenta__lista {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--e-2));
+  z-index: 5;
+  min-width: 14rem;
+  margin: 0;
+  padding: var(--e-2) 0;
+  list-style: none;
+  background: var(--papel-alto);
+  border: 1px solid var(--hilo-fuerte);
+  border-radius: var(--radio);
+}
+.menu-cuenta__lista a, .menu-cuenta__lista button {
+  display: block;
+  width: 100%;
+  padding: var(--e-2) var(--e-4);
+  border: 0;
+  background: none;
+  color: var(--tinta);
+  font: 400 var(--t-1) / 1.5 var(--letra-ui);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.menu-cuenta__lista a:hover, .menu-cuenta__lista button:hover { background: var(--papel-hondo); }
+.menu-cuenta__separador { margin-top: var(--e-2); padding-top: var(--e-2); border-top: 1px solid var(--hilo); }
+
+/* Cabeza ---------------------------------------------------------------------- */
+.cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--e-5);
+  padding-block: var(--e-6) var(--e-5);
+}
+.cabeza__titulo { font-size: var(--t-5); font-weight: 350; letter-spacing: -0.025em; }
+.cabeza__resumen {
+  max-width: 40rem;
+  margin-top: var(--e-3);
+  font-family: var(--letra-libro);
+  font-size: var(--t-3);
+  font-style: italic;
+  color: var(--tinta-2);
+}
+.cabeza__resumen:empty { display: none; }
+
+/* Estantes (pestañas) ---------------------------------------------------------
+   Cada pestaña es como el lomo de una carpeta: al activarse "sube" y se
+   pinta una franja de su color arriba. */
+.estantes {
+  display: flex;
+  gap: var(--e-1);
+  margin-top: var(--e-4);
+  border-bottom: 1px solid var(--tinta);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.estante {
+  --c: var(--tinta);
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--e-2);
+  padding: var(--e-3) var(--e-4) var(--e-2);
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: var(--radio) var(--radio) 0 0;
+  background: none;
+  color: var(--tinta-3);
+  font: 500 var(--t-1) / 1.3 var(--letra-ui);
+  cursor: pointer;
+  transition: color .15s;
+}
+.estante--quiero_leer { --c: var(--c-quiero_leer); }
+.estante--leyendo { --c: var(--c-leyendo); }
+.estante--leido { --c: var(--c-leido); }
+.estante:hover { color: var(--tinta); }
+.estante[aria-selected="true"] {
+  color: var(--tinta);
+  background: var(--papel-alto);
+  border-color: var(--tinta);
+  margin-bottom: -1px;
+  padding-bottom: calc(var(--e-2) + 1px);
+}
+.estante[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: -1px; right: -1px; top: -1px;
+  height: 3px;
+  background: var(--c);
+  border-radius: var(--radio) var(--radio) 0 0;
+}
+.estante__cuenta {
+  font-family: var(--letra-libro);
+  font-size: var(--t-1);
+  font-variant-numeric: oldstyle-nums;
+  color: var(--tinta-3);
+}
+
+/* Herramientas --------------------------------------------------------------- */
+.herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-4) var(--e-5);
+  padding-block: var(--e-4);
+  border-bottom: 1px solid var(--hilo);
+}
+.herramientas__buscar { position: relative; flex: 1 1 18rem; }
+.herramientas__buscar svg { position: absolute; left: var(--e-3); top: 50%; translate: 0 -50%; color: var(--tinta-3); }
+.herramientas__buscar .entrada { padding-left: 2.4rem; background: transparent; }
+.herramientas__orden { display: flex; align-items: center; gap: var(--e-3); }
+.herramientas__orden .entrada { width: auto; min-height: 2.5rem; background-color: transparent; font-size: var(--t-1); }
+.herramientas__orden[hidden] { display: none; }
+
+/* Lista de libros -------------------------------------------------------------- */
+.lista { min-height: 20rem; }
+.lista[aria-busy="true"] .lista__libros { opacity: .4; }
+.lista__libros { margin: 0; padding: 0; list-style: none; }
+
+.libro {
+  --c: var(--tinta-3);
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) minmax(9rem, auto);
+  grid-template-areas:
+    "portada datos estado"
+    "portada resena resena";
+  column-gap: var(--e-5);
+  align-items: start;
+  padding: var(--e-5) var(--e-3) var(--e-5) var(--e-5);
+  border-bottom: 1px solid var(--hilo);
+  transition: background-color .2s;
+}
+.libro:hover { background: color-mix(in srgb, var(--papel-alto) 70%, transparent); }
+.libro[data-estado="quiero_leer"] { --c: var(--c-quiero_leer); }
+.libro[data-estado="leyendo"] { --c: var(--c-leyendo); }
+.libro[data-estado="leido"] { --c: var(--c-leido); }
+
+/* La cinta cuelga desde el filete superior de cada fila. */
+.libro__cinta {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  --ancho-cinta: 0.55rem;
+  --largo-cinta: 2.6rem;
+  --color-cinta: var(--c);
+  transition: height .3s var(--curva);
+}
+.libro:hover .libro__cinta { --largo-cinta: 3.2rem; }
+
+.libro > .libro__portada { grid-area: portada; }
+.libro__datos { grid-area: datos; min-width: 0; }
+.libro__estado { grid-area: estado; text-align: right; display: grid; justify-items: end; gap: var(--e-1); }
+.libro__resena { grid-area: resena; }
+
+.libro__titulo {
+  font-size: var(--t-3);
+  line-height: 1.2;
+}
+/* El título es un botón (abre la ficha). La regla ::after hace que toda la
+   fila sea clicable sin anidar elementos interactivos. */
+.libro__abrir {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.libro__abrir::after { content: ""; position: absolute; inset: 0; }
+.libro__abrir:focus-visible { outline: none; }
+.libro:has(.libro__abrir:focus-visible) { outline: 2px solid var(--akane); outline-offset: -2px; }
+.libro:hover .libro__abrir { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: var(--hilo-fuerte); }
+
+.libro__autor { margin-top: var(--e-1); color: var(--tinta-2); font-size: var(--t-1); }
+.libro__etiquetas { margin-top: var(--e-2); display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-3); }
+.libro__etiquetas:empty { display: none; }
+.etiqueta { font-size: var(--t-0); color: var(--tinta-3); }
+.etiqueta::before { content: "#"; opacity: .6; margin-right: 1px; }
+
+.libro__fase { color: color-mix(in srgb, var(--c) 80%, var(--tinta)); }
+@media (prefers-color-scheme: dark) { .libro__fase { color: var(--c); } }
+.libro__fecha { font-size: var(--t-0); color: var(--tinta-3); }
+.libro__fecha:empty { display: none; }
+
+.libro__resena {
+  max-width: 44rem;
+  margin-top: var(--e-3);
+  font-family: var(--letra-libro);
+  font-style: italic;
+  color: var(--tinta-2);
+  /* Solo dos líneas; el resto se ve en la ficha. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.libro__resena:empty { display: none; }
+
+/* Portadas. Si el libro no tiene imagen, se compone una de tela con el
+   título en pequeño; su color sale del propio título (ver biblioteca.js). */
+.libro__portada {
+  position: relative;
+  width: 3.5rem;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: var(--papel-hondo);
+  border-radius: 1px 3px 3px 1px;
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--tinta) 14%, transparent);
+}
+.libro__portada img { width: 100%; height: 100%; object-fit: cover; }
+.libro__portada--grande { width: 6.5rem; }
+.portada-tela {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 18% 12% 14%;
+  background: var(--tela, var(--aiiro));
+  color: color-mix(in srgb, #f1f0ea 92%, transparent);
+  font-family: var(--letra-libro);
+  font-size: 0.5rem;
+  line-height: 1.15;
+  text-align: center;
+  overflow: hidden;
+}
+.portada-tela::after { content: ""; display: block; height: 1px; margin-inline: 25%; background: currentColor; opacity: .5; }
+.libro__portada--grande .portada-tela { font-size: 0.75rem; }
+.portada-tela span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; }
+
+/* Notas pequeñas (pestañas) en la lista. */
+.notas { display: inline-flex; gap: 3px; align-items: flex-end; }
+.notas:empty { display: none; }
+.notas__marca {
+  width: 0.45rem;
+  height: 1rem;
+  background: var(--hilo);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}
+.notas__marca.es-llena { background: var(--kincha); }
+
+/* Estante vacío. */
+.vacio {
+  display: grid;
+  justify-items: center;
+  gap: var(--e-3);
+  padding: var(--e-8) var(--e-5);
+  text-align: center;
+}
+.vacio__cinta { --largo-cinta: 4rem; margin-top: calc(-1 * var(--e-8)); margin-bottom: var(--e-5); }
+.vacio__titulo { font-family: var(--letra-libro); font-size: var(--t-4); max-width: 26rem; line-height: 1.2; }
+.vacio__texto { color: var(--tinta-2); max-width: 28rem; }
+.vacio__texto:empty { display: none; }
+.vacio .boton { margin-top: var(--e-4); }
+
+/* Esqueleto mientras carga. */
+.libro--cargando .libro__portada,
+.libro--cargando .barra { background: var(--papel-hondo); }
+.libro--cargando .barra { display: block; height: 0.9rem; margin-top: var(--e-2); width: var(--w, 60%); border-radius: var(--radio); }
+.libro--cargando { animation: latido 1.4s ease-in-out infinite; }
+@keyframes latido { 50% { opacity: .55; } }
+
+
+/* Diálogos ==================================================================== */
+.dialogo {
+  width: min(100% - 2 * var(--e-4), 40rem);
+  max-height: min(100dvh - 2 * var(--e-4), 52rem);
+  padding: var(--e-5) var(--e-6) var(--e-6);
+  border: 1px solid var(--hilo-fuerte);
+  border-top: 3px solid var(--akane);
+  border-radius: var(--radio);
+  background: var(--papel);
+  color: var(--tinta);
+  overflow-y: auto;
+}
+.dialogo--estrecho { width: min(100% - 2 * var(--e-4), 30rem); }
+.dialogo::backdrop {
+  background: color-mix(in srgb, #1d2422 45%, transparent);
+  backdrop-filter: blur(2px);
+}
+.dialogo[open] { animation: aparecer .25s var(--curva); }
+@keyframes aparecer { from { opacity: 0; translate: 0 .75rem; } }
+
+.dialogo__cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-4);
+  margin-bottom: var(--e-5);
+}
+.dialogo__titulo { font-size: var(--t-4); }
+.dialogo__texto { margin-block: var(--e-3) var(--e-5); color: var(--tinta-2); }
+.dialogo__cerrar {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-right: calc(-1 * var(--e-3));
+  border: 0;
+  border-radius: var(--radio);
+  background: none;
+  color: var(--tinta-2);
+  cursor: pointer;
+}
+.dialogo__cerrar:hover { background: var(--papel-hondo); color: var(--tinta); }
+
+.dialogo__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--e-3);
+  margin-top: var(--e-5);
+}
+.dialogo__acciones--separadas { justify-content: space-between; align-items: center; }
+.dialogo__botones { display: flex; gap: var(--e-3); margin-left: auto; }
+
+#form-ficha, .formulario-libro__campos, #form-borrar { display: grid; gap: var(--e-5); }
+
+.campo-doble { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-4); }
+.opcional { font-weight: 400; color: var(--tinta-3); }
+fieldset.campo { margin: 0; padding: 0; border: 0; min-width: 0; }
+fieldset.campo legend { padding: 0; margin-bottom: var(--e-2); }
+
+/* Búsqueda en Open Library. */
+.busqueda { display: grid; gap: var(--e-2); }
+.busqueda__resultados { margin: var(--e-3) 0 0; padding: 0; list-style: none; }
+.busqueda__resultados:empty { display: none; }
+.resultado {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: var(--e-4);
+  align-items: center;
+  width: 100%;
+  padding: var(--e-3) var(--e-2);
+  border: 0;
+  border-bottom: 1px solid var(--hilo);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.resultado:hover { background: var(--papel-hondo); }
+.resultado .libro__portada { width: 2.5rem; }
+.resultado__titulo { display: block; font-family: var(--letra-libro); font-size: var(--t-2); line-height: 1.25; }
+.resultado__autor { display: block; font-size: var(--t-0); color: var(--tinta-3); margin-top: 2px; }
+.busqueda__manual { justify-self: start; margin-top: var(--e-4); padding: 0; border: 0; background: none; font: inherit; font-size: var(--t-1); cursor: pointer; }
+
+.formulario-libro { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--e-5); }
+.formulario-libro[hidden] { display: none; }
+.formulario-libro__vista { display: grid; gap: var(--e-3); align-content: start; justify-items: start; }
+.formulario-libro__vista .libro__portada { width: 6.5rem; }
+.formulario-libro__vista .enlace { padding: 0; border: 0; background: none; font: inherit; font-size: var(--t-0); cursor: pointer; }
+
+/* Selector de estado: tres opciones unidas, como un interruptor. */
+.selector-estado { display: flex; flex-wrap: wrap; }
+.selector-estado legend { width: 100%; }
+.selector-estado label { position: relative; flex: 1 1 0; }
+.selector-estado input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.selector-estado span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 var(--e-3);
+  border: 1px solid var(--hilo-fuerte);
+  margin-left: -1px;
+  font-size: var(--t-1);
+  color: var(--tinta-2);
+  white-space: nowrap;
+  transition: background-color .15s, color .15s;
+}
+.selector-estado label:first-of-type span { margin-left: 0; border-radius: var(--radio) 0 0 var(--radio); }
+.selector-estado label:last-of-type span { border-radius: 0 var(--radio) var(--radio) 0; }
+.selector-estado input:hover + span { color: var(--tinta); background: var(--papel-hondo); }
+.selector-estado input:checked + span { background: var(--tinta); border-color: var(--tinta); color: var(--papel); position: relative; z-index: 1; }
+.selector-estado input:focus-visible + span { outline: 2px solid var(--akane); outline-offset: 2px; z-index: 2; position: relative; }
+
+/* Selector de nota: pestañas que se rellenan hasta la elegida. */
+.selector-nota__marcas { display: flex; align-items: center; gap: var(--e-2); }
+.selector-nota label { position: relative; display: block; cursor: pointer; }
+.selector-nota input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.selector-nota label:not(.selector-nota__sin) {
+  width: 1.5rem;
+  height: 2.6rem;
+  background: var(--hilo);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  transition: background-color .12s, height .2s var(--curva);
+}
+.selector-nota__sin span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.6rem;
+  padding: 0 var(--e-3);
+  margin-right: var(--e-2);
+  border: 1px solid var(--hilo-fuerte);
+  border-radius: var(--radio);
+  font-size: var(--t-0);
+  color: var(--tinta-2);
+}
+.selector-nota__sin:has(input:checked) span { border-color: var(--tinta); color: var(--tinta); }
+/* .es-llena la pone JavaScript en las marcas hasta la nota elegida (o
+   hasta la que tiene el ratón encima, para previsualizar). */
+.selector-nota label.es-llena { background: var(--kincha); }
+.selector-nota label.es-elegida { height: 3rem; }
+.selector-nota label:has(input:focus-visible) { outline: 2px solid var(--akane); outline-offset: 3px; clip-path: none; }
+.selector-nota__sin:has(input:focus-visible) { outline: none; }
+.selector-nota__sin:has(input:focus-visible) span { outline: 2px solid var(--akane); outline-offset: 2px; }
+.selector-nota__texto { margin-left: var(--e-3); font-family: var(--letra-libro); font-style: italic; color: var(--tinta-2); }
+
+/* Ficha del libro. */
+.ficha-libro { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--e-5); align-items: end; }
+.ficha-libro__titulo { font-size: var(--t-4); }
+.ficha-libro__autor { margin-top: var(--e-2); color: var(--tinta-2); }
+.ficha-libro__detalles { margin-top: var(--e-1); font-size: var(--t-0); color: var(--tinta-3); }
+.ficha-libro__detalles:empty { display: none; }
+
+.quitar__boton { padding: 0; border: 0; background: none; font: inherit; font-size: var(--t-1); color: var(--tinta-3); cursor: pointer; }
+.quitar__confirmar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-3); font-size: var(--t-1); }
+.quitar__confirmar[hidden] { display: none; }
+.quitar__confirmar .boton { min-height: 2.25rem; padding-inline: var(--e-4); }
+.quitar__confirmar .enlace { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+
+/* Aviso flotante ("Guardado"). */
+.nota-flotante {
+  position: fixed;
+  left: 50%;
+  bottom: var(--e-5);
+  z-index: 20;
+  translate: -50% 150%;
+  padding: var(--e-3) var(--e-5);
+  background: var(--tinta);
+  color: var(--papel);
+  font-size: var(--t-1);
+  border-radius: var(--radio);
+  opacity: 0;
+  transition: translate .3s var(--curva), opacity .3s;
+  pointer-events: none;
+}
+.nota-flotante.es-visible { translate: -50% 0; opacity: 1; }
+
+
+/* Móvil ======================================================================= */
+@media (max-width: 40rem) {
+  .cabeza { align-items: flex-start; }
+  .cabeza .boton { width: 100%; }
+  .herramientas__orden { flex: 1 1 40%; }
+  .herramientas__orden .entrada { flex: 1; }
+
+  .libro {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    grid-template-areas:
+      "portada datos"
+      "portada estado"
+      "resena resena";
+    column-gap: var(--e-4);
+    padding-left: var(--e-4);
+  }
+  .libro__portada { width: 3rem; }
+  .libro__estado { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); text-align: left; margin-top: var(--e-2); }
+
+  .dialogo { padding: var(--e-4) var(--e-4) var(--e-5); }
+  .formulario-libro, .ficha-libro { grid-template-columns: 4.5rem minmax(0, 1fr); gap: var(--e-4); }
+  .formulario-libro__vista .libro__portada, .libro__portada--grande { width: 4.5rem; }
+  .selector-estado span { font-size: var(--t-0); padding: 0 var(--e-2); }
+  .dialogo__acciones--separadas { flex-direction: column-reverse; align-items: stretch; }
+  .dialogo__botones { margin-left: 0; }
+  .dialogo__botones .boton { flex: 1; }
+}

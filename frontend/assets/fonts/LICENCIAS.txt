@@ -1,0 +1,9 @@
+Tipografías incluidas en esta carpeta
+
+Todas se distribuyen bajo la SIL Open Font License 1.1, que permite usarlas,
+incrustarlas en webs y redistribuirlas gratis. El texto completo de cada
+licencia está en el archivo OFL correspondiente.
+
+- Newsreader (Production Type)          -> OFL-newsreader.txt
+- Instrument Sans (Instrument)          -> OFL-instrumentsans.txt
+- Shippori Mincho (FONTDASU), solo el carácter 栞 -> OFL-shipporimincho.txt

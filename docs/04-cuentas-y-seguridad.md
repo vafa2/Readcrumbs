@@ -1,0 +1,70 @@
+# 4. Cuentas y seguridad
+
+Una web con cuentas tiene que cuidar varias cosas. Así lo resuelve Shiori.
+
+## Contraseñas: nunca en claro
+
+Al registrarte, `security.hash_password` pasa la contraseña por **Argon2** y guarda solo el resultado (el *hash*), algo como `$argon2id$v=19$m=19456,t=2,p=1$...`. Para comprobar un login se vuelve a calcular y se compara. Si alguien robara la base de datos, no podría leer ninguna contraseña. Argon2 es lento y gasta memoria a propósito, para que probar millones de contraseñas cueste muchísimo.
+
+Ese gasto de memoria tiene un precio en un servidor pequeño. Por eso usamos los parámetros mínimos que recomienda OWASP (19 MiB por cálculo, en vez de los 64 MiB por defecto) y un **semáforo** que deja hacer como mucho 4 cálculos a la vez. Si algún día cambiamos los parámetros, `needs_rehash` rehace el hash de cada persona la próxima vez que entra.
+
+## Sesiones con cookie
+
+Al entrar:
+
+1. El servidor genera un token aleatorio de 32 bytes con `secrets.token_urlsafe`.
+2. Guarda en la tabla `sessions` el **hash** del token (no el token) junto con tu `user_id` y la fecha de caducidad, a 30 días.
+3. Manda el token al navegador en la cookie `shiori_session`.
+
+En cada petición, el navegador devuelve la cookie y `current_user` busca la sesión. La cookie tiene tres atributos importantes:
+
+| Atributo | Para qué |
+|---|---|
+| `HttpOnly` | El JavaScript de la página no puede leerla. Si alguien colara código malicioso, no podría robar la sesión. |
+| `SameSite=Lax` | El navegador no la envía en peticiones POST que vienen de otras webs. |
+| `Secure` (solo en producción) | Solo viaja por HTTPS, cifrada. Se activa sola cuando `SITE_URL` empieza por `https://`. |
+| Prefijo `__Host-` (solo en producción) | El navegador solo acepta la cookie si es `Secure` y pertenece exactamente a este dominio, así que ninguna otra web, ni siquiera un subdominio, puede sustituirla. |
+
+## CSRF
+
+CSRF (*Cross-Site Request Forgery*) es cuando una web maliciosa intenta que tu navegador haga algo en Shiori en tu nombre, aprovechando que tienes la sesión iniciada. Hay dos defensas:
+
+1. `SameSite=Lax`, ya explicado.
+2. **Double submit cookie**: al entrar recibes también la cookie `csrf_token`, que el JavaScript sí puede leer. En cada POST, PUT, PATCH o DELETE, el frontend copia su valor en la cabecera `X-CSRF-Token`. El middleware `csrf_protect` (en `main.py`) comprueba que cookie y cabecera coinciden. Otra web no puede leer tus cookies de Shiori, así que no puede poner la cabecera correcta.
+
+## Límite de intentos
+
+`ratelimit.py` cuenta los intentos recientes y responde **429** cuando alguien se pasa:
+
+| Qué | Límite |
+|---|---|
+| Logins fallidos de una cuenta desde una misma IP | 8 cada 15 minutos |
+| Logins fallidos de una cuenta en total | 50 cada 15 minutos |
+| Logins fallidos desde una IP (a cualquier cuenta) | 30 cada 15 minutos |
+| Cuentas nuevas desde una IP | 5 cada hora |
+
+¿Por qué tantas reglas? Si solo contáramos por cuenta, cualquiera podría bloquear la tuya fallando 8 veces a propósito. Contando por (cuenta, IP), quien falla se bloquea a sí mismo, y tú puedes seguir entrando desde tu casa. El límite de registros evita que alguien cree miles de cuentas falsas.
+
+**Ojo con la IP.** En internet, Render pone un *proxy* delante de la app, y la IP del visitante llega en la cabecera `X-Forwarded-For`. El visitante puede escribir lo que quiera al principio de esa cabecera, así que `client_ip` solo se fía de la **última** entrada, que es la que añade Render (y solo si `TRUST_PROXY=true`).
+
+## No dar pistas
+
+- Si el email no existe o la contraseña es incorrecta, el mensaje es el mismo: "Email o contraseña incorrectos".
+- Si el email no existe, igualmente se calcula un hash de mentira (`verify_dummy`) para tardar lo mismo. Si no, midiendo el tiempo de respuesta se podría averiguar qué emails tienen cuenta.
+
+## Cabeceras de seguridad
+
+El middleware `security_headers` añade a cada respuesta:
+
+- **Content-Security-Policy**: una lista blanca de orígenes desde los que la página puede cargar scripts, estilos, fuentes e imágenes. Por eso en el frontend no hay `<script>` con código dentro, ni `onclick=""`, ni `style=""`: todo va en ficheros `.js` y `.css` propios.
+- `X-Content-Type-Options: nosniff`, `Referrer-Policy` y `Permissions-Policy`: pequeños endurecimientos del navegador.
+- `Strict-Transport-Security` (solo en producción): obliga a usar siempre HTTPS.
+
+## Tus datos (RGPD)
+
+En Europa, quien usa una web tiene derecho a llevarse sus datos y a borrarlos. Para eso están:
+
+- `GET /api/auth/export`: descarga todo en un JSON.
+- `DELETE /api/auth/me` con `{"password": "..."}`: borra la cuenta. Pide la contraseña otra vez, por si alguien encuentra tu sesión abierta. Gracias a `ON DELETE CASCADE` desaparece todo lo tuyo.
+
+Y la página `/privacidad` explica qué se guarda. Solo hay una cookie, y es imprescindible para la sesión, así que no hace falta el típico aviso de cookies.

@@ -1,0 +1,124 @@
+"""
+Punto de entrada de Shiori: aquí se monta la aplicación FastAPI.
+
+¿Qué es una API? Un conjunto de "direcciones" (rutas) a las que el frontend
+hace peticiones HTTP para leer o cambiar datos. Cada ruta combina:
+  - un MÉTODO HTTP, que dice qué quieres hacer:
+        GET = leer · POST = crear · PATCH = modificar parte ·
+        PUT = crear o reemplazar · DELETE = borrar
+  - una RUTA (path), como /api/books/3
+Y responde con JSON, el formato de texto que entienden Python y JavaScript.
+
+Las rutas están repartidas en la carpeta routes/:
+  - routes/auth.py   → cuentas (registro, entrar, salir)
+  - routes/books.py  → tu biblioteca
+  - routes/site.py   → páginas HTML, robots.txt y sitemap.xml
+
+Para arrancar el servidor (desde la carpeta raíz del proyecto):
+    uvicorn backend.app.main:app --reload
+"""
+
+import secrets
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from .config import COOKIE_SECURE, CSRF_COOKIE, CSRF_HEADER, SESSION_COOKIE
+from .db import ensure_schema
+from .routes import auth, books, site
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Código que se ejecuta UNA vez al arrancar el servidor (antes del yield)."""
+    ensure_schema()
+    yield
+
+
+app = FastAPI(title="Shiori", version="0.2.0", lifespan=lifespan)
+
+app.include_router(auth.router)
+app.include_router(books.router)
+app.include_router(site.router)
+
+# Los ficheros estáticos (CSS, JavaScript, imágenes, fuentes) se sirven tal cual.
+app.mount("/assets", StaticFiles(directory=site.FRONTEND_DIR / "assets"), name="assets")
+
+
+# ---------------------------------------------------------------------------
+# Cabeceras de seguridad
+# ---------------------------------------------------------------------------
+# Un "middleware" es código que se ejecuta en TODAS las peticiones, antes y
+# después de la ruta. Lo usamos para añadir cabeceras que piden al navegador
+# que sea más estricto. La más importante es la Content-Security-Policy:
+# una lista de orígenes desde los que la página puede cargar cosas. Si
+# alguien consiguiera inyectar un <script> de otra web, el navegador no lo
+# ejecutaría.
+CSP = "; ".join(
+    [
+        "default-src 'self'",
+        "img-src 'self' data: https://covers.openlibrary.org https://*.archive.org",
+        "connect-src 'self' https://openlibrary.org",
+        "style-src 'self'",
+        "font-src 'self'",
+        "script-src 'self'",
+        "frame-ancestors 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+    ]
+)
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["Content-Security-Policy"] = CSP
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    # HSTS: "a partir de ahora, entra siempre por HTTPS". Solo en producción.
+    if COOKIE_SECURE:
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
+    # Las respuestas de la API son personales: que nadie las guarde en caché.
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+# ---------------------------------------------------------------------------
+# Protección CSRF (ver la explicación en security.py)
+# ---------------------------------------------------------------------------
+UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+
+
+@app.middleware("http")
+async def csrf_protect(request: Request, call_next):
+    """
+    En peticiones que cambian algo y que llevan cookie de sesión, exige que
+    la cabecera X-CSRF-Token coincida con la cookie csrf_token.
+    Signup y login no llevan aún sesión, así que no se ven afectados.
+    """
+    if (
+        request.method in UNSAFE_METHODS
+        and request.url.path.startswith("/api/")
+        and SESSION_COOKIE in request.cookies
+    ):
+        cookie = request.cookies.get(CSRF_COOKIE)
+        header = request.headers.get(CSRF_HEADER)
+        if not cookie or not header or not secrets.compare_digest(cookie, header):
+            return JSONResponse({"detail": "Falta el token CSRF o no coincide"}, status_code=403)
+    return await call_next(request)
+
+
+# ---------------------------------------------------------------------------
+# Página 404 bonita para las direcciones que no existen
+# ---------------------------------------------------------------------------
+@app.exception_handler(StarletteHTTPException)
+async def not_found(request: Request, exc: StarletteHTTPException):
+    # En la API seguimos respondiendo JSON; en la web, una página HTML.
+    if exc.status_code == 404 and not request.url.path.startswith("/api/"):
+        return HTMLResponse(site.render_page("404.html"), status_code=404)
+    return JSONResponse({"detail": exc.detail}, status_code=exc.status_code, headers=exc.headers)

@@ -1,0 +1,59 @@
+{
+  "name": "shiori-escritorio",
+  "productName": "Shiori",
+  "version": "1.0.0",
+  "description": "Shiori, tu cuaderno de lecturas, como app de escritorio.",
+  "author": "Vanesa",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "local": "electron . --servidor=http://localhost:8000",
+    "instalador": "electron-builder --win --publish never",
+    "publicar": "electron-builder --win --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "es.shiori.escritorio",
+    "productName": "Shiori",
+    "copyright": "© 2026 Vanesa",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "electronLanguages": [
+      "es",
+      "en-US"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "artifactName": "Shiori-Setup.exe",
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Shiori",
+      "uninstallDisplayName": "Shiori"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "vafa2",
+        "repo": "Shiori",
+        "releaseType": "draft"
+      }
+    ]
+  }
+}
