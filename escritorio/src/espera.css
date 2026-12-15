@@ -1,5 +1,5 @@
 /* =========================================================================
-   Shiori escritorio · pantalla de espera
+   Readcrumbs escritorio · pantalla de espera
    -------------------------------------------------------------------------
    Lo que se ve unos segundos al abrir la app, o si no hay conexión. Usa los
    mismos colores y letras que la web (frontend/assets/css/base.css), en
@@ -8,44 +8,40 @@
    ========================================================================= */
 
 @font-face {
-  font-family: "Newsreader";
+  font-family: "Literata";
+  font-style: normal;
   font-weight: 300 700;
-  src: url("fuentes/newsreader-latin.woff2") format("woff2");
+  src: url("fuentes/literata-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Literata";
+  font-style: italic;
+  font-weight: 300 700;
+  src: url("fuentes/literata-italic-latin.woff2") format("woff2");
 }
 @font-face {
   font-family: "Instrument Sans";
   font-weight: 400 600;
   src: url("fuentes/instrument-sans-latin.woff2") format("woff2");
 }
-@font-face {
-  font-family: "Shippori Mincho";
-  font-weight: 500;
-  src: url("fuentes/shippori-mincho-shiori.woff2") format("woff2");
-  unicode-range: U+681E;
-}
 
 :root {
-  --papel: #f1f0ea;
-  --tinta: #1d2422;
-  --tinta-2: #4b5450;
-  --tinta-3: #636c67;
-  --hilo: #d2d2c6;
-  --akane: #a2443a;
-  --akane-hondo: #7d3229;
-  --letra-libro: "Newsreader", "Palatino Linotype", Georgia, serif;
+  --papel: #eef0eb;
+  --tinta: #22302b;
+  --tinta-2: #4a5752;
+  --corteza: #c27a3e;
+  --corteza-texto: #93531f;
+  --letra-libro: "Literata", Georgia, serif;
   --letra-ui: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
-  --letra-kanji: "Shippori Mincho", "Yu Mincho", serif;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --papel: #161a19;
-    --tinta: #e7e5dc;
-    --tinta-2: #b9bbb2;
-    --tinta-3: #959b95;
-    --hilo: #2f3634;
-    --akane: #d77a6c;
-    --akane-hondo: #e89a8d;
+    --papel: #1a2320;
+    --tinta: #e6e9e2;
+    --tinta-2: #b7beb6;
+    --corteza: #e2a36a;
+    --corteza-texto: #e2a36a;
   }
 }
 
@@ -65,53 +61,47 @@ body {
 }
 
 .espera {
-  position: relative;
   display: grid;
   justify-items: center;
   gap: 0.5rem;
   max-width: 26rem;
-  padding: 4.5rem 1.75rem 2rem;
+  padding: 2rem 1.75rem;
   text-align: center;
 }
 
-/* La cinta marcapáginas, colgando sobre el nombre. */
-.cinta {
-  --ancho-cinta: 0.875rem;
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: var(--ancho-cinta);
-  height: 3.25rem;
-  margin-left: calc(var(--ancho-cinta) / -2);
-  background: var(--akane);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--ancho-cinta) * 0.6), 0 100%);
-  transform-origin: top;
-  animation: cinta 1.6s cubic-bezier(.2, .7, .2, 1) infinite alternate;
+/* El rastro de migas. Mientras se espera, las migas aparecen una detrás
+   de otra, como si alguien fuera dejándolas por el camino. */
+.espera__migas {
+  width: 4.5rem;
+  height: auto;
+  fill: var(--corteza);
 }
-@keyframes cinta {
-  from { transform: scaleY(0.55); }
-  to   { transform: scaleY(1); }
+.espera__migas polygon {
+  animation: miga 2.4s ease-in-out infinite;
 }
-.en-pausa .cinta { animation: none; }
+.espera__migas polygon:nth-child(2) { animation-delay: .25s; }
+.espera__migas polygon:nth-child(3) { animation-delay: .5s; }
+.espera__migas polygon:nth-child(4) { animation-delay: .75s; }
+@keyframes miga {
+  0%, 100% { opacity: .25; }
+  35%, 70% { opacity: 1; }
+}
+/* Si hay un problema, o si el sistema pide menos movimiento, se quedan quietas. */
+.en-pausa .espera__migas polygon { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .cinta { animation: none; }
+  .espera__migas polygon { animation: none; }
 }
 
-.espera__kanji {
-  margin: 0;
-  font: 500 3rem / 1 var(--letra-kanji);
-  color: var(--tinta-3);
-}
-
+/* El nombre, igual que el logo de la web: en minúsculas y apretado. */
 .espera__nombre {
   margin: 0 0 1.25rem;
-  font: 500 2rem / 1.1 var(--letra-libro);
-  letter-spacing: 0.01em;
+  font: 560 2rem / 1.1 var(--letra-libro);
+  letter-spacing: -0.02em;
 }
 
 .espera__mensaje {
   margin: 0;
-  font: italic 400 1.1875rem / 1.4 var(--letra-libro);
+  font: italic 400 1.125rem / 1.4 var(--letra-libro);
 }
 
 .espera__detalle {
@@ -127,13 +117,16 @@ body {
   min-height: 2.75rem;
   padding: 0 1.75rem;
   border: 1px solid var(--tinta);
-  border-radius: 2px;
+  border-radius: 3px;
   background: var(--tinta);
   color: var(--papel);
   font: 500 0.9375rem / 1 var(--letra-ui);
   cursor: pointer;
-  transition: background-color .2s, border-color .2s;
+  transition: background-color .2s, border-color .2s, color .2s;
 }
-.boton:hover { background: var(--akane-hondo); border-color: var(--akane-hondo); }
-.boton:focus-visible { outline: 2px solid var(--akane); outline-offset: 3px; }
+.boton:hover { background: var(--corteza-texto); border-color: var(--corteza-texto); }
+@media (prefers-color-scheme: dark) {
+  .boton:hover { color: #1a2320; }
+}
+.boton:focus-visible { outline: 2px solid var(--corteza); outline-offset: 3px; }
 .boton[hidden] { display: none; }

@@ -1,6 +1,6 @@
 -- =====================================================================
 --  BORRA TODO. Solo para tu ordenador, cuando quieras empezar de cero.
---      psql "postgresql://shiori:shiori@localhost:5432/shiori" -f db/reset.sql
+--      psql "postgresql://readcrumbs:readcrumbs@localhost:5432/readcrumbs" -f db/reset.sql
 --  Después, al arrancar el backend, se vuelven a crear las tablas vacías.
 --  (Con Docker también vale: docker compose down -v && docker compose up -d)
 -- =====================================================================

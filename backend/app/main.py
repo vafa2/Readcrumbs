@@ -1,5 +1,5 @@
 """
-Punto de entrada de Shiori: aquí se monta la aplicación FastAPI.
+Punto de entrada de Readcrumbs: aquí se monta la aplicación FastAPI.
 
 ¿Qué es una API? Un conjunto de "direcciones" (rutas) a las que el frontend
 hace peticiones HTTP para leer o cambiar datos. Cada ruta combina:
@@ -38,7 +38,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Shiori", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="Readcrumbs", version="0.2.0", lifespan=lifespan)
 
 app.include_router(auth.router)
 app.include_router(books.router)

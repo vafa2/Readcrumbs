@@ -143,5 +143,5 @@ def export_data(user: dict = Depends(current_user), conn: Connection = Depends(g
     payload = {"account": UserOut(**user).model_dump(mode="json"), "library": books}
     return JSONResponse(
         jsonable_encoder(payload),
-        headers={"Content-Disposition": 'attachment; filename="shiori-mis-datos.json"'},
+        headers={"Content-Disposition": 'attachment; filename="readcrumbs-mis-datos.json"'},
     )

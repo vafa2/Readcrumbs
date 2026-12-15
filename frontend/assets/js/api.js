@@ -1,11 +1,11 @@
 // ============================================================================
-// Shiori · comunicación con el servidor
+// Readcrumbs · comunicación con el servidor
 // ----------------------------------------------------------------------------
 // Todas las peticiones a la API pasan por la función `pedir`. Así, cosas
 // como el token CSRF o el tratamiento de errores están en un solo sitio.
 //
 // Recordatorio de cómo funciona la sesión:
-//   - Al entrar, el servidor guarda una cookie "shiori_session" marcada como
+//   - Al entrar, el servidor guarda una cookie de sesión marcada como
 //     HttpOnly: el navegador la envía sola en cada petición, pero JavaScript
 //     NO puede leerla. Si alguien consiguiera inyectar código en la página,
 //     no podría robar la sesión.
@@ -66,7 +66,7 @@ export async function pedir(ruta, { metodo = "GET", datos } = {}) {
   try {
     respuesta = await fetch(ruta, opciones);
   } catch {
-    throw new ErrorApi(0, "No hay conexión con Shiori. Revisa tu internet e inténtalo de nuevo.");
+    throw new ErrorApi(0, "No hay conexión con Readcrumbs. Revisa tu internet e inténtalo de nuevo.");
   }
 
   // 204 = "todo bien, pero no hay contenido que devolver".

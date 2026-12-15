@@ -1,5 +1,5 @@
 /* =========================================================================
-   Shiori · entrar y crear cuenta (entrar.html)
+   Readcrumbs · entrar y crear cuenta (entrar.html)
    Dos columnas como un libro abierto: a la izquierda una lámina con una
    cita, a la derecha la hoja con el formulario. En móvil, solo la hoja.
    ========================================================================= */
@@ -27,19 +27,17 @@
   overflow: hidden;
 }
 
-/* Un 栞 enorme y casi transparente, como una marca de agua del papel. */
-.acceso__kanji {
+/* Un rastro de migas grande que cruza la lámina en diagonal. */
+.acceso__rastro {
   position: absolute;
-  right: -0.08em;
-  top: 50%;
-  translate: 0 -55%;
-  font-family: var(--letra-kanji);
-  font-size: clamp(16rem, 32vw, 30rem);
-  line-height: 1;
-  color: var(--tinta);
-  opacity: .055;
+  left: 14%;
+  top: 46%;
+  translate: 0 -50%;
+  width: 66%;
+  height: auto;
+  fill: var(--corteza);
+  opacity: .85;
   pointer-events: none;
-  user-select: none;
 }
 
 .acceso__cita { position: relative; margin: 0; max-width: 24rem; }
@@ -68,7 +66,7 @@
 }
 .acceso__marca-movil { display: none; }
 
-/* Pestañas: dos palabras subrayadas; la activa lleva la cinta debajo. */
+/* Pestañas: dos palabras subrayadas; la activa lleva una línea color corteza. */
 .pestanas {
   display: flex;
   gap: var(--e-5);
@@ -93,7 +91,7 @@
   left: 0; right: 0;
   bottom: -1px;
   height: 2px;
-  background: var(--akane);
+  background: var(--corteza);
 }
 
 .panel__titulo { font-size: var(--t-4); }

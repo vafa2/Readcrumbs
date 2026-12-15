@@ -1,11 +1,11 @@
 /* =========================================================================
-   Shiori · estilos comunes a todas las páginas
+   Readcrumbs · estilos comunes a todas las páginas
    -------------------------------------------------------------------------
    Orden del archivo:
      1. Tipografías (@font-face)
      2. Variables de diseño (colores, tipos, espacios) y modo oscuro
      3. Reset mínimo y estilos base de HTML
-     4. Piezas reutilizables: cinta, botones, enlaces, campos, cabecera, pie
+     4. Piezas reutilizables: migas, botones, enlaces, campos, cabecera, pie
    ========================================================================= */
 
 
@@ -17,35 +17,35 @@
    "latin-ext" si la página contiene letras como ł, ő o ș. */
 
 @font-face {
-  font-family: "Newsreader";
+  font-family: "Literata";
   font-style: normal;
   font-weight: 300 700;
   font-display: swap;
-  src: url("../fonts/newsreader-latin.woff2") format("woff2");
+  src: url("../fonts/literata-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "Newsreader";
+  font-family: "Literata";
   font-style: normal;
   font-weight: 300 700;
   font-display: swap;
-  src: url("../fonts/newsreader-latin-ext.woff2") format("woff2");
+  src: url("../fonts/literata-latin-ext.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: "Newsreader";
+  font-family: "Literata";
   font-style: italic;
   font-weight: 300 700;
   font-display: swap;
-  src: url("../fonts/newsreader-italic-latin.woff2") format("woff2");
+  src: url("../fonts/literata-italic-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "Newsreader";
+  font-family: "Literata";
   font-style: italic;
   font-weight: 300 700;
   font-display: swap;
-  src: url("../fonts/newsreader-italic-latin-ext.woff2") format("woff2");
+  src: url("../fonts/literata-italic-latin-ext.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
@@ -64,50 +64,42 @@
   src: url("../fonts/instrument-sans-latin-ext.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
-/* Este archivo solo contiene un carácter: 栞 (shiori). Pesa 1 KB. */
-@font-face {
-  font-family: "Shippori Mincho";
-  font-style: normal;
-  font-weight: 500;
-  font-display: block;
-  src: url("../fonts/shippori-mincho-shiori.woff2") format("woff2");
-  unicode-range: U+681E;
-}
-
 
 /* 2. Variables de diseño --------------------------------------------------
    Las "custom properties" (--nombre) son variables de CSS. Se definen una
    vez aquí y se usan en todo el sitio con var(--nombre). Cambiar un color
    en este bloque lo cambia en todas las páginas.
 
-   La paleta sale de tintes tradicionales japoneses, apagados a propósito:
-     papel   -> washi, papel de fibra con un punto verdoso, no crema
-     tinta   -> sumi, negro de tinta con un matiz verde
-     akane   -> rojo de raíz de rubia; es el color de la cinta marcapáginas
-     aiiro   -> índigo; estado "Quiero leer"
-     matcha  -> verde té; estado "Leyendo"
-     kincha  -> ocre dorado; estado "Leído" y notas */
+   La paleta sale del pan y del papel, apagada a propósito:
+     papel     -> gris verdoso muy claro, como una hoja reciclada
+     tinta     -> verde muy oscuro, casi negro
+     corteza   -> el color de la corteza del pan: las migas del logo
+     pizarra   -> azul grisáceo; estado "Quiero leer"
+     corteza   -> también el estado "Leyendo" (el rastro que se está dejando)
+     musgo     -> verde; estado "Leído"
+   "corteza" es para rellenos (migas, iconos). Para TEXTO de ese color se
+   usa "corteza-texto", más oscura, para que se lea bien sobre el papel. */
 
 :root {
-  --papel: #f1f0ea;
-  --papel-hondo: #e6e5dc;
-  --papel-alto: #f8f7f3;
-  --tinta: #1d2422;
-  --tinta-2: #4b5450;
-  --tinta-3: #636c67;
-  --hilo: #d2d2c6;
-  --hilo-fuerte: #b5b6a9;
+  --papel: #eef0eb;
+  --papel-hondo: #e2e5de;
+  --papel-alto: #f6f7f3;
+  --tinta: #22302b;
+  --tinta-2: #4a5752;
+  --tinta-3: #5f6b66;
+  --hilo: #d0d5cc;
+  --hilo-fuerte: #b2b9ae;
 
-  --akane: #a2443a;
-  --akane-hondo: #7d3229;
-  --aiiro: #3d5266;
-  --matcha: #586a42;
-  --kincha: #9a7128;
+  --corteza: #c27a3e;
+  --corteza-texto: #93531f;
+  --corteza-hondo: #7a4318;
+  --pizarra: #4d6472;
+  --musgo: #5a7149;
+  --miel: #b58d4a;
 
   /* Tipos de letra. Si una fuente no carga, se usa la siguiente de la lista. */
-  --letra-libro: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --letra-libro: "Literata", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --letra-ui: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
-  --letra-kanji: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
 
   /* Escala tipográfica fluida: clamp(mínimo, ideal, máximo).
      El tamaño crece con el ancho de la pantalla sin saltos bruscos. */
@@ -129,7 +121,7 @@
   --e-8: 6.5rem;
 
   --ancho: 72rem;          /* ancho máximo del contenido */
-  --radio: 2px;            /* esquinas casi rectas, como el papel cortado */
+  --radio: 3px;            /* esquinas apenas redondeadas */
   --curva: cubic-bezier(.2, .7, .2, 1);
 
   color-scheme: light dark;
@@ -139,20 +131,21 @@
    se cambian solo los valores de las variables; el resto del CSS no se toca. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --papel: #161a19;
-    --papel-hondo: #1e2322;
-    --papel-alto: #1b201f;
-    --tinta: #e7e5dc;
-    --tinta-2: #b9bbb2;
-    --tinta-3: #959b95;
-    --hilo: #2f3634;
-    --hilo-fuerte: #46504d;
+    --papel: #1a2320;
+    --papel-hondo: #212b28;
+    --papel-alto: #1e2825;
+    --tinta: #e6e9e2;
+    --tinta-2: #b7beb6;
+    --tinta-3: #939b94;
+    --hilo: #2e3a36;
+    --hilo-fuerte: #45524d;
 
-    --akane: #d77a6c;
-    --akane-hondo: #e89a8d;
-    --aiiro: #93a9bf;
-    --matcha: #a3b78a;
-    --kincha: #d3aa5e;
+    --corteza: #e2a36a;
+    --corteza-texto: #e8ad78;
+    --corteza-hondo: #f0c096;
+    --pizarra: #9db3c0;
+    --musgo: #a8bd94;
+    --miel: #d6b479;
   }
 }
 
@@ -180,7 +173,7 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   /* Grano de papel muy suave, dibujado con un filtro SVG (sin imágenes). */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0 0.13 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.13 0 0 0 0 0.19 0 0 0 0 0.17 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
 main { flex: 1; }
@@ -196,7 +189,7 @@ h1, h2, h3, h4 {
   font-weight: 400;
   line-height: 1.12;
   letter-spacing: -0.01em;
-  /* Newsreader ajusta el dibujo de la letra al tamaño (eje "opsz"). */
+  /* Literata ajusta el dibujo de la letra al tamaño (eje "opsz"). */
   font-optical-sizing: auto;
   text-wrap: balance;
 }
@@ -205,12 +198,12 @@ p { margin: 0; text-wrap: pretty; }
 
 a { color: inherit; }
 
-::selection { background: color-mix(in srgb, var(--akane) 28%, transparent); }
+::selection { background: color-mix(in srgb, var(--corteza) 32%, transparent); }
 
 /* Contorno visible al navegar con teclado (Tab). Nunca se quita: es
    la forma en que una persona sin ratón sabe dónde está. */
 :focus-visible {
-  outline: 2px solid var(--akane);
+  outline: 2px solid var(--corteza-texto);
   outline-offset: 3px;
   border-radius: var(--radio);
 }
@@ -269,19 +262,22 @@ a { color: inherit; }
 
 /* 4. Piezas reutilizables ------------------------------------------------- */
 
-/* La cinta: el motivo de toda la identidad. Es un rectángulo estrecho con
-   el extremo cortado en "cola de golondrina", como la cinta de tela que
-   llevan cosida algunos libros de tapa dura. clip-path recorta la forma. */
-.cinta {
-  --ancho-cinta: 0.875rem;
-  --largo-cinta: 3.25rem;
-  --color-cinta: var(--akane);
-  display: block;
-  width: var(--ancho-cinta);
-  height: var(--largo-cinta);
-  background: var(--color-cinta);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--ancho-cinta) * 0.6), 0 100%);
+/* La miga: el motivo de toda la identidad. Es un trocito irregular,
+   recortado con clip-path (un polígono de 6 o 7 puntas). Hay tres formas
+   para que, puestas en fila, no parezcan todas iguales, como las migas de
+   verdad. El tamaño se cambia con --tam y el color con --color-miga. */
+.miga {
+  --tam: 0.75rem;
+  --color-miga: var(--corteza);
+  display: inline-block;
+  flex: none;
+  width: var(--tam);
+  height: var(--tam);
+  background: var(--color-miga);
+  clip-path: polygon(18% 28%, 52% 4%, 88% 20%, 96% 64%, 60% 96%, 14% 82%, 2% 50%);
 }
+.miga--2 { clip-path: polygon(10% 40%, 40% 8%, 82% 12%, 98% 52%, 76% 92%, 30% 94%); }
+.miga--3 { clip-path: polygon(4% 30%, 46% 2%, 94% 30%, 84% 86%, 36% 98%, 8% 72%); }
 
 /* Botones ------------------------------------------------------------------ */
 .boton {
@@ -301,9 +297,9 @@ a { color: inherit; }
   cursor: pointer;
   transition: background-color .2s var(--curva), border-color .2s var(--curva), color .2s var(--curva);
 }
-.boton:hover { background: var(--akane-hondo); border-color: var(--akane-hondo); }
+.boton:hover { background: var(--corteza-hondo); border-color: var(--corteza-hondo); }
 @media (prefers-color-scheme: dark) {
-  .boton:hover { background: var(--akane); border-color: var(--akane); color: #161a19; }
+  .boton:hover { background: var(--corteza); border-color: var(--corteza); color: #1a2320; }
 }
 .boton[disabled], .boton[aria-busy="true"] { opacity: .6; cursor: progress; }
 
@@ -312,19 +308,19 @@ a { color: inherit; }
   color: var(--tinta);
   border-color: var(--hilo-fuerte);
 }
-.boton--hueco:hover { background: transparent; color: var(--akane-hondo); border-color: var(--akane); }
+.boton--hueco:hover { background: transparent; color: var(--corteza-hondo); border-color: var(--corteza); }
 @media (prefers-color-scheme: dark) {
-  .boton--hueco:hover { background: transparent; color: var(--akane); }
+  .boton--hueco:hover { background: transparent; color: var(--corteza); }
 }
 
 .boton--peligro {
   background: transparent;
-  color: var(--akane-hondo);
-  border-color: color-mix(in srgb, var(--akane) 50%, transparent);
+  color: var(--corteza-hondo);
+  border-color: color-mix(in srgb, var(--corteza) 55%, transparent);
 }
-.boton--peligro:hover { background: var(--akane-hondo); color: var(--papel); }
+.boton--peligro:hover { background: var(--corteza-hondo); color: var(--papel); }
 
-/* Enlace con subrayado fino que se vuelve color cinta al pasar el ratón. */
+/* Enlace con subrayado fino que se vuelve color corteza al pasar el ratón. */
 .enlace {
   color: inherit;
   text-decoration: underline;
@@ -333,8 +329,8 @@ a { color: inherit; }
   text-decoration-color: var(--hilo-fuerte);
   transition: text-decoration-color .2s, color .2s;
 }
-.enlace:hover { color: var(--akane-hondo); text-decoration-color: currentColor; }
-@media (prefers-color-scheme: dark) { .enlace:hover { color: var(--akane); } }
+.enlace:hover { color: var(--corteza-hondo); text-decoration-color: currentColor; }
+@media (prefers-color-scheme: dark) { .enlace:hover { color: var(--corteza); } }
 
 /* Campos de formulario ------------------------------------------------------ */
 .campo { display: grid; gap: var(--e-2); }
@@ -358,13 +354,13 @@ a { color: inherit; }
 }
 .entrada::placeholder { color: var(--tinta-3); opacity: .8; }
 .entrada:hover { border-color: var(--tinta-3); }
-.entrada:focus { outline: none; border-color: var(--tinta); box-shadow: 0 0 0 3px color-mix(in srgb, var(--akane) 22%, transparent); }
-.entrada[aria-invalid="true"] { border-color: var(--akane); }
+.entrada:focus { outline: none; border-color: var(--tinta); box-shadow: 0 0 0 3px color-mix(in srgb, var(--corteza) 28%, transparent); }
+.entrada[aria-invalid="true"] { border-color: var(--corteza-texto); }
 textarea.entrada { min-height: 8rem; resize: vertical; font-family: var(--letra-libro); font-size: var(--t-2); line-height: 1.55; }
 select.entrada {
   appearance: none;
   padding-right: 2.25rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23636c67' stroke-width='1.5'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235f6b66' stroke-width='1.5'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right .85rem center;
 }
@@ -374,16 +370,16 @@ select.entrada {
   display: flex;
   gap: var(--e-3);
   padding: var(--e-3) var(--e-4);
-  border-left: 3px solid var(--akane);
-  background: color-mix(in srgb, var(--akane) 8%, var(--papel));
+  border-left: 3px solid var(--corteza);
+  background: color-mix(in srgb, var(--corteza) 9%, var(--papel));
   color: var(--tinta);
   font-size: var(--t-1);
 }
 .aviso:empty { display: none; }
-.aviso--bien { border-left-color: var(--matcha); background: color-mix(in srgb, var(--matcha) 10%, var(--papel)); }
-.error-campo { color: var(--akane-hondo); font-size: var(--t-0); }
+.aviso--bien { border-left-color: var(--musgo); background: color-mix(in srgb, var(--musgo) 10%, var(--papel)); }
+.error-campo { color: var(--corteza-hondo); font-size: var(--t-0); }
 .error-campo:empty { display: none; }
-@media (prefers-color-scheme: dark) { .error-campo { color: var(--akane); } }
+@media (prefers-color-scheme: dark) { .error-campo { color: var(--corteza-texto); } }
 
 /* Cabecera ------------------------------------------------------------------ */
 .cabecera {
@@ -397,39 +393,33 @@ select.entrada {
   gap: var(--e-4);
 }
 
-/* Marca: el kanji 栞 seguido del nombre. La cinta cuelga del borde
-   superior de la pantalla justo encima del kanji. */
+/* Marca: el rastro de migas seguido del nombre en minúsculas.
+   Las migas son un dibujo SVG dentro del HTML; su color sale de
+   --corteza, así que cambia solo en modo oscuro. */
 .marca {
-  position: relative;
-  isolation: isolate;     /* la cinta (z-index -1) queda detrás del texto pero delante del fondo */
   display: inline-flex;
-  align-items: baseline;
-  gap: var(--e-3);
+  align-items: center;
+  gap: 0.6rem;
   color: var(--tinta);
   text-decoration: none;
 }
-.marca__kanji {
-  font-family: var(--letra-kanji);
-  font-size: 1.9rem;
-  line-height: 1;
-  font-weight: 500;
+.marca__migas {
+  width: 2.5rem;
+  height: auto;
+  fill: var(--corteza);
+  overflow: visible;
 }
+.marca__migas polygon { transition: transform .35s var(--curva); transform-box: fill-box; transform-origin: center; }
+/* Al pasar el ratón, las migas se mueven un poco, como si rodaran. */
+.marca:hover .marca__migas polygon:nth-child(odd) { transform: translate(1px, -1px) rotate(12deg); }
+.marca:hover .marca__migas polygon:nth-child(even) { transform: translate(-1px, 1px) rotate(-10deg); }
 .marca__nombre {
   font-family: var(--letra-libro);
-  font-size: 1.3rem;
-  letter-spacing: 0.02em;
+  font-size: 1.45rem;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  line-height: 1;
 }
-.marca .cinta {
-  position: absolute;
-  left: 0.55rem;
-  top: calc(-1 * var(--e-5) - 2px);
-  --ancho-cinta: 0.6rem;
-  --largo-cinta: 1.9rem;
-  transform-origin: top center;
-  transition: height .35s var(--curva);
-  z-index: -1;
-}
-.marca:hover .cinta { --largo-cinta: 2.4rem; }
 
 .navegacion {
   display: flex;

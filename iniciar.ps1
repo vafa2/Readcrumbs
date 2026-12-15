@@ -1,5 +1,5 @@
 ﻿# =====================================================================
-#  Shiori · arrancar todo en tu ordenador con un solo paso
+#  Readcrumbs · arrancar todo en tu ordenador con un solo paso
 # =====================================================================
 #  No hace falta ejecutar este archivo a mano: haz doble clic en
 #  iniciar.bat, que lo llama por ti.
@@ -40,10 +40,10 @@ function PuertoAbierto([int]$puerto) {
     } catch { return $false } finally { $cliente.Close() }
 }
 
-Write-Host "Shiori · arrancando" -ForegroundColor Yellow
+Write-Host "Readcrumbs · arrancando" -ForegroundColor Yellow
 
 if (PuertoAbierto 8000) {
-    Write-Host "Shiori ya está en marcha. Abro el navegador."
+    Write-Host "Readcrumbs ya está en marcha. Abro el navegador."
     Start-Process $url
     exit 0
 }
@@ -89,7 +89,7 @@ if ($hayDocker) {
     Write-Host "  Esperando a que Postgres acepte conexiones..."
     $listo = $false
     for ($i = 0; $i -lt 30; $i++) {
-        docker compose exec -T db pg_isready -U shiori *> $null
+        docker compose exec -T db pg_isready -U readcrumbs *> $null
         if ($LASTEXITCODE -eq 0) { $listo = $true; break }
         Start-Sleep -Seconds 1
     }
@@ -143,5 +143,5 @@ Start-Job -ScriptBlock {
     }
 } -ArgumentList $url | Out-Null
 
-Paso "Arrancando Shiori en $url  (Ctrl + C para parar)"
+Paso "Arrancando Readcrumbs en $url  (Ctrl + C para parar)"
 & $python -m uvicorn backend.app.main:app --reload

@@ -45,7 +45,7 @@ users ──< sessions
 Con la base arrancada:
 
 ```powershell
-psql postgresql://shiori:shiori@localhost:5432/shiori
+psql postgresql://readcrumbs:readcrumbs@localhost:5432/readcrumbs
 ```
 
 Y prueba, por ejemplo:

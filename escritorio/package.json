@@ -1,8 +1,8 @@
 {
-  "name": "shiori-escritorio",
-  "productName": "Shiori",
+  "name": "readcrumbs-escritorio",
+  "productName": "Readcrumbs",
   "version": "1.0.0",
-  "description": "Shiori, tu cuaderno de lecturas, como app de escritorio.",
+  "description": "Readcrumbs, tu cuaderno de lecturas, como app de escritorio.",
   "author": "Vanesa",
   "license": "UNLICENSED",
   "private": true,
@@ -21,8 +21,8 @@
     "electron-builder": "26.18.0"
   },
   "build": {
-    "appId": "es.shiori.escritorio",
-    "productName": "Shiori",
+    "appId": "es.readcrumbs.escritorio",
+    "productName": "Readcrumbs",
     "copyright": "© 2026 Vanesa",
     "directories": {
       "output": "dist",
@@ -41,17 +41,17 @@
       "icon": "build/icon.png"
     },
     "nsis": {
-      "artifactName": "Shiori-Setup.exe",
+      "artifactName": "Readcrumbs-Setup.exe",
       "oneClick": true,
       "perMachine": false,
-      "shortcutName": "Shiori",
-      "uninstallDisplayName": "Shiori"
+      "shortcutName": "Readcrumbs",
+      "uninstallDisplayName": "Readcrumbs"
     },
     "publish": [
       {
         "provider": "github",
         "owner": "vafa2",
-        "repo": "Shiori",
+        "repo": "Readcrumbs",
         "releaseType": "draft"
       }
     ]

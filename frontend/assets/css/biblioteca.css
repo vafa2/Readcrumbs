@@ -1,15 +1,15 @@
 /* =========================================================================
-   Shiori · tu biblioteca (biblioteca.html)
+   Readcrumbs · tu biblioteca (biblioteca.html)
    La lista se presenta como un registro de lecturas (filas con filetes
-   finos), no como una cuadrícula de portadas. Cada fila lleva colgada una
-   cinta del color de su estante.
+   finos), no como una cuadrícula de portadas. Cada fila lleva una miga
+   del color de su estante.
    ========================================================================= */
 
-/* Colores de cada estado, reutilizados en cintas, pestañas y etiquetas. */
+/* Colores de cada estado, reutilizados en migas, pestañas y etiquetas. */
 .biblioteca {
-  --c-quiero_leer: var(--aiiro);
-  --c-leyendo: var(--matcha);
-  --c-leido: var(--kincha);
+  --c-quiero_leer: var(--pizarra);
+  --c-leyendo: var(--corteza);
+  --c-leido: var(--musgo);
 }
 
 /* Menú de la cuenta ---------------------------------------------------------- */
@@ -173,17 +173,19 @@
 .libro[data-estado="leyendo"] { --c: var(--c-leyendo); }
 .libro[data-estado="leido"] { --c: var(--c-leido); }
 
-/* La cinta cuelga desde el filete superior de cada fila. */
-.libro__cinta {
+/* La miga de cada fila, en el margen izquierdo y del color de su estante.
+   Al pasar el ratón gira un poco. */
+.libro__miga {
   position: absolute;
-  left: 0;
-  top: -1px;
-  --ancho-cinta: 0.55rem;
-  --largo-cinta: 2.6rem;
-  --color-cinta: var(--c);
-  transition: height .3s var(--curva);
+  left: 0.2rem;
+  top: calc(var(--e-5) + 0.35rem);
+  --tam: 0.8rem;
+  --color-miga: var(--c);
+  transition: rotate .3s var(--curva), scale .3s var(--curva);
 }
-.libro:hover .libro__cinta { --largo-cinta: 3.2rem; }
+.libro:hover .libro__miga { rotate: 25deg; scale: 1.15; }
+.libro:nth-child(3n+2) .libro__miga { clip-path: polygon(10% 40%, 40% 8%, 82% 12%, 98% 52%, 76% 92%, 30% 94%); }
+.libro:nth-child(3n) .libro__miga { clip-path: polygon(4% 30%, 46% 2%, 94% 30%, 84% 86%, 36% 98%, 8% 72%); }
 
 .libro > .libro__portada { grid-area: portada; }
 .libro__datos { grid-area: datos; min-width: 0; }
@@ -207,7 +209,7 @@
 }
 .libro__abrir::after { content: ""; position: absolute; inset: 0; }
 .libro__abrir:focus-visible { outline: none; }
-.libro:has(.libro__abrir:focus-visible) { outline: 2px solid var(--akane); outline-offset: -2px; }
+.libro:has(.libro__abrir:focus-visible) { outline: 2px solid var(--corteza-texto); outline-offset: -2px; }
 .libro:hover .libro__abrir { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: var(--hilo-fuerte); }
 
 .libro__autor { margin-top: var(--e-1); color: var(--tinta-2); font-size: var(--t-1); }
@@ -254,8 +256,8 @@
   justify-content: space-between;
   height: 100%;
   padding: 18% 12% 14%;
-  background: var(--tela, var(--aiiro));
-  color: color-mix(in srgb, #f1f0ea 92%, transparent);
+  background: var(--tela, var(--pizarra));
+  color: color-mix(in srgb, #eef0eb 92%, transparent);
   font-family: var(--letra-libro);
   font-size: 0.5rem;
   line-height: 1.15;
@@ -266,16 +268,18 @@
 .libro__portada--grande .portada-tela { font-size: 0.75rem; }
 .portada-tela span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; }
 
-/* Notas pequeñas (pestañas) en la lista. */
-.notas { display: inline-flex; gap: 3px; align-items: flex-end; }
+/* Notas pequeñas en la lista: cinco migas, rellenas hasta la nota. */
+.notas { display: inline-flex; gap: 3px; align-items: center; }
 .notas:empty { display: none; }
 .notas__marca {
-  width: 0.45rem;
-  height: 1rem;
+  width: 0.7rem;
+  height: 0.7rem;
   background: var(--hilo);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  clip-path: polygon(18% 28%, 52% 4%, 88% 20%, 96% 64%, 60% 96%, 14% 82%, 2% 50%);
 }
-.notas__marca.es-llena { background: var(--kincha); }
+.notas__marca:nth-child(3n+2) { clip-path: polygon(10% 40%, 40% 8%, 82% 12%, 98% 52%, 76% 92%, 30% 94%); }
+.notas__marca:nth-child(3n) { clip-path: polygon(4% 30%, 46% 2%, 94% 30%, 84% 86%, 36% 98%, 8% 72%); }
+.notas__marca.es-llena { background: var(--corteza); }
 
 /* Estante vacío. */
 .vacio {
@@ -285,7 +289,10 @@
   padding: var(--e-8) var(--e-5);
   text-align: center;
 }
-.vacio__cinta { --largo-cinta: 4rem; margin-top: calc(-1 * var(--e-8)); margin-bottom: var(--e-5); }
+.vacio__migas { display: flex; align-items: flex-end; gap: 0.7rem; margin-bottom: var(--e-4); }
+.vacio__migas .miga:nth-child(1) { --tam: 1.1rem; }
+.vacio__migas .miga:nth-child(2) { --tam: 0.8rem; margin-bottom: 0.5rem; }
+.vacio__migas .miga:nth-child(3) { --tam: 0.55rem; margin-bottom: 0.95rem; }
 .vacio__titulo { font-family: var(--letra-libro); font-size: var(--t-4); max-width: 26rem; line-height: 1.2; }
 .vacio__texto { color: var(--tinta-2); max-width: 28rem; }
 .vacio__texto:empty { display: none; }
@@ -305,7 +312,7 @@
   max-height: min(100dvh - 2 * var(--e-4), 52rem);
   padding: var(--e-5) var(--e-6) var(--e-6);
   border: 1px solid var(--hilo-fuerte);
-  border-top: 3px solid var(--akane);
+  border-top: 3px solid var(--corteza);
   border-radius: var(--radio);
   background: var(--papel);
   color: var(--tinta);
@@ -313,7 +320,7 @@
 }
 .dialogo--estrecho { width: min(100% - 2 * var(--e-4), 30rem); }
 .dialogo::backdrop {
-  background: color-mix(in srgb, #1d2422 45%, transparent);
+  background: color-mix(in srgb, #22302b 45%, transparent);
   backdrop-filter: blur(2px);
 }
 .dialogo[open] { animation: aparecer .25s var(--curva); }
@@ -412,19 +419,32 @@ fieldset.campo legend { padding: 0; margin-bottom: var(--e-2); }
 .selector-estado label:last-of-type span { border-radius: 0 var(--radio) var(--radio) 0; }
 .selector-estado input:hover + span { color: var(--tinta); background: var(--papel-hondo); }
 .selector-estado input:checked + span { background: var(--tinta); border-color: var(--tinta); color: var(--papel); position: relative; z-index: 1; }
-.selector-estado input:focus-visible + span { outline: 2px solid var(--akane); outline-offset: 2px; z-index: 2; position: relative; }
+.selector-estado input:focus-visible + span { outline: 2px solid var(--corteza-texto); outline-offset: 2px; z-index: 2; position: relative; }
 
 /* Selector de nota: pestañas que se rellenan hasta la elegida. */
 .selector-nota__marcas { display: flex; align-items: center; gap: var(--e-2); }
 .selector-nota label { position: relative; display: block; cursor: pointer; }
 .selector-nota input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+/* Cada nota es una miga dibujada con ::before. La forma va en el
+   pseudo-elemento (y no en la etiqueta) para que el contorno de foco del
+   teclado se vea entero, sin recortar. */
 .selector-nota label:not(.selector-nota__sin) {
-  width: 1.5rem;
-  height: 2.6rem;
-  background: var(--hilo);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
-  transition: background-color .12s, height .2s var(--curva);
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radio);
 }
+.selector-nota label:not(.selector-nota__sin)::before {
+  content: "";
+  width: 1.6rem;
+  height: 1.6rem;
+  background: var(--hilo);
+  clip-path: polygon(18% 28%, 52% 4%, 88% 20%, 96% 64%, 60% 96%, 14% 82%, 2% 50%);
+  transition: background-color .12s, scale .2s var(--curva), rotate .2s var(--curva);
+}
+.selector-nota label:nth-of-type(3n)::before { clip-path: polygon(10% 40%, 40% 8%, 82% 12%, 98% 52%, 76% 92%, 30% 94%); }
+.selector-nota label:nth-of-type(3n+1)::before { clip-path: polygon(4% 30%, 46% 2%, 94% 30%, 84% 86%, 36% 98%, 8% 72%); }
 .selector-nota__sin span {
   display: inline-flex;
   align-items: center;
@@ -439,11 +459,11 @@ fieldset.campo legend { padding: 0; margin-bottom: var(--e-2); }
 .selector-nota__sin:has(input:checked) span { border-color: var(--tinta); color: var(--tinta); }
 /* .es-llena la pone JavaScript en las marcas hasta la nota elegida (o
    hasta la que tiene el ratón encima, para previsualizar). */
-.selector-nota label.es-llena { background: var(--kincha); }
-.selector-nota label.es-elegida { height: 3rem; }
-.selector-nota label:has(input:focus-visible) { outline: 2px solid var(--akane); outline-offset: 3px; clip-path: none; }
+.selector-nota label.es-llena::before { background: var(--corteza); }
+.selector-nota label.es-elegida::before { scale: 1.2; rotate: 15deg; }
+.selector-nota label:has(input:focus-visible) { outline: 2px solid var(--corteza-texto); outline-offset: 1px; }
 .selector-nota__sin:has(input:focus-visible) { outline: none; }
-.selector-nota__sin:has(input:focus-visible) span { outline: 2px solid var(--akane); outline-offset: 2px; }
+.selector-nota__sin:has(input:focus-visible) span { outline: 2px solid var(--corteza-texto); outline-offset: 2px; }
 .selector-nota__texto { margin-left: var(--e-3); font-family: var(--letra-libro); font-style: italic; color: var(--tinta-2); }
 
 /* Ficha del libro. */

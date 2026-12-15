@@ -1,8 +1,8 @@
 # 7. La app de escritorio (Windows)
 
-Shiori también se puede instalar como un programa de Windows: icono en el escritorio y en la barra de tareas, ventana propia y actualizaciones automáticas, como Notion o Spotify.
+Readcrumbs también se puede instalar como un programa de Windows: icono en el escritorio y en la barra de tareas, ventana propia y actualizaciones automáticas, como Notion o Spotify.
 
-Lo importante es entender que **la app no es una segunda Shiori**. Es una ventana que abre la web publicada en internet. Las cuentas, los libros y la base de datos siguen viviendo en el servidor de Render y Neon (capítulo 5), así que da igual si entras desde el navegador, desde la app o desde el móvil: ves lo mismo.
+Lo importante es entender que **la app no es un segundo Readcrumbs**. Es una ventana que abre la web publicada en internet. Las cuentas, los libros y la base de datos siguen viviendo en el servidor de Render y Neon (capítulo 5), así que da igual si entras desde el navegador, desde la app o desde el móvil: ves lo mismo.
 
 ```
   App de escritorio (Electron)                   Internet
@@ -12,7 +12,7 @@ Lo importante es entender que **la app no es una segunda Shiori**. Es una ventan
  │  - decide qué se abre dentro   │ ─────> │                         │
  │  - busca actualizaciones ──┐   │        ├─────────────────────────┤
  │ ventana (Chromium)         │   │        │ GitHub Releases:        │
- │  - /entrar, /biblioteca    │   │ ─────> │  Shiori-Setup.exe       │
+ │  - /entrar, /biblioteca    │   │ ─────> │  Readcrumbs-Setup.exe   │
  └────────────────────────────┼───┘        │  latest.yml             │
                               └──────────> └─────────────────────────┘
 ```
@@ -29,7 +29,7 @@ Para convertir una web en programa de escritorio hay dos herramientas populares:
 | Tamaño del instalador | ~100 MB | ~5 MB |
 | Actualizaciones automáticas | `electron-updater` + GitHub Releases, muy probado (lo usan VS Code, Notion, Slack...) | Plugin propio, también gratis, pero exige generar y guardar claves de firma propias |
 
-Para Shiori pesa más aprender una sola cosa nueva (Node.js, que es JavaScript) que el tamaño del instalador. Si algún día el tamaño importa, la web no cambia: solo habría que rehacer la carpeta `escritorio/`.
+Para Readcrumbs pesa más aprender una sola cosa nueva (Node.js, que es JavaScript) que el tamaño del instalador. Si algún día el tamaño importa, la web no cambia: solo habría que rehacer la carpeta `escritorio/`.
 
 ## Qué hay en `escritorio/`
 
@@ -37,10 +37,9 @@ Para Shiori pesa más aprender una sola cosa nueva (Node.js, que es JavaScript) 
 escritorio/
 ├── package.json         ← nombre, versión y configuración del instalador
 ├── package-lock.json    ← versiones exactas de las librerías (no se edita a mano)
-├── publicar-version.yml ← la tarea de GitHub Actions (ver "Antes de la primera versión")
 ├── build/icon.png       ← el icono del programa
 └── src/
-    ├── config.js        ← la dirección de Shiori en internet
+    ├── config.js        ← la dirección de Readcrumbs en internet
     ├── main.js          ← el "cerebro" de la app (empieza leyendo esto)
     ├── preload.js       ← el puente, muy limitado, entre la ventana y main.js
     ├── espera.html/.css/.js ← la pantalla "Abriendo tu cuaderno…"
@@ -72,11 +71,11 @@ Al hacer doble clic en el icono, `main.js`:
 
 ### Las cuentas y la sesión
 
-La app usa exactamente el mismo sistema que el navegador (capítulo 4): la cookie de sesión `HttpOnly`, la cookie CSRF y la cabecera `X-CSRF-Token`. Electron guarda las cookies en tu ordenador (en `%APPDATA%\Shiori`), así que al cerrar y volver a abrir la app sigues dentro durante 30 días.
+La app usa exactamente el mismo sistema que el navegador (capítulo 4): la cookie de sesión `HttpOnly`, la cookie CSRF y la cabecera `X-CSRF-Token`. Electron guarda las cookies en tu ordenador (en `%APPDATA%\Readcrumbs`), así que al cerrar y volver a abrir la app sigues dentro durante 30 días.
 
-Como la ventana carga la web desde su propia dirección (`https://shiori.onrender.com`), para el servidor la app es un navegador más. Por eso **no ha hecho falta tocar ni el login, ni las cookies, ni abrir CORS** (CORS es el permiso que necesitaría otra dirección para llamar a la API, y aquí no hay otra dirección).
+Como la ventana carga la web desde su propia dirección (`https://readcrumbs-cakz.onrender.com`), para el servidor la app es un navegador más. Por eso **no ha hecho falta tocar ni el login, ni las cookies, ni abrir CORS** (CORS es el permiso que necesitaría otra dirección para llamar a la API, y aquí no hay otra dirección).
 
-**Registrarse se hace en la web.** La app añade `ShioriEscritorio/1.0.0` a su *User-Agent* (el texto con el que todo navegador se presenta al servidor). `frontend/assets/js/entrar.js` lo detecta, esconde la pestaña "Crear cuenta" y pone en su lugar el enlace *"¿Aún no tienes cuenta? Créala en la web"*, que se abre en el navegador.
+**Registrarse se hace en la web.** La app añade `ReadcrumbsEscritorio/1.0.0` a su *User-Agent* (el texto con el que todo navegador se presenta al servidor). `frontend/assets/js/entrar.js` lo detecta, esconde la pestaña "Crear cuenta" y pone en su lugar el enlace *"¿Aún no tienes cuenta? Créala en la web"*, que se abre en el navegador.
 
 ### Seguridad
 
@@ -118,12 +117,7 @@ Al ejecutarla así (desde el código) no busca actualizaciones y el menú **Ver*
 ## Antes de la primera versión (una sola vez)
 
 1. **La dirección del servidor.** Abre `escritorio/src/config.js` y comprueba que `SERVIDOR_PUBLICADO` es la misma dirección que `SITE_URL` en Render. Si Render te dio otro nombre, cámbiala.
-2. **La tarea de GitHub Actions.** GitHub solo lee las tareas que están en la carpeta `.github/workflows/`. Muévela allí:
-   ```powershell
-   New-Item -ItemType Directory -Force .github\workflows
-   Move-Item escritorio\publicar-version.yml .github\workflows\escritorio.yml
-   ```
-   Si en `.github\workflows` hay un archivo vacío llamado `x`, bórralo.
+2. **La tarea de GitHub Actions** está en `.github/workflows/escritorio.yml`. GitHub solo lee las tareas que están en esa carpeta.
 3. Haz commit y push de todo como siempre.
 
 ## Publicar una versión
@@ -138,7 +132,7 @@ Cada vez que quieras que a la gente le llegue una versión nueva de la app:
    git push origin v1.0.1
    ```
 4. **Espera a GitHub Actions.** En la pestaña **Actions** del repositorio verás la tarea "App de escritorio". Tarda unos 5-10 minutos. Si la etiqueta y `package.json` no coinciden, se para y te lo dice.
-5. **Publica el borrador.** En la pestaña **Releases** aparecerá un borrador (*Draft*) `1.0.1` con `Shiori-Setup.exe`, `latest.yml` y un archivo `.blockmap`. Si quieres, descarga el instalador y pruébalo. Luego pulsa **Edit**, escribe qué ha cambiado y pulsa **Publish release**.
+5. **Publica el borrador.** En la pestaña **Releases** aparecerá un borrador (*Draft*) `1.0.1` con `Readcrumbs-Setup.exe`, `latest.yml` y un archivo `.blockmap`. Si quieres, descarga el instalador y pruébalo. Luego pulsa **Edit**, escribe qué ha cambiado y pulsa **Publish release**.
 
 Mientras es borrador, nadie lo ve. En cuanto lo publicas, las apps instaladas lo encontrarán.
 
@@ -148,7 +142,7 @@ Mientras es borrador, nadie lo ve. En cuanto lo publicas, las apps instaladas lo
 
 ```powershell
 cd escritorio
-npm run instalador     # crea escritorio\dist\Shiori-Setup.exe
+npm run instalador     # crea escritorio\dist\Readcrumbs-Setup.exe
 ```
 
 Sirve para probar el instalador. La carpeta `dist/` no se sube a git (está en `.gitignore`).
@@ -158,12 +152,12 @@ Sirve para probar el instalador. La carpeta `dist/` no se sube a git (está en `
 1. Al abrirse, y luego cada 4 horas, la app descarga `latest.yml` de la última versión publicada en GitHub Releases. Es un archivo pequeño de este estilo:
    ```yaml
    version: 1.0.1
-   path: Shiori-Setup.exe
+   path: Readcrumbs-Setup.exe
    sha512: 3q2+7w...
    ```
 2. Compara `version` con la suya (la de `package.json` cuando se compiló). Si la de GitHub es mayor, descarga el instalador nuevo **en segundo plano**.
 3. Comprueba que el archivo descargado tiene exactamente la huella `sha512` de `latest.yml`. Si alguien lo hubiera cambiado por el camino, no se instala.
-4. Pregunta: *"Hay una versión nueva de Shiori. Reiniciar ahora / Más tarde"*. Si eliges "Más tarde", se instala sola la próxima vez que cierres Shiori.
+4. Pregunta: *"Hay una versión nueva de Readcrumbs. Reiniciar ahora / Más tarde"*. Si eliges "Más tarde", se instala sola la próxima vez que cierres Readcrumbs.
 
 También se puede comprobar a mano en **Ayuda → Buscar actualizaciones…** (el menú aparece al pulsar `Alt`).
 
@@ -172,14 +166,14 @@ También se puede comprobar a mano en **Ayuda → Buscar actualizaciones…** (e
 La portada enlaza a `/descargar`, una ruta de `backend/app/routes/site.py` que redirige a:
 
 ```
-https://github.com/vafa2/Shiori/releases/latest/download/Shiori-Setup.exe
+https://github.com/vafa2/Readcrumbs/releases/latest/download/Readcrumbs-Setup.exe
 ```
 
 `latest` siempre apunta a la última versión publicada, y el instalador siempre se llama igual, así que el enlace nunca hay que cambiarlo. Si algún día el instalador se aloja en otro sitio, basta con poner la nueva dirección en la variable `DESKTOP_DOWNLOAD_URL` de Render.
 
 ## El aviso de "Windows protegió su PC"
 
-La primera vez que alguien ejecuta `Shiori-Setup.exe`, Windows enseña un aviso azul de **SmartScreen**: *"Windows protegió su PC"* y *"Editor desconocido"*. Para instalarla: **Más información → Ejecutar de todas formas**. Las actualizaciones posteriores no lo muestran.
+La primera vez que alguien ejecuta `Readcrumbs-Setup.exe`, Windows enseña un aviso azul de **SmartScreen**: *"Windows protegió su PC"* y *"Editor desconocido"*. Para instalarla: **Más información → Ejecutar de todas formas**. Las actualizaciones posteriores no lo muestran.
 
 Sale porque el instalador no está **firmado**. Firmar es añadir al `.exe` un certificado que demuestra quién lo ha hecho, y esos certificados se pagan. Opciones, por si algún día interesa:
 

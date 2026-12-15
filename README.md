@@ -1,6 +1,6 @@
-# Shiori 栞
+# Readcrumbs
 
-*Shiori* significa "marcapáginas" en japonés. Es un diario de lecturas para la web y para Windows: cada persona tiene su propia biblioteca privada, con los libros que quiere leer, los que está leyendo y los que ha terminado, sus notas del 1 al 5, sus reseñas y sus etiquetas.
+*Readcrumbs* junta *read* ("leer") y *breadcrumbs* ("migas de pan"): las migas que vas dejando con lo que lees, como en el cuento de Hansel y Gretel. Es un diario de lecturas para la web y para Windows: cada persona tiene su propia biblioteca privada, con los libros que quiere leer, los que está leyendo y los que ha terminado, sus notas del 1 al 5, sus reseñas y sus etiquetas.
 
 También es un **proyecto para aprender**: el código está comentado y la carpeta [`docs/`](docs/) explica cada pieza paso a paso.
 
@@ -20,7 +20,7 @@ También es un **proyecto para aprender**: el código está comentado y la carpe
 ## Estructura del proyecto
 
 ```
-Shiori/
+Readcrumbs/
 ├── db/
 │   ├── schema.sql         ← crea las tablas (empieza leyendo esto)
 │   └── reset.sql          ← lo borra todo (solo en tu ordenador)
@@ -82,8 +82,8 @@ docker compose up -d
 **Opción B, Postgres instalado en tu ordenador.** Crea el usuario y la base:
 
 ```powershell
-psql -U postgres -c "CREATE USER shiori WITH PASSWORD 'shiori';"
-psql -U postgres -c "CREATE DATABASE shiori OWNER shiori;"
+psql -U postgres -c "CREATE USER readcrumbs WITH PASSWORD 'readcrumbs';"
+psql -U postgres -c "CREATE DATABASE readcrumbs OWNER readcrumbs;"
 ```
 
 En los dos casos no hace falta crear las tablas: el backend las crea solo la primera vez que arranca.

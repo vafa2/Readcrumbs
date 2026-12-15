@@ -1,5 +1,5 @@
 // ============================================================================
-// Shiori · página de entrar / crear cuenta
+// Readcrumbs · página de entrar / crear cuenta
 // ============================================================================
 
 import { cuenta, ErrorApi } from "./api.js";
@@ -27,7 +27,7 @@ function activarPestana(pestana, { enfocar = false } = {}) {
   if (enfocar) pestana.focus();
   // Guardamos la pestaña en la dirección (#crear) para poder enlazarla.
   history.replaceState(null, "", pestana.id === "tab-crear" ? "#crear" : location.pathname);
-  document.title = pestana.id === "tab-crear" ? "Crear cuenta · Shiori" : "Entrar · Shiori";
+  document.title = pestana.id === "tab-crear" ? "Crear cuenta · Readcrumbs" : "Entrar · Readcrumbs";
 }
 
 for (const pestana of pestanas) {
@@ -42,7 +42,7 @@ for (const pestana of pestanas) {
 
 // Dentro de la app de escritorio las cuentas se crean en la web (ver más
 // abajo), así que ahí no se abre la pestaña "Crear cuenta".
-const EN_ESCRITORIO = navigator.userAgent.includes("ShioriEscritorio/");
+const EN_ESCRITORIO = navigator.userAgent.includes("ReadcrumbsEscritorio/");
 
 if (location.hash === "#crear" && !EN_ESCRITORIO) activarPestana(document.getElementById("tab-crear"));
 
@@ -167,7 +167,7 @@ formCrear.addEventListener("submit", async (evento) => {
 
 
 // App de escritorio ---------------------------------------------------------------
-// La app de Windows añade "ShioriEscritorio/1.0.0" a la identificación del
+// La app de Windows añade "ReadcrumbsEscritorio/1.0.0" a la identificación del
 // navegador (el User-Agent). Ahí solo se entra: en vez de las pestañas,
 // un enlace a "Crear cuenta" que la app abre en el navegador normal
 // (target="_blank"). Después, se vuelve a la app y se entra con esos datos.

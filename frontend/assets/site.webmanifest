@@ -1,13 +1,13 @@
 {
-  "name": "Shiori · Tu cuaderno de lecturas",
-  "short_name": "Shiori",
+  "name": "Readcrumbs · Tu cuaderno de lecturas",
+  "short_name": "Readcrumbs",
   "description": "Apunta los libros que quieres leer, el que tienes entre manos y los que ya has terminado.",
   "lang": "es",
   "start_url": "/biblioteca",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f1f0ea",
-  "theme_color": "#f1f0ea",
+  "background_color": "#eef0eb",
+  "theme_color": "#eef0eb",
   "icons": [
     { "src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png" },

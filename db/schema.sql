@@ -1,5 +1,5 @@
 -- =====================================================================
---  Shiori · Esquema de la base de datos (PostgreSQL)
+--  Readcrumbs · Esquema de la base de datos (PostgreSQL)
 -- =====================================================================
 --  Crea todas las tablas en una base de datos VACÍA.
 --
@@ -30,7 +30,7 @@ CREATE TYPE reading_status AS ENUM ('quiero_leer', 'leyendo', 'leido');
 
 
 -- ---------------------------------------------------------------------
--- users: las personas que tienen cuenta en Shiori.
+-- users: las personas que tienen cuenta en Readcrumbs.
 --
 -- La contraseña NUNCA se guarda tal cual. Guardamos un "hash": el
 -- resultado de pasarla por una función (Argon2) que no se puede

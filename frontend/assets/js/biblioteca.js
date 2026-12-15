@@ -1,5 +1,5 @@
 // ============================================================================
-// Shiori · tu biblioteca
+// Readcrumbs · tu biblioteca
 // ----------------------------------------------------------------------------
 // Cómo está organizado este archivo:
 //   1. Estado: los datos que tiene la página en memoria.
@@ -211,7 +211,7 @@ function pintarNotas(contenedor, nota) {
 
 const TEXTOS_VACIO = {
   todos: ["Tu cuaderno está en blanco.", "Añade el primer libro: el que tienes en la mesilla, por ejemplo."],
-  leyendo: ["Ningún libro lleva la cinta puesta.", "Cuando empieces uno, márcalo como «Leyendo» y aparecerá aquí."],
+  leyendo: ["No estás leyendo nada ahora mismo.", "Cuando empieces uno, márcalo como «Leyendo» y aparecerá aquí."],
   quiero_leer: ["No tienes nada pendiente.", "Eso no le pasa a casi nadie. Apunta aquí lo que te recomienden."],
   leido: ["Aún no has cerrado ningún libro aquí.", "Cuando termines uno, aparecerá en este estante con tu nota."],
 };
@@ -273,7 +273,7 @@ function crearPortada(entrada) {
   return crearTela(entrada.title);
 }
 
-const TELAS = ["#3d5266", "#586a42", "#7d3229", "#8a6420", "#2f4a46", "#5c4b5e", "#6b5641", "#1d2422"];
+const TELAS = ["#4d6472", "#5a7149", "#9a5a26", "#86682f", "#2f4a46", "#6a5560", "#6b5641", "#22302b"];
 
 function crearTela(titulo) {
   const tela = document.createElement("div");

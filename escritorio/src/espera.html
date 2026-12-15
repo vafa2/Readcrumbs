@@ -5,15 +5,21 @@
   <!-- Esta página va dentro de la app y no carga nada de fuera: su propia
        política de seguridad solo permite sus archivos. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'">
-  <title>Shiori</title>
+  <title>Readcrumbs</title>
   <link rel="stylesheet" href="espera.css">
   <script src="espera.js" defer></script>
 </head>
 <body>
   <main class="espera">
-    <span class="cinta" aria-hidden="true"></span>
-    <p class="espera__kanji" aria-hidden="true">栞</p>
-    <h1 class="espera__nombre">Shiori</h1>
+    <!-- El logo: un rastro de migas. Es el mismo dibujo que el de la web
+         (clase marca__migas en frontend/). -->
+    <svg class="espera__migas" viewBox="0 0 100 90" aria-hidden="true">
+      <polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/>
+      <polygon points="38,52 47,46 55,51 53,60 43,62"/>
+      <polygon points="62,36 69,32 75,37 72,44 64,43"/>
+      <polygon points="82,22 87,19 92,24 88,29 82,27"/>
+    </svg>
+    <h1 class="espera__nombre">readcrumbs</h1>
     <!-- role="status": los lectores de pantalla leen el mensaje cuando cambia. -->
     <div role="status">
       <p class="espera__mensaje" id="mensaje">Abriendo tu cuaderno…</p>

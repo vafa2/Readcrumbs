@@ -1,11 +1,11 @@
 # ============================================================================
-# Publicar una versión de la app de escritorio de Shiori
+# Publicar una versión de la app de escritorio de Readcrumbs
 # ----------------------------------------------------------------------------
 # GitHub Actions es un servicio de GitHub que ejecuta tareas en sus propios
 # ordenadores cuando pasa algo en el repositorio. Este archivo le dice:
 #
 #   "Cuando suba una etiqueta que empiece por v (v1.0.0, v1.2.3...),
-#    coge un Windows, compila el instalador de Shiori y publícalo en
+#    coge un Windows, compila el instalador de Readcrumbs y publícalo en
 #    GitHub Releases."
 #
 # La app instalada en cada ordenador mira esa página de Releases para saber
@@ -54,7 +54,7 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      # electron-builder crea Shiori-Setup.exe y latest.yml y los sube a un
+      # electron-builder crea Readcrumbs-Setup.exe y latest.yml y los sube a un
       # borrador de release. GITHUB_TOKEN es una contraseña temporal que
       # GitHub da a esta tarea; no hay que crear nada.
       - name: Compilar y publicar

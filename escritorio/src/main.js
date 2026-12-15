@@ -1,5 +1,5 @@
 // ============================================================================
-// Shiori escritorio · proceso principal
+// Readcrumbs escritorio · proceso principal
 // ----------------------------------------------------------------------------
 // Una app de Electron tiene dos tipos de código:
 //
@@ -7,7 +7,7 @@
 //     crear menús, hablar con Windows y descargar actualizaciones. Solo hay
 //     uno y arranca al hacer doble clic en el icono.
 //   - Los RENDERIZADORES: cada ventana es un Chromium (el motor de Chrome)
-//     que muestra una página web. Aquí la ventana enseña la web de Shiori
+//     que muestra una página web. Aquí la ventana enseña la web de Readcrumbs
 //     publicada en internet, con el mismo HTML, CSS y JS que el navegador.
 //
 // Cómo funciona la app, de principio a fin:
@@ -58,7 +58,7 @@ const PAGINA_INICIAL = "/biblioteca";
 
 // Una "marca" que se añade a la identificación del navegador (User-Agent).
 // La web la busca para saber que está dentro de la app (ver entrar.js).
-const MARCA_ESCRITORIO = `ShioriEscritorio/${app.getVersion()}`;
+const MARCA_ESCRITORIO = `ReadcrumbsEscritorio/${app.getVersion()}`;
 
 let ventana = null;
 // Última página de la app que se abrió, para volver a ella tras un corte.
@@ -66,7 +66,7 @@ let ultimaDireccion = ORIGEN + PAGINA_INICIAL;
 
 
 // Una sola copia de la app -----------------------------------------------------------
-// Si Shiori ya está abierta y se vuelve a hacer doble clic en el icono, en vez
+// Si Readcrumbs ya está abierta y se vuelve a hacer doble clic en el icono, en vez
 // de abrir una segunda ventana se trae al frente la que ya hay.
 
 if (!app.requestSingleInstanceLock()) {
@@ -86,7 +86,7 @@ app.on("window-all-closed", () => app.quit());
 function arrancar() {
   // En Windows, este identificador agrupa las ventanas en la barra de tareas
   // y tiene que coincidir con el "appId" de package.json.
-  app.setAppUserModelId("es.shiori.escritorio");
+  app.setAppUserModelId("es.readcrumbs.escritorio");
 
   const sesion = session.defaultSession;
   sesion.setUserAgent(`${sesion.getUserAgent()} ${MARCA_ESCRITORIO}`);
@@ -97,7 +97,7 @@ function arrancar() {
 
   Menu.setApplicationMenu(crearMenu());
   crearVentana();
-  abrirShiori();
+  abrirApp();
   prepararActualizaciones();
 }
 
@@ -110,10 +110,10 @@ function crearVentana() {
     height: 820,
     minWidth: 380,
     minHeight: 520,
-    title: "Shiori",
-    // El color del papel de Shiori, para que no haya un fogonazo blanco o
+    title: "Readcrumbs",
+    // El color del papel de Readcrumbs, para que no haya un fogonazo blanco o
     // negro antes de que cargue la página.
-    backgroundColor: nativeTheme.shouldUseDarkColors ? "#161a19" : "#f1f0ea",
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#1a2320" : "#eef0eb",
     autoHideMenuBar: true, // la barra de menú aparece al pulsar Alt
     show: false,
     webPreferences: {
@@ -158,7 +158,7 @@ function crearVentana() {
   contenido.on("did-navigate", (_evento, url, codigoHttp) => {
     if (url.startsWith(ORIGEN) && codigoHttp >= 500) {
       ultimaDireccion = url;
-      abrirShiori();
+      abrirApp();
     }
   });
 }
@@ -230,7 +230,7 @@ async function mostrarEspera(estado) {
 
 let abriendo = false;
 
-async function abrirShiori() {
+async function abrirApp() {
   if (abriendo || !ventana) return; // evita dos comprobaciones a la vez
   abriendo = true;
   try {
@@ -287,7 +287,7 @@ ipcMain.on("reintentar", (evento) => {
   // Solo aceptamos el mensaje si viene de la pantalla de espera (un archivo
   // de la app), nunca de una página de internet.
   if (!evento.senderFrame || !evento.senderFrame.url.startsWith("file:")) return;
-  abrirShiori();
+  abrirApp();
 });
 
 
@@ -296,7 +296,7 @@ ipcMain.on("reintentar", (evento) => {
 // en GitHub Releases. Si su número es mayor que el de esta app
 // (package.json → "version"), descarga el instalador nuevo en segundo plano.
 // Al terminar, preguntamos si se quiere reiniciar ya. Si se elige "Más
-// tarde", se instala sola la próxima vez que se cierre Shiori.
+// tarde", se instala sola la próxima vez que se cierre Readcrumbs.
 
 const CADA_CUATRO_HORAS = 4 * 60 * 60 * 1000;
 let avisoPendiente = false;
@@ -313,9 +313,9 @@ function prepararActualizaciones() {
     avisoPendiente = true;
     const { response } = await dialog.showMessageBox(ventana, {
       type: "info",
-      title: "Actualización de Shiori",
-      message: `Hay una versión nueva de Shiori (${info.version}).`,
-      detail: "Ya está descargada. Reinicia para empezar a usarla; si prefieres seguir, se instalará la próxima vez que cierres Shiori.",
+      title: "Actualización de Readcrumbs",
+      message: `Hay una versión nueva de Readcrumbs (${info.version}).`,
+      detail: "Ya está descargada. Reinicia para empezar a usarla; si prefieres seguir, se instalará la próxima vez que cierres Readcrumbs.",
       buttons: ["Reiniciar ahora", "Más tarde"],
       defaultId: 0,
       cancelId: 1,
@@ -339,7 +339,7 @@ async function buscarActualizacionesAMano() {
     dialog.showMessageBox(ventana, {
       type: "info",
       message: "Las actualizaciones solo funcionan en la app instalada.",
-      detail: "Ahora mismo Shiori se está ejecutando desde el código (npm start).",
+      detail: "Ahora mismo Readcrumbs se está ejecutando desde el código (npm start).",
     });
     return;
   }
@@ -354,7 +354,7 @@ async function buscarActualizacionesAMano() {
     } else {
       dialog.showMessageBox(ventana, {
         type: "info",
-        message: "Tienes la última versión de Shiori.",
+        message: "Tienes la última versión de Readcrumbs.",
         detail: `Versión ${app.getVersion()}`,
       });
     }
@@ -375,7 +375,7 @@ async function buscarActualizacionesAMano() {
 function crearMenu() {
   const plantilla = [
     {
-      label: "Shiori",
+      label: "Readcrumbs",
       submenu: [
         {
           label: "Recargar",
@@ -383,7 +383,7 @@ function crearMenu() {
           click: () => {
             if (!ventana) return;
             // Desde la pantalla de espera, "recargar" es volver a intentarlo.
-            if (ventana.webContents.getURL().startsWith("file:")) abrirShiori();
+            if (ventana.webContents.getURL().startsWith("file:")) abrirApp();
             else ventana.webContents.reload();
           },
         },
@@ -419,15 +419,15 @@ function crearMenu() {
       label: "Ayuda",
       submenu: [
         { label: "Buscar actualizaciones…", click: buscarActualizacionesAMano },
-        { label: "Abrir Shiori en el navegador", click: () => abrirEnNavegador(ORIGEN + "/") },
+        { label: "Abrir Readcrumbs en el navegador", click: () => abrirEnNavegador(ORIGEN + "/") },
         { type: "separator" },
         {
-          label: "Acerca de Shiori",
+          label: "Acerca de Readcrumbs",
           click: () =>
             dialog.showMessageBox(ventana, {
               type: "info",
-              title: "Acerca de Shiori",
-              message: "Shiori 栞",
+              title: "Acerca de Readcrumbs",
+              message: "Readcrumbs",
               detail: `Tu cuaderno de lecturas.\nVersión ${app.getVersion()}\n${ORIGEN}`,
             }),
         },

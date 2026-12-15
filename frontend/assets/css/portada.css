@@ -1,5 +1,5 @@
 /* =========================================================================
-   Shiori · portada pública (index.html)
+   Readcrumbs · portada pública (index.html)
    La composición imita la página de un libro: márgenes amplios, columnas
    desiguales y un índice con puntos guía en vez de "tarjetas" de producto.
    ========================================================================= */
@@ -19,7 +19,6 @@
 .apertura__texto { grid-column: 1 / span 7; }
 
 .apertura__antetitulo { margin-bottom: var(--e-5); }
-.apertura__antetitulo [lang="ja"] { font-family: var(--letra-kanji); font-size: 1.1em; letter-spacing: 0; }
 .apertura__antetitulo i { text-transform: none; font-family: var(--letra-libro); font-size: 1.15em; letter-spacing: 0.02em; }
 
 .apertura__titular {
@@ -31,7 +30,7 @@
 }
 .apertura__titular em {
   font-style: italic;
-  color: var(--akane);
+  color: var(--corteza-texto);
 }
 
 .apertura__entrada {
@@ -97,7 +96,7 @@
   width: var(--w, 2.4rem);
   height: var(--h, 80%);
   padding-top: var(--e-4);
-  background-color: var(--c, var(--aiiro));
+  background-color: var(--c, var(--pizarra));
   color: color-mix(in srgb, var(--papel) 88%, transparent);
   /* Dos filetes horizontales cerca de los extremos, como en los lomos
      de tela, dibujados con degradados lineales de corte seco. */
@@ -117,35 +116,35 @@
   max-height: calc(100% - 2.5rem);
 }
 
-.lomo--1 { --w: 2.3rem;  --h: 74%; --c: color-mix(in srgb, var(--aiiro) 92%, var(--papel)); }
-.lomo--2 { --w: 3.1rem;  --h: 88%; --c: color-mix(in srgb, var(--matcha) 85%, var(--papel)); }
+.lomo--1 { --w: 2.3rem;  --h: 74%; --c: color-mix(in srgb, var(--pizarra) 92%, var(--papel)); }
+.lomo--2 { --w: 3.1rem;  --h: 88%; --c: color-mix(in srgb, var(--musgo) 88%, var(--papel)); }
 .lomo--3 { --w: 3.4rem;  --h: 96%; --c: var(--tinta); }
-.lomo--4 { --w: 1.4rem;  --h: 68%; --c: color-mix(in srgb, var(--kincha) 80%, var(--papel)); }
-.lomo--5 { --w: 2.6rem;  --h: 82%; --c: color-mix(in srgb, var(--akane) 82%, var(--tinta)); }
+.lomo--4 { --w: 1.4rem;  --h: 68%; --c: color-mix(in srgb, var(--miel) 85%, var(--papel)); }
+.lomo--5 { --w: 2.6rem;  --h: 82%; --c: color-mix(in srgb, var(--corteza) 88%, var(--tinta)); }
 .lomo--6 { --w: 1.8rem;  --h: 61%; --c: color-mix(in srgb, var(--tinta-3) 70%, var(--papel)); }
 /* El último lomo está inclinado, apoyado en los demás. */
-.lomo--7 { --w: 2.5rem;  --h: 78%; --c: color-mix(in srgb, var(--aiiro) 55%, var(--matcha)); transform: rotate(9deg); transform-origin: bottom left; margin-left: 2px; }
+.lomo--7 { --w: 2.5rem;  --h: 78%; --c: color-mix(in srgb, var(--pizarra) 55%, var(--musgo)); transform: rotate(9deg); transform-origin: bottom left; margin-left: 2px; }
 
-/* La cinta que asoma por debajo del libro central y cuelga de la balda. */
-.lomo__cinta {
+/* Migas caídas bajo la balda: un rastro que sale del libro central y se
+   aleja hacia el texto, cada vez más pequeño. */
+.balda__migas {
   position: absolute;
-  left: 50%;
-  bottom: -2.9rem;
-  --ancho-cinta: 0.7rem;
-  --largo-cinta: 3.6rem;
-  translate: -50% 0;
-  z-index: 1;
-  transform-origin: top center;
-  animation: balanceo 6s ease-in-out infinite;
+  right: 46%;
+  bottom: -4.2rem;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-end;
+  gap: 1.1rem;
 }
-@keyframes balanceo {
-  0%, 100% { rotate: -1.5deg; }
-  50% { rotate: 2deg; }
-}
+.balda__migas .miga:nth-child(1) { --tam: 1.25rem; margin-bottom: 1.7rem; }
+.balda__migas .miga:nth-child(2) { --tam: 1rem;    margin-bottom: 1rem; }
+.balda__migas .miga:nth-child(3) { --tam: 0.8rem;  margin-bottom: 0.45rem; }
+.balda__migas .miga:nth-child(4) { --tam: 0.6rem;  margin-bottom: 0.1rem; }
+.balda__migas .miga:nth-child(5) { --tam: 0.45rem; }
 
 @media (prefers-color-scheme: dark) {
-  .lomo { color: color-mix(in srgb, #161a19 85%, transparent); }
-  .lomo--3 { --c: #e7e5dc; }
+  .lomo { color: color-mix(in srgb, #1a2320 85%, transparent); }
+  .lomo--3 { --c: #e6e9e2; }
   .balda__tabla { background: var(--hilo-fuerte); }
 }
 
@@ -182,7 +181,7 @@
   font-style: italic;
   font-size: var(--t-3);
   line-height: 1.2;
-  color: var(--akane);
+  color: var(--corteza-texto);
 }
 
 .indice__titulo {
@@ -237,8 +236,8 @@
     to bottom,
     transparent 0,
     transparent calc(1.75rem - 1px),
-    color-mix(in srgb, var(--aiiro) 14%, transparent) calc(1.75rem - 1px),
-    color-mix(in srgb, var(--aiiro) 14%, transparent) 1.75rem
+    color-mix(in srgb, var(--pizarra) 14%, transparent) calc(1.75rem - 1px),
+    color-mix(in srgb, var(--pizarra) 14%, transparent) 1.75rem
   );
   background-position: 0 3.4rem;
   border: 1px solid var(--hilo);
@@ -263,8 +262,7 @@
   align-items: center;
   padding-bottom: var(--e-3);
   margin-bottom: var(--e-4);
-  padding-right: var(--e-6);
-  border-bottom: 1px solid color-mix(in srgb, var(--akane) 45%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--corteza) 55%, transparent);
 }
 .ficha__titulo {
   font-family: var(--letra-libro);
@@ -280,22 +278,18 @@
   line-height: 1.55;
   color: var(--tinta-2);
 }
-.ficha__cinta {
-  position: absolute;
-  top: -1px;
-  right: var(--e-4);
-  --largo-cinta: 4.5rem;
-}
-
-/* Notas (1 a 5): pequeñas pestañas verticales en vez de estrellas. */
-.notas { display: inline-flex; gap: 4px; align-items: flex-end; }
+/* Notas (1 a 5): cinco migas en vez de estrellas. Las que no cuentan
+   quedan del color del hilo. */
+.notas { display: inline-flex; gap: 3px; align-items: center; }
 .notas__marca {
-  width: 0.5rem;
-  height: 1.15rem;
+  width: 0.8rem;
+  height: 0.8rem;
   background: var(--hilo);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  clip-path: polygon(18% 28%, 52% 4%, 88% 20%, 96% 64%, 60% 96%, 14% 82%, 2% 50%);
 }
-.notas__marca.es-llena { background: var(--kincha); }
+.notas__marca:nth-child(3n+2) { clip-path: polygon(10% 40%, 40% 8%, 82% 12%, 98% 52%, 76% 92%, 30% 94%); }
+.notas__marca:nth-child(3n) { clip-path: polygon(4% 30%, 46% 2%, 94% 30%, 84% 86%, 36% 98%, 8% 72%); }
+.notas__marca.es-llena { background: var(--corteza); }
 
 
 /* Cierre ------------------------------------------------------------------- */
@@ -335,6 +329,7 @@
   .indice__pagina, .indice__puntos { display: none; }
   .ficha { padding-inline: var(--e-4); transform: none; }
   .balda { height: 12rem; }
+  .balda__migas { bottom: -3.6rem; gap: 0.8rem; }
   .lomo__titulo { font-size: 0.6875rem; }
 }
 
@@ -350,7 +345,7 @@
 .prosa p, .prosa ul { margin-top: var(--e-3); color: var(--tinta-2); }
 .prosa ul { padding-left: 1.1rem; }
 .prosa li + li { margin-top: var(--e-2); }
-.prosa li::marker { color: var(--akane); }
+.prosa li::marker { color: var(--corteza); }
 
 
 /* Página 404 --------------------------------------------------------------- */
@@ -360,7 +355,7 @@
   font-style: italic;
   font-size: clamp(6rem, 18vw, 12rem);
   line-height: .9;
-  color: var(--akane);
+  color: var(--corteza-texto);
   opacity: .85;
 }
 .perdida__titulo { font-size: var(--t-4); max-width: 18ch; }

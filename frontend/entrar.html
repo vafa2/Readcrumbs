@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Entrar · Shiori</title>
-  <meta name="description" content="Entra en Shiori o crea tu cuenta para empezar tu cuaderno de lecturas.">
+  <title>Entrar · Readcrumbs</title>
+  <meta name="description" content="Entra en Readcrumbs o crea tu cuenta para empezar tu cuaderno de lecturas.">
   <!-- noindex: esta página no debe aparecer en Google. -->
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#f1f0ea" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#161a19" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#eef0eb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a2320" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
@@ -24,12 +24,19 @@
 
   <!-- Columna izquierda: decorativa, con una cita del Quijote. -->
   <aside class="acceso__lamina" aria-label="Cita">
-    <a class="marca" href="/" aria-label="Shiori, inicio">
-      <span class="cinta" aria-hidden="true"></span>
-      <span class="marca__kanji" aria-hidden="true">栞</span>
-      <span class="marca__nombre">Shiori</span>
+    <a class="marca" href="/" aria-label="Readcrumbs, inicio">
+      <svg class="marca__migas" viewBox="0 0 100 90" aria-hidden="true"><polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/><polygon points="38,52 47,46 55,51 53,60 43,62"/><polygon points="62,36 69,32 75,37 72,44 64,43"/><polygon points="82,22 87,19 92,24 88,29 82,27"/></svg>
+      <span class="marca__nombre">readcrumbs</span>
     </a>
-    <span class="acceso__kanji" aria-hidden="true">栞</span>
+    <!-- Rastro de migas grande, de adorno, cruzando la lámina. -->
+    <svg class="acceso__rastro" viewBox="0 0 400 300" aria-hidden="true">
+      <polygon points="40,250 78,224 112,240 108,282 66,296 32,276"/>
+      <polygon points="150,196 178,178 204,192 198,222 168,230"/>
+      <polygon points="232,150 254,138 272,152 264,174 240,172"/>
+      <polygon points="296,108 312,100 326,112 318,128 300,124"/>
+      <polygon points="344,74 356,68 366,78 358,90 346,86"/>
+      <polygon points="382,46 390,42 396,50 390,56"/>
+    </svg>
     <figure class="acceso__cita">
       <blockquote>
         <p>El que lee mucho y anda mucho, ve mucho y sabe mucho.</p>
@@ -39,10 +46,9 @@
   </aside>
 
   <main id="contenido" class="acceso__hoja">
-    <a class="marca acceso__marca-movil" href="/" aria-label="Shiori, inicio">
-      <span class="cinta" aria-hidden="true"></span>
-      <span class="marca__kanji" aria-hidden="true">栞</span>
-      <span class="marca__nombre">Shiori</span>
+    <a class="marca acceso__marca-movil" href="/" aria-label="Readcrumbs, inicio">
+      <svg class="marca__migas" viewBox="0 0 100 90" aria-hidden="true"><polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/><polygon points="38,52 47,46 55,51 53,60 43,62"/><polygon points="62,36 69,32 75,37 72,44 64,43"/><polygon points="82,22 87,19 92,24 88,29 82,27"/></svg>
+      <span class="marca__nombre">readcrumbs</span>
     </a>
 
     <!-- Pestañas. role="tablist", role="tab" y aria-selected le dicen a los

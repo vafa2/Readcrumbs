@@ -5,34 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <!-- Lo que Google muestra en sus resultados: título y descripción. -->
-  <title>Shiori · Tu cuaderno de lecturas</title>
-  <meta name="description" content="Shiori es un cuaderno de lecturas gratuito y privado: apunta los libros que quieres leer, el que tienes entre manos y los que ya has terminado, con tu nota y unas líneas sobre cada uno.">
+  <title>Readcrumbs · Tu cuaderno de lecturas</title>
+  <meta name="description" content="Readcrumbs es un cuaderno de lecturas gratuito y privado: apunta los libros que quieres leer, el que tienes entre manos y los que ya has terminado, con tu nota y unas líneas sobre cada uno.">
   <!-- La dirección "oficial" de esta página; evita que Google la vea duplicada. -->
   <link rel="canonical" href="%SITE_URL%/">
 
   <!-- Open Graph: la tarjeta que aparece al compartir el enlace (WhatsApp, redes...). -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Shiori">
+  <meta property="og:site_name" content="Readcrumbs">
   <meta property="og:locale" content="es_ES">
-  <meta property="og:title" content="Shiori · Tu cuaderno de lecturas">
+  <meta property="og:title" content="Readcrumbs · Tu cuaderno de lecturas">
   <meta property="og:description" content="Los libros que esperan, el que llevas entre manos y los que ya forman parte de ti.">
   <meta property="og:url" content="%SITE_URL%/">
   <meta property="og:image" content="%SITE_URL%/assets/img/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="El kanji 栞 junto a la palabra Shiori y una cinta marcapáginas roja.">
+  <meta property="og:image:alt" content="La palabra readcrumbs junto a un rastro de migas color corteza de pan.">
   <meta name="twitter:card" content="summary_large_image">
 
   <!-- Color de la barra del navegador en el móvil (claro y oscuro). -->
-  <meta name="theme-color" content="#f1f0ea" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#161a19" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#eef0eb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a2320" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
   <link rel="manifest" href="/assets/site.webmanifest">
 
   <!-- Precarga de las dos fuentes que se ven nada más entrar. -->
-  <link rel="preload" href="/assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <link rel="stylesheet" href="/assets/css/base.css">
@@ -44,8 +44,7 @@
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      "name": "Shiori",
-      "alternateName": "栞",
+      "name": "Readcrumbs",
       "url": "%SITE_URL%/",
       "applicationCategory": "LifestyleApplication",
       "operatingSystem": "Web",
@@ -60,10 +59,9 @@
 
   <header class="cabecera">
     <div class="envoltura cabecera__fila">
-      <a class="marca" href="/" aria-label="Shiori, inicio">
-        <span class="cinta" aria-hidden="true"></span>
-        <span class="marca__kanji" aria-hidden="true">栞</span>
-        <span class="marca__nombre">Shiori</span>
+      <a class="marca" href="/" aria-label="Readcrumbs, inicio">
+        <svg class="marca__migas" viewBox="0 0 100 90" aria-hidden="true"><polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/><polygon points="38,52 47,46 55,51 53,60 43,62"/><polygon points="62,36 69,32 75,37 72,44 64,43"/><polygon points="82,22 87,19 92,24 88,29 82,27"/></svg>
+        <span class="marca__nombre">readcrumbs</span>
       </a>
       <nav class="navegacion" aria-label="Cuenta">
         <a href="/entrar">Entrar</a>
@@ -78,7 +76,7 @@
     <section class="apertura envoltura" aria-labelledby="titular">
       <div class="apertura__texto">
         <p class="versalitas apertura__antetitulo">
-          <span lang="ja">栞</span> · <i>shiori</i>, “marcapáginas” en japonés
+          <i>read</i> + <i>breadcrumbs</i> · las migas que dejas al leer
         </p>
         <h1 id="titular" class="apertura__titular">
           Lo que lees, dónde lo dejaste <em>y lo que te dejó.</em>
@@ -101,12 +99,13 @@
       <div class="balda" aria-hidden="true">
         <span class="lomo lomo--1"><span class="lomo__titulo">Kokoro</span></span>
         <span class="lomo lomo--2"><span class="lomo__titulo">Middlemarch</span></span>
-        <span class="lomo lomo--3"><span class="lomo__titulo">Fortunata y Jacinta</span><span class="cinta lomo__cinta"></span></span>
+        <span class="lomo lomo--3"><span class="lomo__titulo">Fortunata y Jacinta</span></span>
         <span class="lomo lomo--4"></span>
         <span class="lomo lomo--5"><span class="lomo__titulo">La Regenta</span></span>
         <span class="lomo lomo--6"></span>
         <span class="lomo lomo--7"><span class="lomo__titulo">Persuasión</span></span>
         <span class="balda__tabla"></span>
+        <span class="balda__migas"><span class="miga"></span><span class="miga miga--2"></span><span class="miga miga--3"></span><span class="miga"></span><span class="miga miga--2"></span></span>
       </div>
 
       <p class="apertura__lateral versalitas" aria-hidden="true">Cuaderno de lecturas · Nº 1</p>
@@ -130,7 +129,7 @@
           <span class="indice__numero" aria-hidden="true">II</span>
           <div class="indice__cuerpo">
             <h3 class="indice__titulo"><span>Leyendo</span><span class="indice__puntos" aria-hidden="true"></span><span class="indice__pagina" aria-hidden="true">p. 37</span></h3>
-            <p>El libro con la cinta puesta. Shiori apunta el día en que empezaste para que luego sepas cuánto te acompañó.</p>
+            <p>El que llevas entre manos. Readcrumbs apunta el día en que empezaste para que luego sepas cuánto te acompañó.</p>
           </div>
         </li>
         <li class="indice__capitulo">
@@ -169,8 +168,7 @@
         <blockquote class="ficha__resena">
           <p>Se lee en voz baja. La amistad entre el narrador y Sensei es como una habitación con la luz apagada: sabes que hay alguien dentro.</p>
         </blockquote>
-        <figcaption class="solo-lector">Ejemplo de ficha de un libro leído en Shiori.</figcaption>
-        <span class="cinta ficha__cinta" aria-hidden="true"></span>
+        <figcaption class="solo-lector">Ejemplo de ficha de un libro leído en Readcrumbs.</figcaption>
       </figure>
     </section>
 
@@ -183,7 +181,7 @@
 
   <footer class="colofon">
     <div class="envoltura colofon__fila">
-      <p class="colofon__texto">Shiori se compone en Newsreader e Instrument Sans, sobre papel de color washi.</p>
+      <p class="colofon__texto">Readcrumbs se compone en Literata e Instrument Sans. Cada libro, una miga.</p>
       <p><a href="/privacidad">Privacidad</a> · <a href="/descargar">App para Windows</a> · <a href="/entrar">Entrar</a></p>
     </div>
   </footer>

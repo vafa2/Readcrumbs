@@ -1,8 +1,8 @@
 // ============================================================================
-// Shiori escritorio · pantalla de espera
+// Readcrumbs escritorio · pantalla de espera
 // ----------------------------------------------------------------------------
 // Cambia el texto según lo que cuente main.js mientras comprueba el
-// servidor. window.shiori lo crea preload.js.
+// servidor. window.escritorio lo crea preload.js.
 // ============================================================================
 
 const TEXTOS = {
@@ -16,7 +16,7 @@ const TEXTOS = {
   },
   "sin-conexion": {
     mensaje: "Sin conexión",
-    detalle: "Shiori necesita internet para abrir tu biblioteca. Comprueba la conexión y vuelve a intentarlo.",
+    detalle: "Readcrumbs necesita internet para abrir tu biblioteca. Comprueba la conexión y vuelve a intentarlo.",
     reintentar: true,
   },
   "no-responde": {
@@ -35,16 +35,16 @@ function pintar(estado) {
   mensaje.textContent = texto.mensaje;
   detalle.textContent = texto.detalle;
   boton.hidden = !texto.reintentar;
-  // La cinta se mueve mientras se espera y se queda quieta si hay un problema.
+  // Las migas se mueven mientras se espera y se quedan quietas si hay un problema.
   document.body.classList.toggle("en-pausa", Boolean(texto.reintentar));
 }
 
 boton.addEventListener("click", () => {
   pintar("abriendo");
-  window.shiori.reintentar();
+  window.escritorio.reintentar();
 });
 
 // Primer estado: viene en la dirección (espera.html?estado=...).
 pintar(new URLSearchParams(location.search).get("estado"));
 // Los siguientes llegan desde main.js.
-window.shiori.alCambiarEstado(pintar);
+window.escritorio.alCambiarEstado(pintar);

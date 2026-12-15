@@ -34,12 +34,12 @@ El backend (`backend/app/routes/site.py`) sirve cada página en una dirección l
 
 ## La identidad visual
 
-*Shiori* significa "marcapáginas" en japonés, y todo el diseño sale de esa idea: un cuaderno de papel con una cinta.
+*Readcrumbs* une *read* (leer) y *breadcrumbs* (migas de pan): las migas que vas dejando por el camino para saber volver. Cada libro que lees deja una, y todo el diseño sale de esa idea.
 
-- **La cinta.** Es la pieza que se repite en todo el sitio: cuelga sobre el logo, asoma por debajo de la balda de la portada, marca cada libro de la lista con el color de su estante y subraya la pestaña activa. Es un rectángulo con el extremo recortado en "cola de golondrina" (`.cinta` en `base.css`, hecha con `clip-path`).
-- **Los colores** salen de tintes tradicionales japoneses, todos apagados: fondo de papel *washi* con un punto verde (no crema), tinta *sumi* casi negra, rojo *akane* para la cinta, índigo *aiiro* para "Quiero leer", verde *matcha* para "Leyendo" y ocre *kincha* para "Leído" y las notas.
-- **Las letras.** *Newsreader* es una tipografía con serifa diseñada para leer en pantalla, y se usa en los títulos, en las reseñas y en todo lo que "es del libro". *Instrument Sans*, sin serifa, se usa en botones, formularios y todo lo que "es de la aplicación". *Shippori Mincho* aparece solo para el carácter 栞: el archivo pesa 1 KB porque solo contiene esa letra.
-- **Composición de libro, no de aplicación.** La portada se organiza como un libro: un índice con números romanos y puntos guía, una ficha de biblioteca de cartulina y un colofón en el pie. La biblioteca es un registro de filas, no una cuadrícula de portadas. Las notas se dibujan como pequeñas pestañas, no como estrellas.
+- **La miga.** Es la pieza que se repite en todo el sitio. En el logo hay un rastro de migas que van menguando. Hay migas caídas bajo la balda de la portada, una en cada fila de la biblioteca con el color de su estante, y las notas del 1 al 5 también son migas. Cada una es un cuadrado recortado con `clip-path` en un polígono irregular (`.miga` en `base.css`). Hay tres formas (`.miga`, `.miga--2` y `.miga--3`) para que, puestas en fila, no parezcan todas iguales.
+- **Los colores** salen del pan y del papel, todos apagados: fondo de papel gris verdoso (no crema), tinta verde casi negra y *corteza*, el color de la corteza del pan, para las migas. Cada estante tiene su color: *pizarra* (azul grisáceo) para "Quiero leer", *corteza* para "Leyendo" y *musgo* (verde) para "Leído". La corteza clara no tiene contraste suficiente para leerse como texto sobre el papel, así que para texto se usa `--corteza-texto`, una versión más oscura.
+- **Las letras.** *Literata* es una tipografía con serifa diseñada para leer libros en pantalla, y se usa en el logo, los títulos, las reseñas y todo lo que "es del libro". *Instrument Sans*, sin serifa, se usa en botones, formularios y todo lo que "es de la aplicación". El nombre se escribe en minúsculas en el logo (`readcrumbs`) y con mayúscula en los textos (Readcrumbs).
+- **Composición de libro, no de aplicación.** La portada se organiza como un libro: un índice con números romanos y puntos guía, una ficha de biblioteca de cartulina y un colofón en el pie. La biblioteca es un registro de filas, no una cuadrícula de portadas. Las notas se dibujan como migas, no como estrellas.
 - **Modo oscuro automático.** Si tu sistema está en modo oscuro, la web también. Solo cambian los valores de las variables de color (ver más abajo).
 
 ## CSS: las ideas que hay que conocer
@@ -50,14 +50,14 @@ Al principio de `base.css` está el bloque `:root { ... }` con todas las decisio
 
 ```css
 :root {
-  --papel: #f1f0ea;
-  --tinta: #1d2422;
-  --akane: #a2443a;
+  --papel: #eef0eb;
+  --tinta: #22302b;
+  --corteza: #c27a3e;
   ...
 }
 ```
 
-Después se usan así: `color: var(--tinta);`. Si cambias `--akane`, cambia el rojo de toda la web. El modo oscuro es solo otro bloque que da otros valores a las mismas variables dentro de `@media (prefers-color-scheme: dark)`.
+Después se usan así: `color: var(--tinta);`. Si cambias `--corteza`, cambian todas las migas de la web. El modo oscuro es solo otro bloque que da otros valores a las mismas variables dentro de `@media (prefers-color-scheme: dark)`.
 
 ### Nombres de clase
 
@@ -140,6 +140,6 @@ Las fuentes están en `assets/fonts/` en vez de cargarse desde Google Fonts. As�
 
 ## Para practicar
 
-- Cambia `--akane` en `base.css` por otro color y mira cómo cambia toda la web.
+- Cambia `--corteza` en `base.css` por otro color y mira cómo cambia toda la web.
 - Añade un orden nuevo en el selector "Orden" (por ejemplo, por año): una `<option>` en `biblioteca.html` y una entrada en el objeto `ordenes` de `biblioteca.js`.
 - Usa `GET /api/stats` para mostrar la nota media en el resumen de la biblioteca.

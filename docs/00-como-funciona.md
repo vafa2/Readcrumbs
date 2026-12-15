@@ -1,6 +1,6 @@
 # 0. Cómo funciona todo junto
 
-Shiori tiene tres piezas que hablan entre sí:
+Readcrumbs tiene tres piezas que hablan entre sí:
 
 ```
   Navegador                    Servidor (Python)                 Base de datos

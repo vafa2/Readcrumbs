@@ -25,7 +25,7 @@ def _bool(name: str, default: bool) -> bool:
 
 
 DATABASE_URL = os.environ.get(
-    "DATABASE_URL", "postgresql://shiori:shiori@localhost:5432/shiori"
+    "DATABASE_URL", "postgresql://readcrumbs:readcrumbs@localhost:5432/readcrumbs"
 )
 
 # Dirección pública de la web, sin la barra final. rstrip("/") la quita
@@ -48,7 +48,7 @@ SESSION_DAYS = 30
 # Con HTTPS, la cookie de sesión lleva el prefijo __Host-: el navegador
 # solo la acepta si es Secure, sin dominio y con path=/, así que ninguna
 # otra web (ni un subdominio) puede pisarla.
-SESSION_COOKIE = "__Host-shiori_session" if COOKIE_SECURE else "shiori_session"
+SESSION_COOKIE = "__Host-readcrumbs_session" if COOKIE_SECURE else "readcrumbs_session"
 CSRF_COOKIE = "csrf_token"
 CSRF_HEADER = "X-CSRF-Token"
 
@@ -64,5 +64,5 @@ GOOGLE_VERIFICATION_FILE = os.environ.get("GOOGLE_VERIFICATION_FILE", "").strip(
 # Ver docs/07-app-de-escritorio.md
 DESKTOP_DOWNLOAD_URL = os.environ.get(
     "DESKTOP_DOWNLOAD_URL",
-    "https://github.com/vafa2/Shiori/releases/latest/download/Shiori-Setup.exe",
+    "https://github.com/vafa2/Readcrumbs/releases/latest/download/Readcrumbs-Setup.exe",
 )

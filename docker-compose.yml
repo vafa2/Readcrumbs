@@ -4,13 +4,17 @@
 #   Parar:                     docker compose down
 #   Borrar también los datos:  docker compose down -v
 # Las tablas las crea el backend la primera vez que arranca.
+# Nombre del proyecto en Docker. Si no lo ponemos, Docker usa el nombre
+# de la carpeta, y al renombrarla "perdería" la base de datos local.
+name: readcrumbs
+
 services:
   db:
     image: postgres:16          # versión oficial de Postgres 16
     environment:                # usuario, contraseña y base de datos que se crean al arrancar
-      POSTGRES_USER: shiori
-      POSTGRES_PASSWORD: shiori
-      POSTGRES_DB: shiori
+      POSTGRES_USER: readcrumbs
+      POSTGRES_PASSWORD: readcrumbs
+      POSTGRES_DB: readcrumbs
     ports:
       - "5432:5432"             # puerto de tu ordenador : puerto del contenedor
     volumes:

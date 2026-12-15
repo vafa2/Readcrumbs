@@ -1,4 +1,4 @@
-# Configuración para publicar Shiori en Render (https://render.com) con un clic.
+# Configuración para publicar Readcrumbs en Render (https://render.com) con un clic.
 # Render lee este fichero al conectar el repositorio ("Blueprint").
 # Paso a paso en docs/05-publicar-en-internet.md
 services:

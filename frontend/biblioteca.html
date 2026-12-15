@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tu biblioteca · Shiori</title>
+  <title>Tu biblioteca · Readcrumbs</title>
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#f1f0ea" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#161a19" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#eef0eb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a2320" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
@@ -20,10 +20,9 @@
 
   <header class="cabecera">
     <div class="envoltura cabecera__fila">
-      <a class="marca" href="/biblioteca" aria-label="Shiori, tu biblioteca">
-        <span class="cinta" aria-hidden="true"></span>
-        <span class="marca__kanji" aria-hidden="true">栞</span>
-        <span class="marca__nombre">Shiori</span>
+      <a class="marca" href="/biblioteca" aria-label="Readcrumbs, tu biblioteca">
+        <svg class="marca__migas" viewBox="0 0 100 90" aria-hidden="true"><polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/><polygon points="38,52 47,46 55,51 53,60 43,62"/><polygon points="62,36 69,32 75,37 72,44 64,43"/><polygon points="82,22 87,19 92,24 88,29 82,27"/></svg>
+        <span class="marca__nombre">readcrumbs</span>
       </a>
 
       <!-- Menú de la cuenta: un botón que abre y cierra una lista.
@@ -97,7 +96,7 @@
       <p class="solo-lector" id="lista-estado" aria-live="polite"></p>
       <ol class="lista__libros" id="libros"></ol>
       <div class="vacio" id="vacio" hidden>
-        <span class="cinta vacio__cinta" aria-hidden="true"></span>
+        <span class="vacio__migas" aria-hidden="true"><span class="miga"></span><span class="miga miga--2"></span><span class="miga miga--3"></span></span>
         <p class="vacio__titulo" id="vacio-titulo"></p>
         <p class="vacio__texto" id="vacio-texto"></p>
       </div>
@@ -116,7 +115,7 @@
        trata todo como texto y evita que un título con código se ejecute. -->
   <template id="plantilla-libro">
     <li class="libro">
-      <span class="cinta libro__cinta" aria-hidden="true"></span>
+      <span class="miga libro__miga" aria-hidden="true"></span>
       <div class="libro__portada"></div>
       <div class="libro__datos">
         <h2 class="libro__titulo"><button type="button" class="libro__abrir"></button></h2>

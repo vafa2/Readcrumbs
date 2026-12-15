@@ -1,6 +1,6 @@
 # 4. Cuentas y seguridad
 
-Una web con cuentas tiene que cuidar varias cosas. Así lo resuelve Shiori.
+Una web con cuentas tiene que cuidar varias cosas. Así lo resuelve Readcrumbs.
 
 ## Contraseñas: nunca en claro
 
@@ -14,7 +14,7 @@ Al entrar:
 
 1. El servidor genera un token aleatorio de 32 bytes con `secrets.token_urlsafe`.
 2. Guarda en la tabla `sessions` el **hash** del token (no el token) junto con tu `user_id` y la fecha de caducidad, a 30 días.
-3. Manda el token al navegador en la cookie `shiori_session`.
+3. Manda el token al navegador en la cookie `readcrumbs_session`.
 
 En cada petición, el navegador devuelve la cookie y `current_user` busca la sesión. La cookie tiene tres atributos importantes:
 
@@ -27,10 +27,10 @@ En cada petición, el navegador devuelve la cookie y `current_user` busca la ses
 
 ## CSRF
 
-CSRF (*Cross-Site Request Forgery*) es cuando una web maliciosa intenta que tu navegador haga algo en Shiori en tu nombre, aprovechando que tienes la sesión iniciada. Hay dos defensas:
+CSRF (*Cross-Site Request Forgery*) es cuando una web maliciosa intenta que tu navegador haga algo en Readcrumbs en tu nombre, aprovechando que tienes la sesión iniciada. Hay dos defensas:
 
 1. `SameSite=Lax`, ya explicado.
-2. **Double submit cookie**: al entrar recibes también la cookie `csrf_token`, que el JavaScript sí puede leer. En cada POST, PUT, PATCH o DELETE, el frontend copia su valor en la cabecera `X-CSRF-Token`. El middleware `csrf_protect` (en `main.py`) comprueba que cookie y cabecera coinciden. Otra web no puede leer tus cookies de Shiori, así que no puede poner la cabecera correcta.
+2. **Double submit cookie**: al entrar recibes también la cookie `csrf_token`, que el JavaScript sí puede leer. En cada POST, PUT, PATCH o DELETE, el frontend copia su valor en la cabecera `X-CSRF-Token`. El middleware `csrf_protect` (en `main.py`) comprueba que cookie y cabecera coinciden. Otra web no puede leer tus cookies de Readcrumbs, así que no puede poner la cabecera correcta.
 
 ## Límite de intentos
 
