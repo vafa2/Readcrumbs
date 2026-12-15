@@ -283,8 +283,10 @@ def _download(url: str, timeout: float) -> dict:
 # vueltas sin fin. En cada vuelta:
 #   1. Renueva las listas de Inicio que tengan más de una hora, con
 #      paciencia (hasta 60 s por lista: Open Library a veces va lento).
-#   2. Descarga las portadas de esas listas que aún no tengamos
-#      (covers.prefetch) y las deja en memoria.
+#      Primero TODAS las listas, que es rápido, para que ninguna visita
+#      tenga que esperar a Open Library.
+#   2. Después descarga las portadas de esas listas que aún no tengamos
+#      (covers.prefetch, varias a la vez) y las deja en memoria.
 #   3. Hace lo mismo con las portadas de los libros de vuestras bibliotecas.
 #   4. Una vez al día, borra las portadas que ya nadie ve.
 # Luego duerme 10 minutos y vuelta a empezar.
@@ -339,6 +341,7 @@ def _forget_old_lists() -> None:
 def prepare_once() -> dict:
     """Una vuelta del preparador. Devuelve un pequeño resumen (para pruebas)."""
     summary = {"lists": 0, "renewed": 0, "failed": 0, "covers": 0}
+    cover_keys = []
     for path, params, key, lang in _all_queries():
         url = f"{BASE}{path}?{urllib.parse.urlencode(params)}"
         saved = _memory.get(url) or _read_saved(url)
@@ -356,7 +359,9 @@ def prepare_once() -> dict:
             continue
         summary["lists"] += 1
         works = _clean_works(data.get(key, []), lang)[:LIST_SIZE]
-        summary["covers"] += covers.prefetch([(w["cover_id"], "M") for w in works])
+        cover_keys += [(w["cover_id"], "M") for w in works]
+    # Las portadas, al final: es lo más lento (cada una viene de archive.org).
+    summary["covers"] = covers.prefetch(cover_keys)
     if summary["renewed"] or summary["failed"] or summary["covers"]:
         log.info("Open Library preparado: %s", summary)
     return summary

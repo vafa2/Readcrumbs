@@ -9,14 +9,15 @@
 //   - Idioma: español o inglés. Se guarda en tu cuenta y la página se
 //     vuelve a pintar en el idioma nuevo.
 //   - Apariencia: automático, claro u oscuro (se guarda en este navegador).
-//   - Tus datos: descargarlos o borrar la cuenta.
+//   - Tus datos: traerlos de Goodreads, descargarlos o borrar la cuenta.
 // ============================================================================
 
 import { cuenta, ErrorApi } from "./api.js";
 import { borrarCuenta, ocupado } from "./dialogos.js";
+import { enviar, leerFichero } from "./goodreads.js";
 import { IDIOMAS, cambiarIdioma, idioma, t } from "./i18n.js";
 import { iniciar } from "./marco.js";
-import { $, $$, avatar, avisar, icono, tratarError } from "./ui.js";
+import { $, $$, avatar, avisar, h, icono, tratarError } from "./ui.js";
 
 let yo = null;
 
@@ -31,6 +32,7 @@ async function arrancar() {
   prepararPrivacidad();
   prepararIdioma();
   prepararTema();
+  prepararGoodreads();
   $("#borrar-cuenta").addEventListener("click", borrarCuenta);
 }
 
@@ -295,6 +297,83 @@ function prepararTema() {
       pintar();
     });
   }
+}
+
+
+// ---------------------------------------------------------------------------
+// Traer tus libros de Goodreads
+// ---------------------------------------------------------------------------
+// Eliges el .csv → goodreads.js lo lee → se envía por grupos mientras se
+// llena la barra. Si algo falla a mitad, lo ya enviado se queda guardado y
+// puedes volver a elegir el fichero: los que ya tienes no se repiten.
+function prepararGoodreads() {
+  const entrada = $("#goodreads-fichero");
+  const elegir = $("#goodreads-elegir");
+  const progreso = $("#goodreads-progreso");
+  const barra = $("progress", progreso);
+  const contador = $("#goodreads-cuenta");
+  const aviso = $("#goodreads-aviso");
+
+  const decir = (texto, bien = false, enlace = null) => {
+    aviso.replaceChildren(texto);
+    if (enlace) aviso.append(" ", enlace);
+    aviso.classList.toggle("aviso--bien", bien);
+    aviso.hidden = false;
+  };
+
+  entrada.addEventListener("change", async () => {
+    const fichero = entrada.files[0];
+    entrada.value = "";            // así puedes volver a elegir el mismo fichero
+    if (!fichero) return;
+    aviso.hidden = true;
+
+    let lista;
+    try {
+      lista = await leerFichero(fichero);
+    } catch (error) {
+      decir(error.message === "tamaño"
+        ? t("Ese fichero es demasiado grande (como mucho 20 MB).")
+        : t("Ese fichero no parece el de Goodreads. Tiene que ser el .csv que descargas en My Books → Import and export."));
+      return;
+    }
+    if (!lista.length) {
+      decir(t("No hay ningún libro en ese fichero."));
+      return;
+    }
+
+    elegir.setAttribute("aria-busy", "true");
+    entrada.disabled = true;
+    progreso.hidden = false;
+    barra.value = 0;
+    contador.textContent = t("Trayendo {n} libros…", { n: lista.length });
+    let hechos = 0;
+    try {
+      const total = await enviar(lista, (enviados, todos) => {
+        hechos = enviados;
+        barra.value = Math.round((100 * enviados) / todos);
+        contador.textContent = t("{hechos} de {total} libros", { hechos: enviados, total: todos });
+      });
+      const ver = h("a", { class: "enlace", href: "/biblioteca", text: t("Ver mi biblioteca") });
+      if (!total.added) {
+        decir(t("No había libros nuevos: ya tenías los {n} de ese fichero.", { n: total.already }), true, ver);
+        return;
+      }
+      decir(
+        (total.added === 1 ? t("Listo: 1 libro nuevo en tu biblioteca.") : t("Listo: {n} libros nuevos en tu biblioteca.", { n: total.added }))
+        + (total.already ? " " + t("{n} ya los tenías.", { n: total.already }) : "")
+        + " " + t("Las portadas irán apareciendo en unos minutos."),
+        true, ver,
+      );
+    } catch (error) {
+      if (error?.estado === 401) return tratarError(error);
+      decir(t("Se han guardado {hechos} de {total}. Vuelve a elegir el fichero para seguir: los que ya están no se repiten.", { hechos, total: lista.length })
+        + " (" + (error.message || t("Algo ha fallado. Inténtalo otra vez.")) + ")");
+    } finally {
+      progreso.hidden = true;
+      elegir.removeAttribute("aria-busy");
+      entrada.disabled = false;
+    }
+  });
 }
 
 

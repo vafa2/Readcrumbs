@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Ajustes · Readcrumbs</title>
-  <meta name="description" content="Tu cuenta, tu privacidad, el idioma y el aspecto de Readcrumbs.">
+  <meta name="description" content="Tu cuenta, tu privacidad, el idioma, el aspecto de Readcrumbs y tus datos (también traerlos de Goodreads).">
   <!-- noindex: es una página personal, no tiene sentido en Google. -->
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#f5f7f3" media="(prefers-color-scheme: light)">
@@ -191,8 +191,34 @@
         <section class="ajuste" id="datos" aria-labelledby="datos-titulo">
           <h2 data-t id="datos-titulo">Tus datos</h2>
           <p data-t class="ajuste__ayuda">Todo lo que has guardado es tuyo: te lo puedes llevar cuando quieras.</p>
+          <!-- Traer los libros de Goodreads: lo lee goodreads.js y lo guarda
+               backend/app/routes/imports.py. -->
+          <div class="ajuste__bloque ajustes__goodreads" id="goodreads">
+            <h3 data-t>Traer tus libros de Goodreads</h3>
+            <p data-t class="ajuste__ayuda">Pasa a Readcrumbs tus estantes, tus notas, las fechas en que leíste cada libro y tus reseñas. Los libros que ya tienes no se repiten.</p>
+            <ol class="ajustes__pasos">
+              <li data-t>En Goodreads, entra en <b>My Books</b> y, en la columna de la izquierda, en <b>Import and export</b>.</li>
+              <li data-t>Pulsa <b>Export Library</b> y descarga el fichero .csv cuando esté listo.</li>
+              <li data-t>Elígelo aquí.</li>
+            </ol>
+            <div class="ajustes__acciones">
+              <label class="boton" for="goodreads-fichero" id="goodreads-elegir">
+                <span data-t>Elegir el fichero de Goodreads</span>
+                <input type="file" id="goodreads-fichero" class="solo-lector" accept=".csv,text/csv">
+              </label>
+            </div>
+            <div class="ajustes__importando" id="goodreads-progreso" hidden>
+              <progress max="100" value="0"></progress>
+              <p class="campo__ayuda" id="goodreads-cuenta"></p>
+            </div>
+            <div class="aviso" id="goodreads-aviso" role="status" hidden></div>
+          </div>
           <div class="ajuste__bloque">
-            <a data-t class="boton boton--suave" href="/api/auth/export" download id="descargar-datos">Descargar mis datos</a>
+            <h3 data-t>Llevarte tus datos</h3>
+            <p data-t class="ajuste__ayuda">Un fichero con todo lo que has guardado en Readcrumbs.</p>
+            <div class="ajustes__acciones">
+              <a data-t class="boton boton--suave" href="/api/auth/export" download id="descargar-datos">Descargar mis datos</a>
+            </div>
           </div>
           <div class="ajustes__peligro">
             <div>

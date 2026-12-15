@@ -39,6 +39,7 @@ frontend/
     │   ├── i18n.js         ← t(): traduce los textos al inglés si hace falta
     │   ├── en.js           ← el diccionario español → inglés
     │   ├── pie.js          ← el selector de idioma del pie (páginas sin sesión)
+    │   ├── goodreads.js    ← lee el fichero .csv de Goodreads y lo envía por grupos (Ajustes)
     │   ├── ajustes.js, portada.js
     │   ├── dialogos.js     ← ventanas reutilizables: confirmar, actualizar página, anotar...
     │   ├── acciones.js     ← "Quiero leer", baldas y otras piezas que usan varias pestañas
@@ -114,9 +115,9 @@ Cuando el JavaScript necesita saberlo (por ejemplo, para calcular cuántos libro
 
 ### Portadas dibujadas y *container queries*
 
-Las portadas llegan de nuestro servidor (`/portadas/123-M.jpg`, ver [2. El backend](02-backend.md)). En Inicio y en la portada para visitantes, `precargarPortadas()` las descarga antes de pintar cada lista, así la lista sale entera de golpe, ya con sus portadas, en vez de ir rellenando huecos. Inicio también guarda lo que ya ha pedido y, cuando el navegador está libre (`requestIdleCallback`), prepara los otros periodos; las etiquetas se piden en cuanto pasas el ratón por encima.
+Las portadas llegan de nuestro servidor (`/portadas/123-M.jpg`, ver [2. El backend](02-backend.md)). Las listas se pintan en cuanto llegan los datos, sin esperar a las imágenes: mientras llega cada portada se ve una provisional dibujada con el título, y la de verdad aparece encima con un fundido (`.portada--cargada`). Inicio también guarda lo que ya ha pedido y, cuando el navegador está libre (`requestIdleCallback`), prepara los otros periodos con sus portadas (`precargarPortadas()`); las etiquetas se piden en cuanto pasas el ratón por encima.
 
-Si un libro no tiene portada (o no carga), `ui.js` dibuja una con su título, su autor y un color que sale del título, así que el mismo libro siempre tiene el mismo color. Como la misma portada puede salir pequeña en una lista o grande en la ficha, la letra se mide en unidades `cqi` (un porcentaje del ancho de la portada) gracias a `container-type: inline-size`. Es como un `@media`, pero mirando el tamaño de la caja en vez del de la pantalla.
+Esa portada dibujada (y la que se queda si un libro no tiene portada) la hace `ui.js` con su título, su autor y un color que sale del título, así que el mismo libro siempre tiene el mismo color. Como la misma portada puede salir pequeña en una lista o grande en la ficha, la letra se mide en unidades `cqi` (un porcentaje del ancho de la portada) gracias a `container-type: inline-size`. Es como un `@media`, pero mirando el tamaño de la caja en vez del de la pantalla.
 
 ## JavaScript: cómo habla con el backend
 
@@ -214,6 +215,7 @@ Las fuentes están en `assets/fonts/` en vez de cargarse desde Google Fonts. As�
 - **Si añades un texto nuevo**, añade también su versión inglesa a `en.js`. Si se te olvida, sale en español: no se rompe nada.
 - `tema.js` decide el idioma antes de pintar (lo elegido en Ajustes, si no la cookie, si no el idioma del navegador) y oculta la página un instante mientras se traduce, para que no "parpadee" en español.
 - `api.js` avisa al backend del idioma (cabecera `X-Idioma`) y, en inglés, usa el título inglés del libro (`title_en`) si lo hay.
+- Las sinopsis: `sinopsisDe(libro)` (en `openlibrary.js`) pide primero la de Google Books en español y, si no hay, usa la de Open Library. En inglés, al revés.
 - Las reseñas no se traducen solas: primero salen las de tu idioma y las otras llevan la etiqueta "Escrita en inglés/español".
 
 ## Buscar libro y buscar amigos

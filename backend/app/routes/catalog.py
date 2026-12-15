@@ -16,6 +16,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from psycopg import Connection
 
+from .. import googlebooks
 from ..common import CARD_COLUMNS, book_cards, require_book, sharing_friend_ids
 from ..db import get_conn
 from ..security import optional_user
@@ -213,6 +214,21 @@ def books_for_mood(slug: str, limit: int = Query(12, ge=1, le=40), conn: Connect
         [slug, limit],
     ).fetchall()
     return rows
+
+
+# ---------------------------------------------------------------------------
+# Sinopsis en tu idioma
+# ---------------------------------------------------------------------------
+@router.get("/catalog/{book_id}/synopsis")
+def book_synopsis(book_id: int, conn: Connection = Depends(get_conn)):
+    """
+    La sinopsis del libro en el idioma de la web, sacada de Google Books
+    (ver googlebooks.py). {"text": null} si no hay: entonces la web usa la
+    de Open Library, que suele estar en inglés.
+    """
+    book = require_book(conn, book_id)
+    text = googlebooks.synopsis(conn, book, current_language())
+    return {"text": text, "source": "Google Books" if text else None}
 
 
 # ---------------------------------------------------------------------------

@@ -87,6 +87,7 @@
           <a data-t class="boton boton--grande boton--neutro" href="#descargar"><span class="po-win" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Descargar para Windows</a>
         </div>
         <p data-t class="po-nota solo-visita">¿Ya tienes cuenta? <a data-t href="/entrar">Entra</a> · También funciona en el navegador · iPhone y Android <span data-t class="po-pronto">muy pronto</span></p>
+        <p class="po-nota solo-visita"><a data-t href="#goodreads">¿Vienes de Goodreads? Trae tus libros en un minuto</a></p>
         <p data-t class="po-nota solo-sesion">Estás viendo la presentación de Readcrumbs. Tu biblioteca sigue donde la dejaste.</p>
       </div>
 
@@ -178,7 +179,7 @@
           </ul>
         </div>
         <div class="po-panel po-panel--beige">
-          <img class="po-web" data-captura="web-diario" alt="" loading="lazy" width="1440" height="900">
+          <img class="po-web" data-captura="web-diario" alt="" loading="lazy" width="1128" height="984">
         </div>
       </article>
 
@@ -207,6 +208,38 @@
         <li class="tarjeta"><span class="po-extra__migas" aria-hidden="true"><span class="miga miga--leido"></span><span class="miga miga--quiero"></span></span><h4 data-t>En español y en inglés</h4><p data-t>Toda la app, en el idioma que elijas en Ajustes.</p></li>
         <li class="tarjeta"><span class="po-extra__migas" aria-hidden="true"><span class="miga miga--leido"></span><span class="miga miga--quiero"></span><span class="miga"></span></span><h4 data-t>Millones de libros</h4><p data-t>Busca cualquier título y añádelo con un toque.</p></li>
       </ul>
+    </section>
+
+    <!-- ============ GOODREADS ============ -->
+    <!-- Quien ya usa Goodreads puede traerse su biblioteca (Ajustes → Tus
+         datos; ver goodreads.js y backend/app/routes/imports.py). -->
+    <section class="po-ancho" id="goodreads">
+      <div class="po-goodreads">
+        <div class="po-goodreads__textos">
+          <p data-t class="po-etiqueta"><span class="miga"></span>Desde Goodreads</p>
+          <h2 data-t>¿Vienes de Goodreads? Trae tus libros</h2>
+          <p data-t class="po-goodreads__intro">Exporta tu biblioteca de Goodreads y súbela en Ajustes. Llegan tus estantes, tus notas, las fechas en que leíste cada libro y tus reseñas. Nada de copiar libro a libro.</p>
+          <ol class="po-goodreads__pasos">
+            <li><b aria-hidden="true">1</b><span data-t>En Goodreads: My Books → Import and export → Export Library.</span></li>
+            <li><b aria-hidden="true">2</b><span data-t>En Readcrumbs: Ajustes → Tus datos → Traer tus libros de Goodreads.</span></li>
+            <li><b aria-hidden="true">3</b><span data-t>Listo. Las portadas aparecen solas en unos minutos.</span></li>
+          </ol>
+          <!-- Sin cuenta: al crearla, vuelve directamente a Ajustes para importar. -->
+          <a data-t class="boton boton--grande po-acento solo-visita" href="/entrar?volver=%2Fajustes%23goodreads#crear">Crear cuenta y traer mis libros</a>
+          <a data-t class="boton boton--grande po-acento solo-sesion" href="/ajustes#goodreads">Traer mis libros de Goodreads</a>
+        </div>
+        <!-- Un dibujo hecho con HTML: el fichero de Goodreads se convierte en tus estantes. -->
+        <div class="po-goodreads__dibujo" aria-hidden="true">
+          <div class="po-fichero"><span class="po-fichero__tipo">CSV</span><span>goodreads_library_export.csv</span></div>
+          <div class="po-goodreads__rastro"><span class="miga"></span><span class="miga"></span><span class="miga"></span></div>
+          <ul class="po-llegan">
+            <li><span class="miga miga--leido"></span><span data-t>Leídos</span><b>248</b></li>
+            <li><span class="miga miga--leyendo"></span><span data-t>Leyendo</span><b>3</b></li>
+            <li><span class="miga miga--quiero"></span><span data-t>Quiero leer</span><b>61</b></li>
+            <li><span class="miga po-miga--gris"></span><span data-t>Reseñas</span><b>42</b></li>
+          </ul>
+        </div>
+      </div>
     </section>
 
     <!-- ============ DESCARGAS ============ -->
@@ -248,6 +281,7 @@
         <details class="po-pregunta" open><summary data-t>¿Cuesta algo?</summary><p data-t>No. Readcrumbs es gratis y no tiene anuncios.</p></details>
         <details class="po-pregunta" open><summary data-t>¿Tengo que instalar algo?</summary><p data-t>No. Puedes usarla desde el navegador. La app de Windows es opcional y usa la misma cuenta.</p></details>
         <details class="po-pregunta"><summary data-t>¿Hay app para el móvil?</summary><p data-t>Estamos preparando las de iPhone y Android. Mientras tanto, la web se ve bien en el móvil.</p></details>
+        <details class="po-pregunta"><summary data-t>¿Puedo traer mis libros de Goodreads?</summary><p data-t>Sí. En Goodreads, entra en My Books → Import and export y pulsa Export Library. Después, en Readcrumbs, ve a Ajustes → Tus datos y elige ese fichero. Llegan tus estantes, notas, fechas y reseñas.</p></details>
         <details class="po-pregunta"><summary data-t>¿De dónde salen los libros?</summary><p data-t>Del catálogo abierto de Open Library, con millones de títulos y portadas.</p></details>
         <details class="po-pregunta"><summary data-t>¿Quién ve lo que leo?</summary><p data-t>Tus amigos, si tú quieres. En Ajustes eliges si tu biblioteca la ven tus amigos o solo tú.</p></details>
       </div>

@@ -229,43 +229,46 @@ export function hash(texto) {
 }
 
 // Devuelve <span class="portada">. `libro` necesita title y, si los hay,
-// authors y cover_url. Si la imagen no carga, se dibuja la portada.
-// Las imágenes vienen de nuestro servidor (/portadas/123-M.jpg), que las
-// tiene guardadas: ver backend/app/covers.py.
+// authors y cover_url.
+//
+// Primero se dibuja una portada PROVISIONAL con el título, el autor y un
+// color que sale del título, así nunca hay un hueco vacío. Encima va la
+// imagen de verdad (la servimos nosotros desde /portadas/123-M.jpg, ver
+// backend/app/covers.py), que aparece con un fundido en cuanto llega.
+// Si el navegador ya la tenía, sale directamente, sin pasar por la
+// provisional. Si no existe o no carga, se queda la dibujada.
+//
 // `cargar`: "lazy" (por defecto) espera a que la portada esté cerca de
-// la pantalla para pedirla; "eager" la pide ya. Para listas que ya se
-// han precargado (ver precargarPortadas) usamos "eager".
+// la pantalla para pedirla; "eager" la pide ya.
 export function portada(libro, { clase = "", cargar = "lazy" } = {}) {
   const caja = h("span", { class: `portada ${clase}`.trim() });
+  dibujarPortada(caja, libro);
   if (libro.cover_url) {
-    const img = h("img", { src: libro.cover_url, alt: "", loading: cargar, decoding: "async" });
-    img.addEventListener("error", () => dibujarPortada(caja, libro), { once: true });
-    caja.classList.add("portada--imagen");
+    const img = h("img", { class: "portada__img", src: libro.cover_url, alt: "", loading: cargar, decoding: "async" });
+    const llego = () => caja.classList.add("portada--cargada");
+    // complete y naturalWidth > 0: ya estaba en la memoria del navegador.
+    if (img.complete && img.naturalWidth > 0) llego();
+    else {
+      img.addEventListener("load", llego, { once: true });
+      img.addEventListener("error", () => img.remove(), { once: true });
+    }
     caja.append(img);
-  } else {
-    dibujarPortada(caja, libro);
   }
   return caja;
 }
 
-// Descarga las portadas ANTES de pintar una lista, para que la lista
-// salga entera de golpe, ya con sus portadas, en vez de ir rellenando
-// huecos. img.decode() espera a que la imagen esté descargada y lista
-// para pintarse; luego, el <img> que crea portada() con la misma
-// dirección la saca de la memoria del navegador al instante.
-// Espera como mucho `maxMs`: si una portada tarda más, la lista se pinta
-// igual y esa portada aparece en cuanto llegue.
-const precargadas = new Map();      // dirección → promesa (cada portada se precarga una vez)
-export function precargarPortadas(direcciones, maxMs = 1500) {
-  const promesas = [...new Set(direcciones.filter(Boolean))].map((src) => {
-    if (!precargadas.has(src)) {
-      const img = new Image();
-      img.src = src;
-      precargadas.set(src, img.decode().catch(() => {}));
-    }
-    return precargadas.get(src);
-  });
-  return Promise.race([Promise.all(promesas), new Promise((listo) => setTimeout(listo, maxMs))]);
+// Descarga unas portadas por adelantado, sin pintarlas: luego, el <img>
+// que crea portada() con la misma dirección la saca de la memoria del
+// navegador al instante. Inicio lo usa para los periodos y etiquetas que
+// todavía no has abierto. No hace esperar a nadie: no devuelve nada.
+const precargadas = new Set();
+export function precargarPortadas(direcciones) {
+  for (const src of direcciones) {
+    if (!src || precargadas.has(src)) continue;
+    precargadas.add(src);
+    const img = new Image();
+    img.src = src;
+  }
 }
 
 function dibujarPortada(caja, libro) {
@@ -279,7 +282,6 @@ function dibujarPortada(caja, libro) {
   caja.style.setProperty("--p-fondo", fondo);
   caja.style.setProperty("--p-texto", texto);
   caja.style.setProperty("--p-adorno", adorno);
-  caja.classList.remove("portada--imagen");
   caja.classList.add("portada--dibujada");
 }
 

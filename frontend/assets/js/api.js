@@ -151,6 +151,11 @@ export const libros = {
   borrar: (id) => pedir(`/api/books/${e(id)}`, { metodo: "DELETE" }),
 };
 
+// Traer tus libros de otra app (ver goodreads.js y backend/app/routes/imports.py).
+export const importar = {
+  goodreads: (filas) => pedir("/api/import/goodreads", { metodo: "POST", datos: { rows: filas } }),
+};
+
 export const catalogo = {
   // Lo más leído y las etiquetas: datos de Open Library (ver backend/app/openlibrary.py).
   loMasLeido: (periodo, cuantos = 7) => pedir("/api/trending" + consulta({ period: periodo, limit: cuantos })),
@@ -162,6 +167,8 @@ export const catalogo = {
   animos: () => pedir("/api/moods"),
   librosDeAnimo: (slug) => pedir(`/api/moods/${e(slug)}/books`),
   ficha: (id) => pedir(`/api/catalog/${e(id)}`),
+  // La sinopsis en el idioma de la web, de Google Books (ver backend/app/googlebooks.py).
+  sinopsis: (id) => pedir(`/api/catalog/${e(id)}/synopsis`),
 };
 
 export const cifras = {

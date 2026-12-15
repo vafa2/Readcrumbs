@@ -12,7 +12,7 @@
 
 import { catalogo, colecciones, libros } from "./api.js";
 import { actualizarPagina, anotar, confirmar, ocupado, pedirTexto, recomendar } from "./dialogos.js";
-import { descripcion, enOpenLibrary } from "./openlibrary.js";
+import { enOpenLibrary, sinopsisDe } from "./openlibrary.js";
 import { idioma, t } from "./i18n.js";
 import {
   ESTADOS, anunciarCambio, avatar, avisar, fechaLarga, h, hace, icono, leerFecha,
@@ -443,14 +443,17 @@ function quitar() {
 // Lo de los demás
 // ---------------------------------------------------------------------------
 function sinopsis(libro) {
-  if (!libro.ol_key) return null;
   const bloque = h("section", { class: "bloque", hidden: true }, h("h3", { text: t("De qué va") }));
-  descripcion(libro.ol_key).then((texto) => {
-    if (!texto) return;
+  // En español intenta primero la sinopsis de la edición española (Google
+  // Books); si no hay, la de Open Library, que suele estar en inglés.
+  sinopsisDe(libro).then((encontrada) => {
+    if (!encontrada) return;
+    const { texto, fuente } = encontrada;
     const corto = texto.length > 520 ? texto.slice(0, 500).replace(/\s+\S*$/, "") + "…" : texto;
-    bloque.append(h("p", { class: "ficha__sinopsis", text: corto }), h("p", { class: "campo__ayuda", text: t("Sinopsis de Open Library (puede estar en inglés).") }));
+    const nota = fuente === "Google Books" ? t("Sinopsis de Google Books.") : t("Sinopsis de Open Library (puede estar en inglés).");
+    bloque.append(h("p", { class: "ficha__sinopsis", text: corto }), h("p", { class: "campo__ayuda", text: nota }));
     bloque.hidden = false;
-  }).catch(() => {});
+  });
   return bloque;
 }
 

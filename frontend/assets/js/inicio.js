@@ -13,16 +13,16 @@
 //
 // Para que todo salga al momento:
 //   - el servidor tiene las listas y las portadas preparadas de antemano;
-//   - cada lista se pinta cuando sus portadas ya están descargadas
-//     (precargarPortadas), así aparece entera y no a trozos;
+//   - cada lista se pinta en cuanto llegan los datos: mientras llega una
+//     portada se ve una provisional con su título (ver portada() en ui.js);
 //   - lo que ya hemos pedido se guarda mientras estás en la página, y
-//     los otros periodos se preparan cuando el navegador está libre:
-//     al pulsar "Mes" o "Año" ya está todo.
+//     los otros periodos se preparan cuando el navegador está libre,
+//     portadas incluidas: al pulsar "Mes" o "Año" ya está todo.
 // ============================================================================
 
 import { amigos, catalogo, libros, paraTi } from "./api.js";
 import { botonQuieroLeer, libroEnFila } from "./acciones.js";
-import { descripcion } from "./openlibrary.js";
+import { sinopsisDe } from "./openlibrary.js";
 import { iniciar } from "./marco.js";
 import { rastroDecorativo } from "./ficha.js";
 import { t } from "./i18n.js";
@@ -40,8 +40,8 @@ const NOMBRES_PERIODO = { hoy: t("hoy"), semana: t("esta semana"), mes: t("este 
 const pedidos = new Map();
 function pedirUnaVez(clave, pedir) {
   if (!pedidos.has(clave)) {
-    const promesa = pedir().then(async (datos) => {
-      await precargarPortadas(datos.items.map((item) => item.book.cover_url));
+    const promesa = pedir().then((datos) => {
+      precargarPortadas(datos.items.map((item) => item.book.cover_url));
       return datos;
     });
     promesa.catch(() => pedidos.delete(clave));    // si falla, la próxima vez se vuelve a intentar
@@ -138,15 +138,15 @@ function numeroUno(item) {
   const cita = h("blockquote", { class: "uno__cita", hidden: true });
   const pie = h("p", { class: "uno__pie", hidden: true });
 
-  // Debajo del número va la sinopsis de Open Library, si la tiene.
-  if (libro.ol_key) {
-    descripcion(libro.ol_key).then((texto) => {
-      if (!texto) return;
-      cita.textContent = texto.length > 220 ? `${texto.slice(0, 210).replace(/\s+\S*$/, "")}…` : texto;
-      pie.textContent = t("Sinopsis · Open Library");
-      cita.hidden = pie.hidden = false;
-    }).catch(() => {});
-  }
+  // Debajo del número va la sinopsis en tu idioma, si la encontramos
+  // (Google Books u Open Library: ver sinopsisDe en openlibrary.js).
+  sinopsisDe(libro).then((encontrada) => {
+    if (!encontrada) return;
+    const { texto, fuente } = encontrada;
+    cita.textContent = texto.length > 220 ? `${texto.slice(0, 210).replace(/\s+\S*$/, "")}…` : texto;
+    pie.textContent = fuente === "Google Books" ? t("Sinopsis · Google Books") : t("Sinopsis · Open Library");
+    cita.hidden = pie.hidden = false;
+  });
 
   const leyendo = item.reading_now ? ` · ${t("{n} leyéndolo ahora", { n: numero(item.reading_now) })}` : "";
   return h("article", { class: "uno panel-verde" },

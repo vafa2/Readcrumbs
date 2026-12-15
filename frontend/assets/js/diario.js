@@ -195,7 +195,7 @@ function pintarCifras(cifras, mes) {
     dato(numero(cifras.pages), t("páginas en {mes}", { mes: MESES[mes - 1] })),
     dato(horas ? `${horas} h` : `${cifras.minutes} min`, t("de lectura")),
     dato(numero(cifras.finished), cifras.finished === 1 ? t("libro terminado") : t("libros terminados")),
-    h("li", {}, h("a", { href: "#citas", class: "datos__enlace" }, h("b", { text: numero(cifras.quotes_total) }), h("span", { text: cifras.quotes_total === 1 ? "cita guardada" : "citas guardadas" }))),
+    h("li", {}, h("a", { href: "#citas", class: "datos__enlace" }, h("b", { text: numero(cifras.quotes_total) }), h("span", { text: cifras.quotes_total === 1 ? t("cita guardada") : t("citas guardadas") }))),
   );
 }
 

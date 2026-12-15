@@ -11,6 +11,7 @@
 // API: { title, authors, published_year, pages, isbn, cover_url, ol_key, genre }.
 // ============================================================================
 
+import { catalogo } from "./api.js";
 import { idioma } from "./i18n.js";
 
 const CAMPOS = "key,title,author_name,first_publish_year,number_of_pages_median,cover_i,isbn,subject";
@@ -43,6 +44,28 @@ export async function descripcion(olKey, signal) {
   const datos = await respuesta.json();
   const texto = typeof datos.description === "string" ? datos.description : datos.description?.value;
   return texto ? texto.split(/\r?\n\r?\n|\(\[source\]/)[0].trim() : null;
+}
+
+// La sinopsis de un libro en el idioma de la web: { texto, fuente } o null.
+// - En español, primero la de su edición en español en Google Books (la
+//   busca y la guarda nuestro servidor) y, si no hay, la de Open Library.
+// - En inglés, al revés: Open Library casi siempre la tiene en inglés.
+export async function sinopsisDe(libro, signal) {
+  const deGoogle = async () => {
+    if (!libro.id) return null;
+    try {
+      const { text } = await catalogo.sinopsis(libro.id);
+      return text ? { texto: text, fuente: "Google Books" } : null;
+    } catch { return null; }
+  };
+  const deOpenLibrary = async () => {
+    try {
+      const texto = await descripcion(libro.ol_key, signal);
+      return texto ? { texto, fuente: "Open Library" } : null;
+    } catch { return null; }
+  };
+  if (idioma === "es") return (await deGoogle()) || deOpenLibrary();
+  return (await deOpenLibrary()) || deGoogle();
 }
 
 // Lo que dicen de una obra los lectores de Open Library: nota media,

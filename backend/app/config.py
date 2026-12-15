@@ -66,3 +66,9 @@ DESKTOP_DOWNLOAD_URL = os.environ.get(
     "DESKTOP_DOWNLOAD_URL",
     "https://github.com/vafa2/Readcrumbs/releases/latest/download/Readcrumbs-Setup.exe",
 )
+
+# Clave de Google Books, para enseñar las sinopsis en español (ver
+# backend/app/googlebooks.py y docs/02-backend.md). Es gratis: se crea en
+# console.cloud.google.com con la "Books API" habilitada. Vacía = no se
+# pregunta a Google y se usa la sinopsis de Open Library.
+GOOGLE_BOOKS_KEY = os.environ.get("GOOGLE_BOOKS_KEY", "").strip()

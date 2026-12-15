@@ -241,7 +241,9 @@ function pintarEstantes() {
 
   if (!estado.libros.length) {
     caja.replaceChildren(vacio(t("Tu biblioteca está vacía. Pulsa **Buscar libro** para encontrar uno y guardarlo en «Quiero leer», «Leyendo» o «Leídos»."),
-      h("button", { type: "button", class: "boton", text: t("Añadir mi primer libro"), on: { click: () => abrirAnadir() } })));
+      h("button", { type: "button", class: "boton", text: t("Añadir mi primer libro"), on: { click: () => abrirAnadir() } }),
+      // Quien viene de Goodreads puede traerse todo de golpe (Ajustes → Tus datos).
+      h("a", { class: "boton boton--suave", href: "/ajustes#goodreads", text: t("Traer mis libros de Goodreads") })));
     return;
   }
 

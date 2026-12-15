@@ -44,6 +44,7 @@ El plan gratuito incluye 1 GB, de sobra para miles de usuarios con sus bibliotec
    - `DATABASE_URL`: la connection string de Neon.
    - `SITE_URL`: la dirección que tendrá la web, por ejemplo `https://readcrumbs.onrender.com`. Si el nombre `readcrumbs` ya está cogido, Render te asignará otro (como `readcrumbs-ab12`); en ese caso, vuelve luego y corrige `SITE_URL` en *Environment*.
    - `GOOGLE_VERIFICATION_FILE`: déjalo vacío de momento.
+   - `GOOGLE_BOOKS_KEY`: la clave de Google Books para las sinopsis en español (ver docs/02-backend.md). Si la dejas vacía, la web funciona igual, con las sinopsis de Open Library.
 4. Pulsa **Apply**. En unos minutos la web estará en `https://<nombre>.onrender.com`.
 
 A partir de aquí, **cada vez que hagas push a `main`, Render vuelve a publicar la web sola**.

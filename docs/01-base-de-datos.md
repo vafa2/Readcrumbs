@@ -103,8 +103,9 @@ Las migraciones que hay ahora:
 | `002_copia_open_library.sql` | La copia de las respuestas de Open Library. |
 | `003_ajustes_e_idioma.sql` | Los ajustes de cada cuenta (`language`, `library_visibility`, `show_reading`, `discoverable`), el título en inglés de cada libro (`books.title_en`) y el idioma de cada reseña (`reviews.language`). |
 | `004_portadas.sql` | La tabla `covers`, con las portadas que el servidor descarga de Open Library (la imagen va en una columna `BYTEA`, que guarda bytes), y cambia `books.cover_url` de `https://covers.openlibrary.org/b/id/123-M.jpg` a `/portadas/123-M.jpg`. |
+| `005_goodreads_y_sinopsis.sql` | `books.ol_checked_at` (cuándo buscamos en Open Library un libro importado de Goodreads) y la tabla `book_synopses`, con las sinopsis en español de Google Books ya pedidas. |
 
-Para añadir un cambio en el futuro: crea `db/migraciones/005_lo_que_sea.sql` (el siguiente número libre) y arranca el servidor. Nunca cambies una migración que ya se ha aplicado en internet; haz otra nueva.
+Para añadir un cambio en el futuro: crea `db/migraciones/007_lo_que_sea.sql` (el siguiente número libre) y arranca el servidor. Nunca cambies una migración que ya se ha aplicado en internet; haz otra nueva.
 
 ## Datos de ejemplo
 

@@ -16,7 +16,7 @@ import { catalogo } from "./api.js";
 import { balda } from "./acciones.js";
 import { idioma, t } from "./i18n.js";
 import { iniciar } from "./marco.js";
-import { $, $$, h, precargarPortadas, vacio } from "./ui.js";
+import { $, $$, h, vacio } from "./ui.js";
 
 arrancar();
 
@@ -77,9 +77,6 @@ async function pintarEstante() {
   try {
     const datos = await catalogo.loMasLeido("semana", 9);
     const libros = datos.items.map((item) => item.book);
-    // Las portadas se descargan antes de pintar la balda, para que salga
-    // entera de golpe (ver precargarPortadas en ui.js).
-    await precargarPortadas(libros.map((libro) => libro.cover_url));
     caja.replaceChildren(libros.length
       ? balda(libros, { conEstado: false })
       : vacio(t("Ahora mismo no nos llegan libros de Open Library. Vuelve a probar en un rato.")));

@@ -8,6 +8,8 @@ El backend vive en `backend/app/`. Es un programa de Python que se queda escucha
 |---|---|
 | `main.py` | Crea la app, conecta las rutas, añade las cabeceras de seguridad y la protección CSRF, y muestra la página 404. |
 | `i18n.py` | El idioma de cada petición (inglés o español) y los textos en inglés de los mensajes, géneros, ánimos y etiquetas. |
+| `googlebooks.py` | Busca en Google Books la sinopsis de la edición en español de un libro y la guarda (tabla `book_synopses`). |
+| `importer.py` | El "buscador de portadas": un hilo que busca en Open Library los libros importados de Goodreads y les pone portada, clave, páginas y género. |
 | `config.py` | Lee la configuración de las variables de entorno (`.env`). |
 | `db.py` | Abre una conexión a Postgres por cada petición, crea las tablas al arrancar y aplica las migraciones que falten. |
 | `schemas.py` | Define con Pydantic la forma de los datos que entran y salen. |
@@ -20,6 +22,7 @@ El backend vive en `backend/app/`. Es un programa de Python que se queda escucha
 | `routes/books.py` | `/api/books`: tu biblioteca. Añadir, cambiar estado y nota, apuntar por qué página vas, releer, reseñas. |
 | `routes/trending.py` | Lo público de Inicio: `/api/trending` (lo más leído ahora) y `/api/subjects` (las etiquetas y sus libros). Mete en el catálogo los libros que llegan para que tengan ficha. |
 | `routes/covers.py` | `/portadas/123-M.jpg`: la portada 123 de Open Library, servida por nosotros y guardada un año en el navegador. |
+| `routes/imports.py` | `/api/import/goodreads`: guarda en tu biblioteca los libros del fichero de Goodreads, de 100 en 100. |
 | `routes/catalog.py` | Lo público: el ranking con nuestras notas, los géneros, los ánimos y la ficha de cualquier libro. |
 | `routes/foryou.py` | "Para ti": la apuesta del día, libros según tu ánimo, "porque te gustó..." y "No me interesa". |
 | `routes/friends.py` | Amigos: solicitudes, perfiles, buscar personas, rachas, actividad, "me gusta" y recomendaciones. |
@@ -60,7 +63,7 @@ Mientras Readcrumbs tenga pocas cuentas, un ranking con nuestras notas saldría 
 2. Si es más antigua, se usa igualmente y en otro hilo (`threading.Thread`) se pide una nueva para la próxima visita. Así la página nunca espera, y si Open Library se cae seguimos enseñando la última lista.
 3. Solo si no hay ninguna copia se espera a Open Library.
 
-Además, al arrancar el servidor, `start_preparing()` lanza el **preparador**: un hilo que cada 10 minutos renueva las listas de más de una hora (las 29 de Inicio, en español y en inglés) y descarga las portadas que falten. Como nadie le espera, puede tener paciencia: Open Library a veces tarda 15 segundos en dar la lista del año. Gracias a él, el caso 3 casi nunca pasa y las listas salen al momento.
+Además, al arrancar el servidor, `start_preparing()` lanza el **preparador**: un hilo que cada 10 minutos renueva las listas de más de una hora (las 29 de Inicio, en español y en inglés) y, después, descarga las portadas que falten, cuatro a la vez. Como nadie le espera, puede tener paciencia: Open Library a veces tarda 15 segundos en dar la lista del año. Gracias a él, el caso 3 casi nunca pasa y las listas salen al momento.
 
 "Siempre" no usa `trending/forever.json`, que en Open Library falla a menudo (contesta con un error 500). En su lugar pide los libros que más gente ha marcado como leídos (`sort=already_read`), que es justo "lo más leído de siempre".
 
@@ -77,6 +80,22 @@ Cuando un navegador pide una portada a Open Library (`covers.openlibrary.org/b/i
 Por eso las portadas pasan por nuestro servidor (`covers.py` y `routes/covers.py`). La primera vez que alguien necesita una, el servidor la descarga de Open Library y la guarda en la tabla `covers`. A partir de ahí sale de la memoria del servidor o de la base de datos, en milisegundos. El preparador descarga por adelantado las de Inicio y las de los libros que tenéis en vuestras bibliotecas, así que casi nunca hay que esperar a Open Library.
 
 La respuesta lleva `Cache-Control: public, max-age=31536000, immutable`: el navegador la guarda un año y no vuelve a preguntar, porque el número de una portada de Open Library siempre es la misma imagen. Las portadas que nadie ha visto en 60 días y que no están en ninguna biblioteca se borran solas, para no llenar la base de datos gratuita de Neon; si alguien vuelve a necesitarlas, se descargan otra vez.
+
+## Traer tus libros de Goodreads
+
+1. En Ajustes eliges el fichero `.csv` que exporta Goodreads. **Tu navegador** lo lee (`goodreads.js`) y lo convierte en filas; el fichero no se sube.
+2. Manda las filas a `POST /api/import/goodreads` en grupos de 100. Cada grupo es una transacción.
+3. `imports.py` convierte cada fila: el estante `read` → Leído, `currently-reading` → Leyendo, `to-read` → Quiero leer, y los que se llaman como "dnf" o "abandonados" → Abandonado. Tus otras estanterías pasan a ser etiquetas. La nota 0 de Goodreads significa "sin nota". La reseña pierde el HTML y se le adivina el idioma contando palabras comunes ("the", "and"... frente a "que", "los"...).
+4. Si el libro ya está en el catálogo (por ISBN, o por título y autor) se reutiliza; si ya estaba en **tu** biblioteca, se salta. Así puedes importar dos veces sin repetir nada.
+5. Los libros nuevos llegan sin portada. `importer.py` los busca después en Open Library, de uno en uno y despacio: primero la edición exacta por ISBN (con la portada de tu edición) y luego la obra.
+
+Los libros importados no se cuentan a tus amigos como actividad, para no llenarles la pantalla de golpe.
+
+## Sinopsis en español (Google Books)
+
+Las sinopsis de Open Library casi siempre están en inglés. Con la web en español, la ficha pide `GET /api/catalog/{id}/synopsis` y `googlebooks.py` busca la edición en español en Google Books (por ISBN y, si no, por título y apellido del autor, solo entre libros en español). Comprueba que el título coincide y que el texto es lo bastante largo, le quita el HTML y lo guarda en `book_synopses`. Si Google no tiene ninguna, también lo apunta y no vuelve a preguntar hasta dentro de un mes. Así se gastan pocas de las ~1.000 consultas diarias gratis.
+
+Necesita la variable de entorno `GOOGLE_BOOKS_KEY` (una clave de Google Cloud con la *Books API* habilitada). Sin ella, la web usa la sinopsis de Open Library como antes.
 
 ## Tres cálculos que merece la pena leer
 

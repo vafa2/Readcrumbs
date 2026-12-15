@@ -40,8 +40,9 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .config import COOKIE_SECURE, CSRF_COOKIE, CSRF_HEADER, SESSION_COOKIE
 from .db import ensure_schema
 from .i18n import LANGUAGE_COOKIE, language_from, set_language, t
+from . import importer
 from .openlibrary import start_preparing
-from .routes import auth, books, catalog, collections, covers, foryou, friends, journal, site, stats, trending
+from .routes import auth, books, catalog, collections, covers, foryou, friends, imports, journal, site, stats, trending
 
 
 @asynccontextmanager
@@ -51,12 +52,15 @@ async def lifespan(app: FastAPI):
     # Un hilo que tiene preparadas las listas de Inicio y sus portadas
     # (ver "El preparador" en openlibrary.py).
     start_preparing()
+    # Si quedaron libros importados de Goodreads sin portada (por ejemplo,
+    # porque el servidor se durmió a medias), el buscador sigue con ellos.
+    importer.start()
     yield
 
 
 app = FastAPI(title="Readcrumbs", version="0.3.0", lifespan=lifespan)
 
-for module in (auth, books, catalog, trending, covers, journal, stats, collections, friends, foryou, site):
+for module in (auth, books, catalog, trending, covers, journal, stats, collections, friends, foryou, imports, site):
     app.include_router(module.router)
 
 # Los ficheros estáticos (CSS, JavaScript, imágenes, fuentes) se sirven tal cual.

@@ -296,11 +296,12 @@ select.entrada { appearance: none; padding-right: 38px; background-image: linear
 /* ---------------------------------------------------------------------
    Portadas
    ---------------------------------------------------------------------
-   Si el libro tiene portada en Open Library, es una <img> (servida
-   por nosotros desde /portadas/, ver backend/app/covers.py). Si no, se
-   "dibuja" una con el título y un adorno, con colores que salen del
-   propio título (ver portada() en ui.js): así el mismo libro tiene
-   siempre la misma portada. */
+   Cada portada se "dibuja" primero con el título y un adorno, con
+   colores que salen del propio título (ver portada() en ui.js): así el
+   mismo libro tiene siempre la misma portada provisional. Si el libro
+   tiene portada en Open Library, la <img> (servida por nosotros desde
+   /portadas/, ver backend/app/covers.py) va encima y aparece con un
+   fundido cuando llega. */
 .portada {
   position: relative; display: block; overflow: hidden;
   aspect-ratio: 2 / 3; width: 100%;
@@ -311,10 +312,12 @@ select.entrada { appearance: none; padding-right: 38px; background-image: linear
   container-type: inline-size;   /* el texto se adapta al ancho de la portada (unidades cqi) */
 }
 .portada img { width: 100%; height: 100%; object-fit: cover; }
-/* Mientras llega la imagen (casi nunca se nota: salen de nuestro propio
-   servidor y se precargan), la caja tiene el color del papel y no un
-   color fuerte. */
-.portada--imagen { background: var(--papel-2); }
+/* La imagen de verdad tapa la dibujada. Empieza transparente y, cuando
+   llega, ui.js pone .portada--cargada y aparece en 0,3 s. Si ya estaba
+   en el navegador, la clase se pone antes de pintarse y sale sin fundido. */
+.portada__img { position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity .3s ease; }
+.portada--cargada .portada__img { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .portada__img { transition: none; } }
 /* El lomo: una sombra fina a la izquierda que da sensación de libro. */
 .portada::before {
   content: ""; position: absolute; inset: 0 auto 0 0; width: 5%; z-index: 2;

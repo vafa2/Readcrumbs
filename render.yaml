@@ -23,3 +23,5 @@ services:
         value: "true"
       - key: GOOGLE_VERIFICATION_FILE
         sync: false          # lo rellenas cuando des de alta la web en Google Search Console
+      - key: GOOGLE_BOOKS_KEY
+        sync: false          # clave de Google Books para las sinopsis en español (docs/02-backend.md)

@@ -116,3 +116,18 @@
   .ajustes__segmentos { display: flex; }
   .ajustes__segmentos button { flex: 1; padding-inline: 8px; }
 }
+
+/* Traer tus libros de Goodreads: los pasos, el botón (un <label> que abre
+   el selector de ficheros) y la barra de progreso. */
+.ajustes__goodreads { scroll-margin-top: 24px; }
+.ajustes__pasos { list-style: decimal; margin: 16px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; color: var(--gris); }
+.ajustes__pasos li::marker { color: var(--corteza-texto); font-weight: 650; }
+.ajustes__pasos b { color: var(--tinta); font-weight: 600; }
+#goodreads-elegir { cursor: pointer; }
+#goodreads-elegir:focus-within { outline: 2px solid var(--corteza); outline-offset: 3px; }
+.ajustes__importando { margin-top: 16px; display: grid; gap: 8px; max-width: 420px; }
+.ajustes__importando[hidden] { display: none; }
+.ajustes__importando progress { width: 100%; height: 8px; appearance: none; border: 0; border-radius: 999px; background: var(--linea); overflow: hidden; }
+.ajustes__importando progress::-webkit-progress-bar { background: var(--linea); }
+.ajustes__importando progress::-webkit-progress-value { background: var(--musgo); border-radius: 999px; }
+.ajustes__importando progress::-moz-progress-bar { background: var(--musgo); border-radius: 999px; }

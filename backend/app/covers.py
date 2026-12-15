@@ -40,6 +40,7 @@ import time
 import urllib.error
 import urllib.request
 from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 
 import psycopg
 
@@ -50,6 +51,7 @@ TIMEOUT_SECONDS = 20
 MAX_BYTES = 2_000_000                # una portada mediana pesa mucho menos; esto frena sorpresas
 MEMORY_BYTES = 40_000_000            # hasta ~40 MB de portadas en memoria (unas 2.000)
 KEEP_DAYS = 60                       # las que nadie ve en 60 días se pueden borrar
+PREFETCH_WORKERS = 4                 # cuántas descarga a la vez el preparador
 
 log = logging.getLogger("readcrumbs.covers")
 
@@ -117,6 +119,12 @@ MISSING_SECONDS = 60 * 60
 # Las que se han visto hoy, para apuntarlo en la base de datos de una vez
 # (ver flush_used). Así no escribimos en la base de datos en cada visita.
 _seen: set[tuple[int, str]] = set()
+
+
+def from_memory(cover_id: int, size: str) -> bytes | None:
+    """La portada si está en memoria; None si no. Nunca hace esperar."""
+    _seen.add((cover_id, size))
+    return _from_memory((cover_id, size))
 
 
 def get(cover_id: int, size: str) -> bytes | None:
@@ -226,8 +234,14 @@ def _download(cover_id: int, size: str) -> bytes | None:
 def prefetch(keys: list[tuple[int, str]]) -> int:
     """
     Descarga las portadas que falten de esa lista y las deja en memoria.
-    Va de una en una y con una pausa entre ellas: no hay prisa, y así no
-    cargamos a Open Library. Devuelve cuántas ha descargado.
+    Devuelve cuántas ha descargado.
+
+    Va de PREFETCH_WORKERS en PREFETCH_WORKERS con un ThreadPoolExecutor
+    (un grupo de hilos que se reparten el trabajo): cada portada tarda uno
+    o dos segundos en llegar de archive.org, y de una en una las ~800 de
+    Inicio tardarían media hora. Cuatro a la vez es bastante más rápido y
+    sigue siendo poco para Open Library (pedir portadas por su número no
+    tiene límite).
     """
     keys = list(dict.fromkeys(keys))       # sin repetidas, en el mismo orden
     if not keys:
@@ -248,14 +262,14 @@ def prefetch(keys: list[tuple[int, str]]) -> int:
         have.add((cover_id, size))
         _to_memory((cover_id, size), bytes(image))     # despiertan ya en memoria
 
-    downloaded = 0
-    for key in keys:
-        if key in have:
-            continue
-        if get(*key) is not None:
-            downloaded += 1
-        time.sleep(0.3)
-    return downloaded
+    def download(key) -> bool:
+        ok = get(*key) is not None
+        time.sleep(0.2)                    # una pequeña pausa entre portada y portada
+        return ok
+
+    missing = [key for key in keys if key not in have]
+    with ThreadPoolExecutor(max_workers=PREFETCH_WORKERS) as pool:
+        return sum(pool.map(download, missing))
 
 
 def prefetch_library(limit: int = 200) -> int:

@@ -37,7 +37,6 @@ export const EN = {
 
   // --- ajustes.html ---
   "Ajustes · Readcrumbs": "Settings · Readcrumbs",
-  "Tu cuenta, tu privacidad, el idioma y el aspecto de Readcrumbs.": "Your account, your privacy, the language and the look of Readcrumbs.",
   "Saltar al contenido": "Skip to content",
   "Ajustes": "Settings",
   "Secciones de ajustes": "Settings sections",
@@ -91,6 +90,17 @@ export const EN = {
   "Borrar cuenta": "Delete account",
   "Sobre Readcrumbs": "About Readcrumbs",
   "App para Windows": "Windows app",
+  "Tu cuenta, tu privacidad, el idioma, el aspecto de Readcrumbs y tus datos (también traerlos de Goodreads).": "Your account, your privacy, the language, how Readcrumbs looks and your data (including bringing it over from Goodreads).",
+  "Traer tus libros de Goodreads": "Bring your books from Goodreads",
+  "Pasa a Readcrumbs tus estantes, tus notas, las fechas en que leíste cada libro y tus reseñas. Los libros que ya tienes no se repiten.": "Move your shelves, ratings, the dates you read each book and your reviews to Readcrumbs. Books you already have won't be duplicated.",
+  "En Goodreads, entra en": "On Goodreads, go to",
+  "y, en la columna de la izquierda, en": "and, in the left-hand column, to",
+  "Pulsa": "Click",
+  "y descarga el fichero .csv cuando esté listo.": "and download the .csv file when it's ready.",
+  "Elígelo aquí.": "Choose it here.",
+  "Elegir el fichero de Goodreads": "Choose your Goodreads file",
+  "Llevarte tus datos": "Take your data with you",
+  "Un fichero con todo lo que has guardado en Readcrumbs.": "A file with everything you've saved on Readcrumbs.",
 
   // --- ajustes.js ---
   "Tu email: {correo}": "Your email: {correo}",
@@ -110,6 +120,18 @@ export const EN = {
   "Algo ha fallado. Inténtalo otra vez.": "Something went wrong. Try again.",
   "Tus amigos ven tus estantes, tus notas y tus reseñas. Nadie más.": "Your friends see your shelves, ratings and reviews. Nobody else does.",
   "Solo tú ves tus estantes. Tus amigos siguen viendo tu nombre y vuestras rachas.": "Only you see your shelves. Your friends still see your name and your streaks together.",
+  "Ese fichero es demasiado grande (como mucho 20 MB).": "That file is too big (20 MB at most).",
+  "Ese fichero no parece el de Goodreads. Tiene que ser el .csv que descargas en My Books → Import and export.": "That doesn't look like the Goodreads file. It has to be the .csv you download from My Books → Import and export.",
+  "No hay ningún libro en ese fichero.": "There are no books in that file.",
+  "Trayendo {n} libros…": "Bringing over {n} books…",
+  "{hechos} de {total} libros": "{hechos} of {total} books",
+  "Ver mi biblioteca": "See my library",
+  "Listo: 1 libro nuevo en tu biblioteca.": "Done: 1 new book in your library.",
+  "Listo: {n} libros nuevos en tu biblioteca.": "Done: {n} new books in your library.",
+  "{n} ya los tenías.": "You already had {n}.",
+  "Las portadas irán apareciendo en unos minutos.": "The covers will show up over the next few minutes.",
+  "Se han guardado {hechos} de {total}. Vuelve a elegir el fichero para seguir: los que ya están no se repiten.": "{hechos} of {total} were saved. Choose the file again to carry on: the ones already saved won't be duplicated.",
+  "No había libros nuevos: ya tenías los {n} de ese fichero.": "No new books: you already had all {n} from that file.",
 
   // --- amigos.html ---
   "Amigos · Readcrumbs": "Friends · Readcrumbs",
@@ -352,6 +374,7 @@ export const EN = {
   "cita": "quote",
   "citas": "quotes",
   "página": "page",
+  "de {total}": "of {total}",
 
   // --- dialogos.js ---
   "Sí": "Yes",
@@ -359,7 +382,6 @@ export const EN = {
   "Guardar": "Save",
   "Opcional": "Optional",
   "Voy por la página": "I'm on page",
-  "de {total}": "of {total}",
   "Minutos leídos hoy": "Minutes read today",
   "Escribe un número entre 0 y {total}.": "Enter a number between 0 and {total}.",
   "Escribe un número de página.": "Enter a page number.",
@@ -435,6 +457,8 @@ export const EN = {
   "de lectura": "of reading",
   "libro terminado": "book finished",
   "libros terminados": "books finished",
+  "cita guardada": "quote saved",
+  "citas guardadas": "quotes saved",
 
   // --- entrar.html ---
   "Entrar · Readcrumbs": "Sign in · Readcrumbs",
@@ -472,6 +496,8 @@ export const EN = {
   "y vuelve aquí para entrar.": "and come back here to sign in.",
 
   // --- ficha.js ---
+  "Tu cuenta, tu privacidad, el idioma y el aspecto de Readcrumbs.": "Your account, your privacy, the language and the look of Readcrumbs.",
+  ", y de ahí vienen también las portadas y las sinopsis. Open Library recibe solo el texto que buscas, no tu cuenta. Las listas de Inicio (lo más leído y las etiquetas) también salen de Open Library, pero las pide nuestro servidor, sin ningún dato tuyo.": ", which is also where covers and blurbs come from. Open Library only receives the text you search for, not your account. The lists in Home (most read and tags) also come from Open Library, but our server requests them, without any of your data.",
   "Ficha del libro": "Book details",
   "Cerrar la ficha": "Close book details",
   "{n} páginas": "{n} pages",
@@ -537,6 +563,7 @@ export const EN = {
   "semanas": "weeks",
   "nota": "rating",
   "notas": "ratings",
+  "Sinopsis de Google Books.": "Blurb from Google Books.",
 
   // --- index.html ---
   "Readcrumbs · Lo más leído ahora": "Readcrumbs · Most read right now",
@@ -580,6 +607,7 @@ export const EN = {
   "Porque te gustó {titulo}": "Because you liked {titulo}",
   "No hemos encontrado libros con esta etiqueta.": "We couldn't find books with this tag.",
   "{nota} de media": "{nota} average",
+  "Sinopsis · Google Books": "Blurb · Google Books",
 
   // --- marco.js ---
   "Secciones": "Sections",
@@ -719,6 +747,18 @@ export const EN = {
   "Preguntas": "Questions",
   "Legal": "Legal",
   "© 2026 Readcrumbs · Datos y portadas de libros:": "© 2026 Readcrumbs · Book data and covers:",
+  "¿Vienes de Goodreads? Trae tus libros en un minuto": "Coming from Goodreads? Bring your books over in a minute",
+  "Desde Goodreads": "From Goodreads",
+  "¿Vienes de Goodreads? Trae tus libros": "Coming from Goodreads? Bring your books",
+  "Exporta tu biblioteca de Goodreads y súbela en Ajustes. Llegan tus estantes, tus notas, las fechas en que leíste cada libro y tus reseñas. Nada de copiar libro a libro.": "Export your Goodreads library and upload it in Settings. Your shelves, ratings, the dates you read each book and your reviews all come along. No copying books one by one.",
+  "En Goodreads: My Books → Import and export → Export Library.": "On Goodreads: My Books → Import and export → Export Library.",
+  "En Readcrumbs: Ajustes → Tus datos → Traer tus libros de Goodreads.": "On Readcrumbs: Settings → Your data → Bring your books from Goodreads.",
+  "Listo. Las portadas aparecen solas en unos minutos.": "Done. The covers show up on their own within a few minutes.",
+  "Crear cuenta y traer mis libros": "Create an account and bring my books",
+  "Traer mis libros de Goodreads": "Bring my books from Goodreads",
+  "Reseñas": "Reviews",
+  "¿Puedo traer mis libros de Goodreads?": "Can I bring my books from Goodreads?",
+  "Sí. En Goodreads, entra en My Books → Import and export y pulsa Export Library. Después, en Readcrumbs, ve a Ajustes → Tus datos y elige ese fichero. Llegan tus estantes, notas, fechas y reseñas.": "Yes. On Goodreads, go to My Books → Import and export and click Export Library. Then, on Readcrumbs, go to Settings → Your data and choose that file. Your shelves, ratings, dates and reviews all come along.",
 
   // --- portada.js ---
   "Secciones de la portada": "Page sections",
@@ -749,10 +789,13 @@ export const EN = {
   "Tres, y ninguna es de seguimiento. Una mantiene tu sesión abierta y otra protege los formularios para que ninguna otra web pueda actuar en tu nombre; las dos caducan a los 30 días o al salir de tu cuenta. La tercera recuerda en qué idioma quieres ver Readcrumbs y dura un año. Además, si eliges modo claro u oscuro, tu navegador lo recuerda (sin cookie, en su propio almacenamiento).": "Three, and none of them track you. One keeps you signed in and another protects forms so no other website can act on your behalf; both expire after 30 days or when you sign out. The third remembers which language you want Readcrumbs in and lasts a year. Also, if you choose light or dark mode, your browser remembers it (without a cookie, in its own storage).",
   "Búsqueda de libros y portadas": "Book search and covers",
   "Cuando buscas un libro para añadirlo, tu navegador consulta el catálogo abierto de": "When you search for a book to add, your browser looks it up in the open catalogue of",
-  ", y de ahí vienen también las portadas y las sinopsis. Open Library recibe solo el texto que buscas, no tu cuenta. Las listas de Inicio (lo más leído y las etiquetas) también salen de Open Library, pero las pide nuestro servidor, sin ningún dato tuyo.": ", which is also where covers and blurbs come from. Open Library only receives the text you search for, not your account. The lists in Home (most read and tags) also come from Open Library, but our server requests them, without any of your data.",
   "La app de escritorio abre esta misma web en su propia ventana y guarda en tu ordenador las mismas cookies. Además, al abrirse y cada pocas horas, pregunta a GitHub, donde se publican las versiones, si hay una nueva. GitHub recibe esa consulta como recibe cualquier visita a una web, pero no sabe nada de tu cuenta ni de tus libros.": "The desktop app opens this same website in its own window and stores the same cookies on your computer. Also, when it opens and every few hours, it asks GitHub, where versions are published, whether there's a new one. GitHub gets that request like any visit to a website, but knows nothing about your account or your books.",
   "Descargar o borrar tus datos": "Download or delete your data",
   "En Ajustes (pulsa tu inicial, arriba a la derecha) puedes descargar todo lo que has guardado en un archivo, o borrar tu cuenta. Al borrarla se elimina todo lo tuyo al momento y para siempre: biblioteca, diario, rachas y amistades. Las medias de los rankings se recalculan sin tus notas.": "In Settings (tap your initial, top right) you can download everything you've saved in a file, or delete your account. Deleting it removes everything of yours immediately and for good: library, journal, streaks and friendships. Ranking averages are recalculated without your ratings.",
+  ", y de ahí vienen también las portadas y las sinopsis. Open Library recibe solo el texto que buscas, no tu cuenta. Las listas de Inicio (lo más leído y las etiquetas) y las portadas también salen de Open Library, pero las pide nuestro servidor, sin ningún dato tuyo.": ", which is also where covers and blurbs come from. Open Library only gets the text you search for, not your account. The Home lists (most read and tags) and the covers also come from Open Library, but our server requests them, without any of your data.",
+  "Para enseñarte las sinopsis en español, nuestro servidor busca el libro en": "To show you blurbs in Spanish, our server looks the book up on",
+  ". Google recibe solo el título, el autor o el ISBN del libro, nunca quién eres.": ". Google only gets the book's title, author or ISBN, never who you are.",
+  "Si eliges en Ajustes el fichero que exporta Goodreads, lo lee tu navegador y solo nos envía lo que necesitamos de cada libro: título, autores, ISBN, páginas, año, tu nota, tus fechas, tus estanterías y tu reseña. El fichero no se guarda en ningún sitio. Las reseñas importadas las ven tus amigos, como las que escribes aquí.": "If you choose the file Goodreads exports in Settings, your browser reads it and only sends us what we need from each book: title, authors, ISBN, pages, year, your rating, your dates, your shelves and your review. The file isn't stored anywhere. Your friends see imported reviews, just like the ones you write here.",
 
   // --- ui.js ---
   "ahora": "now",
