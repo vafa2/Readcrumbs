@@ -12,10 +12,12 @@ El backend vive en `backend/app/`. Es un programa de Python que se queda escucha
 | `schemas.py` | Define con Pydantic la forma de los datos que entran y salen. |
 | `security.py` | Contraseñas (Argon2), sesiones y cookies. `current_user` exige sesión; `optional_user` la usa si la hay. |
 | `ratelimit.py` | Límite de intentos de login fallidos. |
+| `openlibrary.py` | Pide a Open Library lo más leído y los libros de cada etiqueta, con títulos en español cuando hay edición en español, y guarda las respuestas (en memoria y en la tabla `open_library_cache`). |
 | `common.py` | Piezas que usan varias rutas: "hoy" en tu zona horaria, quiénes son tus amigos, la afinidad, las rachas y apuntar la actividad. |
 | `routes/auth.py` | `/api/auth/...`: registro, entrar, salir, "quién soy", exportar y borrar la cuenta. |
 | `routes/books.py` | `/api/books`: tu biblioteca. Añadir, cambiar estado y nota, apuntar por qué página vas, releer, reseñas. |
-| `routes/catalog.py` | Lo público: el ranking, los géneros, los ánimos y la ficha de cualquier libro. |
+| `routes/trending.py` | Lo público de Inicio: `/api/trending` (lo más leído ahora) y `/api/subjects` (las etiquetas y sus libros). Mete en el catálogo los libros que llegan para que tengan ficha. |
+| `routes/catalog.py` | Lo público: el ranking con nuestras notas, los géneros, los ánimos y la ficha de cualquier libro. |
 | `routes/foryou.py` | "Para ti": la apuesta del día, libros según tu ánimo, "porque te gustó..." y "No me interesa". |
 | `routes/friends.py` | Amigos: solicitudes, perfiles, buscar personas, rachas, actividad, "me gusta" y recomendaciones. |
 | `routes/journal.py` | `/api/journal`: el diario de cada mes y tus citas. |
@@ -38,6 +40,22 @@ def get_book(book_id: int, user: dict = Depends(current_user), conn: Connection 
 - `Depends(current_user)` es una **dependencia**. Antes de ejecutar la función, FastAPI llama a `current_user`, que lee la cookie y busca la sesión. Si no hay sesión, responde 401 y la función ni se ejecuta.
 - `Depends(get_conn)` es otra dependencia, que da una conexión a la base de datos y la cierra al terminar.
 - `response_model=LibraryEntry`: FastAPI filtra y valida lo que devolvemos con ese esquema.
+
+## Lo más leído ahora, desde Open Library
+
+Mientras Readcrumbs tenga pocas cuentas, un ranking con nuestras notas saldría casi vacío. Por eso Inicio enseña lo que de verdad se está leyendo en [Open Library](https://openlibrary.org), una biblioteca abierta con millones de lectores. Su lista de *trending* mide cuánta gente marca cada libro como "leyendo", "quiero leerlo" o lo puntúa en el último día, semana, mes o año. Goodreads no tiene una API pública, así que Open Library es la fuente fiable y gratuita que queda.
+
+`openlibrary.py` hace las peticiones desde el servidor con la librería estándar de Python (`urllib`) y se identifica con la cabecera `User-Agent`, como piden sus normas. Cada respuesta se guarda en memoria y en la tabla `open_library_cache` (migración 002):
+
+1. Si la copia tiene menos de una hora, se usa tal cual.
+2. Si es más antigua, se usa igualmente y en otro hilo (`threading.Thread`) se pide una nueva para la próxima visita. Así la página nunca espera, y si Open Library se cae seguimos enseñando la última lista.
+3. Solo si no hay ninguna copia se espera a Open Library.
+
+Las etiquetas (`TAGS`) son temas reales de Open Library (`subject_key:fantasy`, `subject_key:horror`...) con su nombre en español. "Más leídos" ordena por la actividad de las últimas 24 horas y "Mejor valorados" por nota, pero solo entre libros con al menos 25 notas, por la misma razón que existe la media bayesiana de abajo.
+
+Cuando hay una edición en español, se usa su título ("Hábitos atómicos" en vez de "Atomic Habits"), salvo que parezca otro libro: una guía o un resumen, un título de longitud muy distinta o con otros números.
+
+El ranking con las notas de Readcrumbs sigue en `catalog.py` (`/api/rankings`): el día que haya muchas cuentas, basta con que `inicio.js` vuelva a pedir esa ruta.
 
 ## Tres cálculos que merece la pena leer
 

@@ -3,10 +3,11 @@
 Ideas para seguir aprendiendo, más o menos de menos a más difícil. Cada una toca una parte distinta del proyecto.
 
 ## Base de datos
-- [ ] Escribir tu primera migración (`db/migraciones/002_...sql`): por ejemplo, una columna `favorite` en `user_books` para marcar el libro favorito del año. ¿Columna nueva o tabla nueva? ¿Por qué?
+- [ ] Escribir tu primera migración (`db/migraciones/003_...sql`): por ejemplo, una columna `favorite` en `user_books` para marcar el libro favorito del año. ¿Columna nueva o tabla nueva? ¿Por qué?
 - [ ] Un índice que acelere el ranking cuando haya miles de notas. Pista: `EXPLAIN ANALYZE` delante de la consulta de `_ranking` dice qué tarda.
 
 ## Backend
+- [ ] Cuando Readcrumbs tenga muchas cuentas: volver a enseñar en Inicio el ranking con nuestras notas (`/api/rankings`), o mezclarlo con el de Open Library (por ejemplo, la mitad de cada uno).
 - [ ] Ruta `GET /api/years`: cuántos libros terminaste cada año (`GROUP BY date_part('year', finished_at)`), para comparar un año con otro en "Tu año en migas".
 - [ ] Cambiar contraseña: `POST /api/auth/password` que pida la actual y la nueva.
 - [ ] "Olvidé mi contraseña": exige enviar emails (un servicio como Resend o Brevo tiene plan gratuito).

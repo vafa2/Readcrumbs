@@ -42,6 +42,20 @@ export async function descripcion(olKey, signal) {
   return texto ? texto.split(/\r?\n\r?\n|\(\[source\]/)[0].trim() : null;
 }
 
+// Lo que dicen de una obra los lectores de Open Library: nota media,
+// cuántas notas y cuánta gente la está leyendo. null si no lo sabemos.
+export async function enOpenLibrary(olKey, signal) {
+  if (!/^\/works\/OL\d+W$/.test(olKey || "")) return null;
+  const url = new URL("https://openlibrary.org/search.json");
+  url.searchParams.set("q", `key:"${olKey}"`);
+  url.searchParams.set("fields", "ratings_average,ratings_count,currently_reading_count");
+  const respuesta = await fetch(url, { signal });
+  if (!respuesta.ok) return null;
+  const doc = (await respuesta.json()).docs?.[0];
+  if (!doc?.ratings_count) return null;
+  return { nota: doc.ratings_average, notas: doc.ratings_count, leyendo: doc.currently_reading_count || 0 };
+}
+
 function aLibro(doc) {
   return {
     title: doc.title,

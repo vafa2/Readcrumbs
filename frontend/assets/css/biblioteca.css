@@ -5,12 +5,33 @@
 .biblioteca__cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
 .biblioteca__cab .solo-movil { margin-bottom: 6px; }
 
-/* El orden es un <select> con aspecto de chip. */
-.chip--select { position: relative; padding-right: 34px; }
-.chip--select select { appearance: none; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; padding: 0; }
-.chip--select::after { content: ""; position: absolute; right: 15px; top: 50%; width: 7px; height: 7px; margin-top: -5px;
-  border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); pointer-events: none; }
-.chip--select:focus-within { outline: 2px solid var(--corteza); outline-offset: 2px; }
+/* ---------------------------------------------------------------------
+   Ordenar: un chip que abre un menú propio (no el desplegable del sistema,
+   que en cada navegador sale distinto y con su azul).
+   --------------------------------------------------------------------- */
+.orden { flex: none; padding-right: 13px; }
+.orden strong { font-weight: 600; }
+/* La flecha: una "V" hecha con dos bordes; gira al abrir el menú. */
+.orden::after { content: ""; width: 6px; height: 6px; margin: -3px 0 0 3px; border: solid var(--gris); border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg); transition: transform .2s ease, margin .2s ease; }
+.orden[aria-expanded="true"] { box-shadow: 0 0 0 1px var(--vacia); }
+.orden[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 3px; }
+
+/* El menú. Su posición (--x, --y) la calcula biblioteca.js al abrirlo. */
+.orden__menu {
+  position: fixed; inset: var(--y, 0) auto auto var(--x, 0); margin: 0; width: 210px; padding: 6px;
+  border: 0; border-radius: 16px; background: var(--tarjeta); color: var(--tinta);
+  box-shadow: var(--sombra-flotante), 0 0 0 1px var(--linea);
+}
+.orden__menu:popover-open { display: grid; gap: 2px; animation: aparecer .14s ease-out; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(-4px); } }
+.orden__menu button { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 10px 12px;
+  border-radius: 11px; font-size: 14.5px; text-align: left; }
+.orden__menu button:hover, .orden__menu button:focus-visible { background: var(--papel-2); outline: none; }
+.orden__menu button[aria-checked="true"] { font-weight: 600; }
+/* La marca del elegido: otra "V" girada, en color corteza. */
+.orden__menu button[aria-checked="true"]::after { content: ""; width: 5px; height: 10px; margin: -3px 3px 0 0;
+  border: solid var(--corteza); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 
 .biblioteca__rejilla { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; margin-top: 30px; align-items: start; }
 .biblioteca__esqueleto { height: 260px; border-radius: 20px; }

@@ -10,5 +10,6 @@ DROP TABLE IF EXISTS activity_likes, activity, recommendations, streaks, friends
                      dismissed_books, reading_goals, collection_books, collections,
                      user_book_moods, moods, journal_entries, reading_log, past_readings,
                      reviews, user_book_tags, user_books, tags, book_authors,
-                     books, genres, authors, sessions, users, schema_migrations CASCADE;
+                     books, genres, authors, sessions, users, open_library_cache,
+                     schema_migrations CASCADE;
 DROP TYPE  IF EXISTS reading_status CASCADE;

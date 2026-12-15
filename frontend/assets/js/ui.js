@@ -275,8 +275,13 @@ export function avisar(texto) {
   temporizadorAviso = setTimeout(() => caja.classList.remove("visible"), 3200);
 }
 
+// Los botones van en su propia fila, separados del texto.
 export function vacio(texto, ...extra) {
-  return h("div", { class: "vacio" }, conNegritas(texto), ...extra);
+  const acciones = extra.filter(Boolean);
+  return h("div", { class: "vacio" },
+    h("p", {}, conNegritas(texto)),
+    acciones.length ? h("div", { class: "vacio__acciones" }, acciones) : null,
+  );
 }
 
 // Muestra un error de la API en un aviso; si es 401 (sesión caducada), a entrar.

@@ -1,5 +1,5 @@
 """
-Rutas públicas del catálogo: el ranking de "Lo más valorado ahora", los
+Rutas públicas del catálogo: el ranking con las notas de Readcrumbs, los
 géneros, las etiquetas de ánimo y la ficha de cada libro.
 
 Se pueden ver SIN cuenta (por eso usan `optional_user`): son lo que
@@ -107,7 +107,9 @@ def rankings(
     conn: Connection = Depends(get_conn),
 ):
     """
-    "Lo más valorado ahora". Ejemplos:
+    El ranking con las notas de Readcrumbs. De momento Inicio enseña lo
+    más leído en Open Library (ver trending.py); esta ruta queda lista para
+    cuando haya muchas cuentas. Ejemplos:
         /api/rankings?period=semana
         /api/rankings?period=siempre&genre=clasicos
 

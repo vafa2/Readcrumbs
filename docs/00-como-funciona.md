@@ -33,7 +33,7 @@ Cuando cambias algo, como el estado de un libro, el camino es el mismo pero al r
 
 | Pestaña | Página | Su JavaScript | Lo que pide al servidor |
 |---|---|---|---|
-| Inicio | `/` | `inicio.js` | `/api/rankings` (lo más valorado), `/api/moods`, `/api/friends`, `/api/because-you-liked` |
+| Inicio | `/` | `inicio.js` | `/api/trending` (lo más leído), `/api/subjects` (etiquetas), `/api/friends`, `/api/because-you-liked` |
 | Para ti | `/para-ti` | `para-ti.js` | `/api/for-you` (la apuesta del día, amigos, reto, autores) |
 | Amigos | `/amigos` | `amigos.js` | `/api/friends`, `/api/activity`, `/api/streaks` |
 | Biblioteca | `/biblioteca` | `biblioteca.js` | `/api/books`, `/api/summary`, `/api/collections`, `/api/year/2026` |
@@ -48,6 +48,7 @@ Inicio se puede ver sin cuenta, porque es lo que encuentra quien llega desde Goo
 1. `db/schema.sql` y `db/migraciones/001_readcrumbs_social.sql`: qué datos guardamos.
 2. `backend/app/main.py`: cómo se monta la app.
 3. `backend/app/routes/books.py`: las rutas de la biblioteca, que son SQL dentro de funciones de Python.
-4. `backend/app/routes/catalog.py`: el ranking de "Lo más valorado ahora", con la media bayesiana explicada.
-5. `backend/app/security.py`: cómo funcionan el login y las sesiones.
-6. `frontend/assets/js/api.js` y después la página que quieras entender, por ejemplo `biblioteca.js`.
+4. `backend/app/openlibrary.py` y `routes/trending.py`: "Lo más leído ahora", traído de Open Library y guardado en caché.
+5. `backend/app/routes/catalog.py`: el ranking con las notas de Readcrumbs (la media bayesiana explicada), para cuando haya muchas cuentas.
+6. `backend/app/security.py`: cómo funcionan el login y las sesiones.
+7. `frontend/assets/js/api.js` y después la página que quieras entender, por ejemplo `biblioteca.js`.

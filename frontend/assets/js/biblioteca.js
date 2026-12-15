@@ -44,10 +44,7 @@ async function arrancar() {
   for (const chip of $$("#estados .chip")) {
     chip.addEventListener("click", () => elegirFiltro(chip.dataset.estado));
   }
-  $("#orden").addEventListener("change", (ev) => {
-    estado.orden = ev.target.value;
-    pintarEstantes();
-  });
+  prepararOrden();
   $("#nueva-coleccion").addEventListener("click", nuevaColeccion);
   $("#tu-anio").addEventListener("click", () => abrirAnio(ANIO));
   // Si cambias algo desde la ficha, el + o un diálogo, recargamos.
@@ -170,6 +167,55 @@ function tarjetaLeyendo(entrada) {
 
 
 // ---------------------------------------------------------------------------
+// Ordenar: el botón y su menú
+// ---------------------------------------------------------------------------
+// El menú es un "popover" de HTML: el propio navegador lo abre al pulsar el
+// botón (atributo popovertarget) y lo cierra con Esc o al pulsar fuera.
+// Aquí solo lo colocamos debajo del botón, marcamos la opción elegida y
+// dejamos moverse por las opciones con las flechas del teclado.
+function prepararOrden() {
+  const boton = $("#orden");
+  const menu = $("#orden-menu");
+  const opciones = $$("button", menu);
+
+  menu.addEventListener("toggle", (ev) => {
+    const abierto = ev.newState === "open";
+    boton.setAttribute("aria-expanded", String(abierto));
+    if (!abierto) return;
+    // Debajo del botón, sin salirse de la pantalla por la derecha.
+    const caja = boton.getBoundingClientRect();
+    const x = Math.min(caja.left, window.innerWidth - menu.offsetWidth - 12);
+    menu.style.setProperty("--x", `${Math.max(12, x)}px`);
+    menu.style.setProperty("--y", `${caja.bottom + 8}px`);
+    (opciones.find((o) => o.getAttribute("aria-checked") === "true") || opciones[0]).focus();
+  });
+  // Si la página se mueve, el menú se quedaría flotando en otro sitio: lo cerramos.
+  for (const suceso of ["resize", "scroll"]) {
+    window.addEventListener(suceso, () => { if (menu.matches(":popover-open")) menu.hidePopover(); }, { passive: true });
+  }
+
+  for (const opcion of opciones) {
+    opcion.addEventListener("click", () => {
+      estado.orden = opcion.dataset.orden;
+      for (const o of opciones) o.setAttribute("aria-checked", String(o === opcion));
+      $("#orden-texto").textContent = opcion.textContent.toLowerCase();
+      menu.hidePopover();
+      boton.focus();
+      pintarEstantes();
+    });
+  }
+  // Flechas arriba/abajo, Inicio y Fin para moverse por el menú.
+  menu.addEventListener("keydown", (ev) => {
+    const i = opciones.indexOf(document.activeElement);
+    const destino = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: opciones.length - 1 }[ev.key];
+    if (destino === undefined) return;
+    ev.preventDefault();
+    opciones[(destino + opciones.length) % opciones.length].focus();
+  });
+}
+
+
+// ---------------------------------------------------------------------------
 // Las baldas
 // ---------------------------------------------------------------------------
 // Cuántos libros caben en una balda con el ancho que hay ahora.
@@ -247,8 +293,10 @@ function estante(titulo, entradas, { cabe = 8, filtro, vacia, todo = false, extr
 // ---------------------------------------------------------------------------
 function pintarReto() {
   const r = estado.resumen;
+  // Ojo: replaceChildren(null) escribiría la palabra "null"; por eso el
+  // botón solo se añade si ya tienes reto.
   $("#reto-titulo").replaceChildren(`Reto ${r.year}`,
-    r.goal ? h("button", { type: "button", class: "reto__cambiar", text: "Cambiar", on: { click: cambiarReto } }) : null);
+    ...(r.goal ? [h("button", { type: "button", class: "reto__cambiar", text: "Cambiar", on: { click: cambiarReto } })] : []));
   const aro = $("#reto-aro");
   const ritmo = $("#reto-ritmo");
 

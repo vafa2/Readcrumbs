@@ -1,0 +1,120 @@
+"""
+Rutas públicas de Inicio con datos de Open Library:
+
+    GET /api/trending?period=semana          lo más leído ahora
+    GET /api/subjects                        las etiquetas (temas reales)
+    GET /api/subjects/fantasia/books?order=... los libros de una etiqueta
+
+Los datos llegan de openlibrary.py (que los guarda una hora). Aquí cada
+libro se mete en nuestro catálogo, si no estaba, para que tenga un id
+nuestro: con él se abre la ficha y se guarda en tu biblioteca.
+
+El ranking hecho con las notas de Readcrumbs (/api/rankings, en
+catalog.py) sigue ahí para cuando haya muchas cuentas.
+"""
+
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from psycopg import Connection
+
+from .. import openlibrary
+from ..common import book_cards
+from ..db import get_conn
+
+router = APIRouter(prefix="/api", tags=["lo más leído"])
+
+Period = Literal["hoy", "semana", "mes", "ano", "siempre"]
+Order = Literal["leidos", "valorados"]
+
+UNAVAILABLE = "Open Library no responde ahora mismo. Vuelve a probar en un rato."
+
+
+@router.get("/trending")
+def trending(period: Period = "semana", limit: int = Query(10, ge=1, le=20), conn: Connection = Depends(get_conn)):
+    """Lo más leído ahora en Open Library: hoy, esta semana, este mes, este año o siempre."""
+    try:
+        works = openlibrary.trending(period)
+    except openlibrary.OpenLibraryError:
+        raise HTTPException(503, detail=UNAVAILABLE)
+    return {"period": period, "source": "Open Library", "items": _with_our_books(conn, works[:limit])}
+
+
+@router.get("/subjects")
+def list_tags():
+    """Las etiquetas de Inicio: temas reales de Open Library, con su nombre en español."""
+    return [{"slug": slug, "name": name} for slug, name, _query, _genre in openlibrary.TAGS]
+
+
+@router.get("/subjects/{slug}/books")
+def tag_books(slug: str, order: Order = "leidos", limit: int = Query(12, ge=1, le=20), conn: Connection = Depends(get_conn)):
+    """Los libros de una etiqueta: los más leídos ahora o los mejor valorados."""
+    if slug not in openlibrary.TAGS_BY_SLUG:
+        raise HTTPException(404, detail="Esa etiqueta no existe")
+    try:
+        works = openlibrary.tag_books(slug, order, limit)
+    except openlibrary.OpenLibraryError:
+        raise HTTPException(503, detail=UNAVAILABLE)
+    return {"tag": slug, "order": order, "items": _with_our_books(conn, works)}
+
+
+def _with_our_books(conn: Connection, works: list[dict]) -> list[dict]:
+    """
+    Para cada obra de Open Library: su libro en nuestro catálogo (lo crea
+    si no existe) y lo que dicen de él los lectores de Open Library.
+    """
+    ids = save_works(conn, works)
+    cards = book_cards(conn, list(ids.values()))
+    return [
+        {
+            "position": position,
+            "book": cards[ids[work["ol_key"]]],
+            "rating": work["rating"],          # nota media en Open Library (de 1 a 5)
+            "ratings": work["ratings"],        # cuántas notas
+            "reading_now": work["reading_now"],
+            "read": work["read"],
+            "want": work["want"],
+        }
+        for position, work in enumerate(works, start=1)
+    ]
+
+
+def save_works(conn: Connection, works: list[dict]) -> dict[str, int]:
+    """
+    Mete en la tabla books las obras que aún no estaban y devuelve
+    {clave de Open Library: id nuestro} para todas.
+
+    Si el libro ya existía (alguien lo guardó desde el buscador, por
+    ejemplo) no se toca: nunca pisamos datos que ya teníamos.
+    """
+    keys = [w["ol_key"] for w in works]
+    ids = {r["ol_key"]: r["id"] for r in conn.execute(
+        "SELECT id, ol_key FROM books WHERE ol_key = ANY(%s)", [keys]).fetchall()}
+
+    for work in works:
+        if work["ol_key"] in ids:
+            continue
+        # ON CONFLICT ... DO NOTHING: si otra visita lo ha creado justo a la
+        # vez (el índice único de ol_key salta), no damos error.
+        row = conn.execute(
+            """INSERT INTO books (title, published_year, pages, cover_url, ol_key, genre)
+               VALUES (%s, %s, %s, %s, %s, %s)
+               ON CONFLICT (ol_key) WHERE ol_key IS NOT NULL DO NOTHING
+               RETURNING id""",
+            [work["title"], work["published_year"], work["pages"], work["cover_url"], work["ol_key"], work["genre"]],
+        ).fetchone()
+        if row is None:          # lo creó otra visita: lo buscamos
+            ids[work["ol_key"]] = conn.execute("SELECT id FROM books WHERE ol_key = %s", [work["ol_key"]]).fetchone()["id"]
+            continue
+        ids[work["ol_key"]] = row["id"]
+        for name in work["authors"]:
+            author_id = conn.execute(
+                """INSERT INTO authors (name) VALUES (%s)
+                   ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name RETURNING id""",
+                [name[:200]],
+            ).fetchone()["id"]
+            conn.execute("INSERT INTO book_authors (book_id, author_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                         [row["id"], author_id])
+    # Guardamos ya (COMMIT) para que los libros existan aunque luego algo falle.
+    conn.commit()
+    return ids

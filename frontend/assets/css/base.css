@@ -360,7 +360,7 @@ select.entrada { appearance: none; padding-right: 38px; background-image: linear
 
 .vacio { padding: 26px; border-radius: var(--radio); background: var(--papel-2); color: var(--gris); font-size: 14.5px; }
 .vacio b { color: var(--tinta); }
-.vacio .boton { margin-top: 12px; }
+.vacio__acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 
 /* Cargando: rectángulos grises que "brillan" mientras llegan los datos. */
 .esqueleto { border-radius: var(--radio); background: linear-gradient(100deg, var(--papel-2) 40%, color-mix(in srgb, var(--papel-2) 50%, var(--tarjeta)) 50%, var(--papel-2) 60%); background-size: 200% 100%; animation: brillo 1.3s linear infinite; }

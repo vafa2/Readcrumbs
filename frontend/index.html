@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Readcrumbs · Lo más valorado ahora</title>
-  <meta name="description" content="Descubre los libros más valorados de la semana, guarda los que quieres leer, apunta por dónde vas y lee a la vez que tus amigos. Gratis y sin anuncios.">
+  <title>Readcrumbs · Lo más leído ahora</title>
+  <meta name="description" content="Descubre los libros que más se están leyendo esta semana, con su nota media, guarda los que quieres leer, apunta por dónde vas y lee a la vez que tus amigos. Gratis y sin anuncios.">
   <!-- La dirección "oficial" de esta página; evita que Google la vea duplicada. -->
   <link rel="canonical" href="%SITE_URL%/">
 
@@ -12,8 +12,8 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Readcrumbs">
   <meta property="og:locale" content="es_ES">
-  <meta property="og:title" content="Readcrumbs · Lo más valorado ahora">
-  <meta property="og:description" content="Los libros que más gustan esta semana, tu biblioteca en baldas y rachas de lectura con tus amigos.">
+  <meta property="og:title" content="Readcrumbs · Lo más leído ahora">
+  <meta property="og:description" content="Los libros que más se leen esta semana, tu biblioteca en baldas y rachas de lectura con tus amigos.">
   <meta property="og:url" content="%SITE_URL%/">
   <meta property="og:image" content="%SITE_URL%/assets/img/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -32,7 +32,7 @@
       "applicationCategory": "LifestyleApplication",
       "operatingSystem": "Web, Windows",
       "inLanguage": "es",
-      "description": "Cuaderno de lecturas con rankings de los libros más valorados, biblioteca en baldas, diario de lectura, reto anual y rachas con amigos.",
+      "description": "Cuaderno de lecturas con los libros más leídos del momento, biblioteca en baldas, diario de lectura, reto anual y rachas con amigos.",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
     }
   </script>
@@ -71,7 +71,7 @@
 
   <main id="contenido" class="pagina inicio">
     <p class="antetitulo" id="hoy"></p>
-    <h1 class="titular">Lo más valorado ahora</h1>
+    <h1 class="titular">Lo más leído ahora</h1>
 
     <!-- Solo se ve si no has entrado: qué es Readcrumbs, en una frase. -->
     <p class="inicio__presentacion" id="presentacion" hidden>
@@ -80,23 +80,20 @@
       <a class="enlace" href="/entrar#crear">Crea tu cuenta gratis</a>.
     </p>
 
-    <!-- Filtros del ranking. aria-pressed dice cuál está elegido. -->
+    <!-- Periodos. aria-pressed dice cuál está elegido. -->
     <div class="filtros filtros--fila" id="filtros">
       <div class="chips" role="group" aria-label="Periodo" id="periodos">
+        <button type="button" class="chip" data-periodo="hoy" aria-pressed="false">Hoy</button>
         <button type="button" class="chip" data-periodo="semana" aria-pressed="true">Esta semana</button>
         <button type="button" class="chip" data-periodo="mes" aria-pressed="false">Este mes</button>
         <button type="button" class="chip" data-periodo="ano" aria-pressed="false">Este año</button>
         <button type="button" class="chip" data-periodo="siempre" aria-pressed="false">Siempre</button>
       </div>
-      <span class="separador" aria-hidden="true"></span>
-      <div class="chips" role="group" aria-label="Género" id="generos">
-        <button type="button" class="chip" data-genero="" aria-pressed="true">Todos los géneros</button>
-      </div>
     </div>
-    <p class="inicio__nota-periodo" id="nota-periodo" role="status"></p>
+    <p class="inicio__fuente">Lo que más se está leyendo en <a class="enlace" href="https://openlibrary.org" rel="noopener">Open Library</a>, la biblioteca abierta con millones de lectores, y la nota que le dan.</p>
 
     <!-- El ranking: el n.º 1 en el panel verde y del 2 al 7 en la lista. -->
-    <section class="ranking" id="ranking" aria-label="Ranking" aria-busy="true">
+    <section class="ranking" id="ranking" aria-label="Lo más leído" aria-busy="true">
       <div class="esqueleto ranking__esqueleto-uno"></div>
       <div class="esqueleto ranking__esqueleto-lista"></div>
     </section>
@@ -111,10 +108,18 @@
       <div class="fila-libros" id="porque-lista"></div>
     </section>
 
-    <section class="seccion" id="animos">
-      <div class="seccion__cab"><h2>¿Qué te apetece sentir?</h2></div>
-      <div class="animos" id="animos-lista"></div>
-      <div class="fila-libros animos__libros" id="animos-libros" hidden></div>
+    <!-- Etiquetas: temas reales de Open Library. Al pulsar una, salen sus
+         libros más leídos ahora o los mejor valorados. -->
+    <section class="seccion" id="etiquetas">
+      <div class="seccion__cab">
+        <h2>Explora por etiquetas</h2>
+        <div class="segmentos etiquetas__orden" role="group" aria-label="Orden" id="etiqueta-orden">
+          <button type="button" data-orden="leidos" aria-pressed="true">Más leídos</button>
+          <button type="button" data-orden="valorados" aria-pressed="false">Mejor valorados</button>
+        </div>
+      </div>
+      <div class="chips etiquetas" role="group" aria-label="Etiquetas" id="etiquetas-lista"></div>
+      <div class="fila-libros etiquetas__libros" id="etiqueta-libros" aria-live="polite"></div>
     </section>
 
     <!-- Para quien llega por primera vez: lo que puede hacer aquí. -->

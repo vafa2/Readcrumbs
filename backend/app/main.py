@@ -34,7 +34,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .config import COOKIE_SECURE, CSRF_COOKIE, CSRF_HEADER, SESSION_COOKIE
 from .db import ensure_schema
-from .routes import auth, books, catalog, collections, foryou, friends, journal, site, stats
+from .routes import auth, books, catalog, collections, foryou, friends, journal, site, stats, trending
 
 
 @asynccontextmanager
@@ -46,7 +46,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Readcrumbs", version="0.3.0", lifespan=lifespan)
 
-for module in (auth, books, catalog, journal, stats, collections, friends, foryou, site):
+for module in (auth, books, catalog, trending, journal, stats, collections, friends, foryou, site):
     app.include_router(module.router)
 
 # Los ficheros estáticos (CSS, JavaScript, imágenes, fuentes) se sirven tal cual.
@@ -65,7 +65,9 @@ app.mount("/assets", StaticFiles(directory=site.FRONTEND_DIR / "assets"), name="
 CSP = "; ".join(
     [
         "default-src 'self'",
-        "img-src 'self' data: https://covers.openlibrary.org https://*.archive.org",
+        # Las portadas de Open Library a veces redirigen a archive.org (sin
+        # subdominio) y a veces a iaXXX.us.archive.org: hacen falta los dos.
+        "img-src 'self' data: https://covers.openlibrary.org https://archive.org https://*.archive.org",
         "connect-src 'self' https://openlibrary.org",
         "style-src 'self'",
         "font-src 'self'",

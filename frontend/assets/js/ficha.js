@@ -12,7 +12,7 @@
 
 import { catalogo, colecciones, libros } from "./api.js";
 import { actualizarPagina, anotar, confirmar, ocupado, pedirTexto, recomendar } from "./dialogos.js";
-import { descripcion } from "./openlibrary.js";
+import { descripcion, enOpenLibrary } from "./openlibrary.js";
 import {
   ESTADOS, anunciarCambio, avatar, avisar, fechaLarga, h, hace, icono, leerFecha,
   mesYAnio, migaEstado, migas, nota, numero, plural, portada, tratarError,
@@ -463,8 +463,22 @@ function loQueSienten() {
 function valoracion() {
   const c = datos.community;
   if (!c.votes) {
-    return h("section", { class: "bloque" }, h("h3", { text: "Valoración" }),
-      h("p", { class: "vacio", text: "Todavía nadie le ha puesto nota. ¡Estrénalo!" }));
+    // Nadie le ha puesto nota en Readcrumbs. Si es un libro de Open Library,
+    // enseñamos la nota de sus lectores en cuanto llegue (es la misma que sale en Inicio).
+    const caja = h("p", { class: "vacio", text: "Todavía nadie le ha puesto nota. ¡Estrénalo!" });
+    const bloque = h("section", { class: "bloque" }, h("h3", { text: "Valoración" }), caja);
+    enOpenLibrary(datos.book.ol_key).then((ol) => {
+      if (!ol) return;
+      bloque.replaceChildren(h("h3", { text: "Valoración en Open Library" }),
+        h("div", { class: "resumen-nota resumen-nota--fuera" },
+          h("div", {}, h("div", { class: "resumen-nota__grande", text: nota(ol.nota) }), migas(ol.nota, { tamano: "11px" }),
+            h("small", { text: plural(ol.notas, "nota", "notas") })),
+          h("p", { class: "campo__ayuda" },
+            ol.leyendo ? `${plural(ol.leyendo, "persona lo está", "personas lo están")} leyendo ahora en Open Library. ` : "",
+            "En Readcrumbs aún no tiene notas: ¡estrénalo!"),
+        ));
+    }).catch(() => {});
+    return bloque;
   }
   const titulo = c.genre_rank && datos.genre_name ? `Valoración · N.º ${c.genre_rank} en ${datos.genre_name.toLowerCase()}` : "Valoración";
   const barras = h("div", { class: "barras" });

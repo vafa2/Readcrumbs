@@ -60,15 +60,17 @@
         <button type="button" class="chip" data-estado="abandonado" aria-pressed="false"><span class="miga miga--abandonado" aria-hidden="true"></span>Abandonados <b data-cuenta="abandonado"></b></button>
       </div>
       <span class="separador" aria-hidden="true"></span>
-      <label class="chip chip--select">
-        <span class="solo-lector">Ordenar</span>
-        <select id="orden">
-          <option value="recientes">Ordenar: recientes</option>
-          <option value="titulo">Ordenar: título</option>
-          <option value="autor">Ordenar: autor</option>
-          <option value="nota">Ordenar: tu nota</option>
-        </select>
-      </label>
+      <!-- El orden: un botón que abre un menú. El menú usa el atributo
+           popover de HTML (se cierra solo con Esc o pulsando fuera). -->
+      <button type="button" class="chip orden" id="orden" aria-haspopup="menu" aria-expanded="false" popovertarget="orden-menu">
+        <span>Ordenar: <strong id="orden-texto">recientes</strong></span>
+      </button>
+      <div class="orden__menu" id="orden-menu" popover role="menu" aria-label="Ordenar por">
+        <button type="button" role="menuitemradio" data-orden="recientes" aria-checked="true">Recientes</button>
+        <button type="button" role="menuitemradio" data-orden="titulo" aria-checked="false">Título</button>
+        <button type="button" role="menuitemradio" data-orden="autor" aria-checked="false">Autor</button>
+        <button type="button" role="menuitemradio" data-orden="nota" aria-checked="false">Tu nota</button>
+      </div>
     </div>
 
     <div class="biblioteca__rejilla">

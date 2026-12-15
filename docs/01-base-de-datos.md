@@ -3,7 +3,7 @@
 Las tablas están en dos sitios, comentadas línea a línea:
 
 - [`db/schema.sql`](../db/schema.sql): las tablas del principio (cuentas, libros, biblioteca, reseñas).
-- [`db/migraciones/`](../db/migraciones/): lo que se ha añadido después, en orden. La primera migración, `001_readcrumbs_social.sql`, trae todo lo del rediseño: diario, amigos, rachas, colecciones, ánimos, reto anual...
+- [`db/migraciones/`](../db/migraciones/): lo que se ha añadido después, en orden. La primera migración, `001_readcrumbs_social.sql`, trae todo lo del rediseño: diario, amigos, rachas, colecciones, ánimos, reto anual... La segunda, `002_copia_open_library.sql`, crea `open_library_cache`, donde se guarda la última respuesta de Open Library para Inicio (ver [2. El backend](02-backend.md)).
 
 ## Las tablas
 
@@ -95,7 +95,7 @@ Al arrancar, `db.py`:
 
 Además usa un **candado** (`pg_advisory_xact_lock`) para que, si arrancan dos servidores a la vez, no apliquen la misma migración dos veces. En Render esto ocurre solo en cada despliegue: no tienes que hacer nada en Neon.
 
-Para añadir un cambio en el futuro: crea `db/migraciones/002_lo_que_sea.sql` y arranca el servidor. Nunca cambies una migración que ya se ha aplicado en internet; haz otra nueva.
+Para añadir un cambio en el futuro: crea `db/migraciones/003_lo_que_sea.sql` (el siguiente número libre) y arranca el servidor. Nunca cambies una migración que ya se ha aplicado en internet; haz otra nueva.
 
 ## Datos de ejemplo
 

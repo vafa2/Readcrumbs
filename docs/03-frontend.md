@@ -10,7 +10,7 @@ El frontend vive en `frontend/`. Son archivos que el navegador descarga y muestr
 
 ```
 frontend/
-├── index.html          ← Inicio: lo más valorado ahora (pública, la que ve Google)
+├── index.html          ← Inicio: lo más leído ahora (pública, la que ve Google)
 ├── para-ti.html        ← Para ti: recomendaciones
 ├── amigos.html         ← Amigos: rachas, actividad y perfiles
 ├── biblioteca.html     ← tu biblioteca con estanterías, reto y colecciones
@@ -138,15 +138,15 @@ Cuando cambias algo en la ficha de un libro (lo terminas, le pones nota), la pan
 
 Todas empiezan igual: `iniciar({ pagina: "..." })` de `marco.js` comprueba la sesión, pinta la cabecera y la barra del móvil, y devuelve quién eres. Si la página es privada y no hay sesión, te manda a `/entrar?volver=/la-pagina` y, al entrar, vuelves a donde estabas.
 
-- **Inicio** (`inicio.js`): pide el ranking del periodo elegido (semana, mes, año o siempre) y del género. El número 1 va en un panel verde y del 2 al 7 en una lista con flechas de subida y bajada. Debajo, lo que leen tus amigos, "Porque te gustó..." y los libros según el ánimo.
+- **Inicio** (`inicio.js`): pide lo más leído en Open Library del periodo elegido (hoy, semana, mes, año o siempre). El número 1 va en un panel verde con su sinopsis y del 2 al 7 en una lista con su nota y cuánta gente lo está leyendo. Debajo, lo que leen tus amigos, "Porque te gustó..." y las etiquetas (Fantasía, Thriller, Poesía...): al pulsar una salen sus libros más leídos o mejor valorados. Empieza con la primera elegida para que nunca salga vacía.
 - **Para ti** (`para-ti.js`): la apuesta del día con su porcentaje de afinidad y los motivos, libros según cómo te sientes, lo que te recomiendan tus amigos, libros cortos para el reto y más de autores que te gustan. "No me interesa" lo quita para siempre.
 - **Amigos** (`amigos.js`): arriba, quién está leyendo; después la racha principal con la semana en migas y "Te toca a ti" si hoy aún no has leído; la actividad con "me gusta", "Quiero leer" y "Leerlo juntos"; y con quién coincides más.
-- **Biblioteca** (`biblioteca.js`): los filtros (Todo, Leyendo, Quiero leer, Leídos, Abandonados), lo que estás leyendo con su progreso en migas y las estanterías. A la derecha, el reto del año en un círculo de migas, tus cifras, "Tu año en migas" y las colecciones.
+- **Biblioteca** (`biblioteca.js`): los filtros (Todo, Leyendo, Quiero leer, Leídos, Abandonados) y "Ordenar", que es un botón con un menú propio en vez de un `<select>`: el desplegable del sistema sale distinto en cada navegador y con su azul. El menú usa el atributo `popover` de HTML, que se cierra solo con Esc o al pulsar fuera, y se recorre con las flechas del teclado. Después, lo que estás leyendo con su progreso en migas y las estanterías. A la derecha, el reto del año en un círculo de migas, tus cifras, "Tu año en migas" y las colecciones.
 - **Diario** (`diario.js`): los días del mes con lo que leíste, las notas y las citas; el calendario de migas y tus cifras del mes. Las notas y citas son solo tuyas.
 
 Las piezas que salen en varias pestañas no se repiten:
 
-- **La ficha** (`ficha.js`) se abre como panel lateral en el ordenador y a pantalla completa en el móvil. Ahí cambias el estado, la nota (pulsando entre dos migas pones media), los ánimos, la reseña (con la casilla de spoilers) y la página por la que vas.
+- **La ficha** (`ficha.js`) se abre como panel lateral en el ordenador y a pantalla completa en el móvil. Si en Readcrumbs nadie le ha puesto nota todavía, enseña la de los lectores de Open Library. Ahí cambias el estado, la nota (pulsando entre dos migas pones media), los ánimos, la reseña (con la casilla de spoilers) y la página por la que vas.
 - **Añadir libro** (`anadir.js`) es la hoja que sale del botón +. Busca en [Open Library](https://openlibrary.org), un catálogo abierto y gratuito, mientras escribes (espera 350 ms a que pares y cancela la búsqueda anterior con `AbortController`). El botón de escanear no enciende la cámara: escanear códigos de barras será cosa de la app del móvil, así que en la web enseña un aviso con "Descargar la app" y recuerda que el ISBN se puede escribir en el buscador. Mientras la app no exista, el botón de descarga sale desactivado con un "Muy pronto"; el día que exista, basta con poner su enlace en `ENLACE_APP_MOVIL`.
 - **Las ventanas** (`dialogos.js`) usan `<dialog>`, el elemento nativo del navegador para ventanas emergentes.
 

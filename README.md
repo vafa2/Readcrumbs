@@ -2,7 +2,7 @@
 
 *Readcrumbs* junta *read* ("leer") y *breadcrumbs* ("migas de pan"): las migas que vas dejando con lo que lees, como en el cuento de Hansel y Gretel. Es un diario de lecturas para la web y para Windows:
 
-- **Inicio**: los libros más valorados de la semana, el mes o el año, por género y según tu ánimo.
+- **Inicio**: lo que más se está leyendo hoy, esta semana, este mes o este año (con datos reales de Open Library) y etiquetas como Fantasía o Thriller con sus libros más leídos y mejor valorados.
 - **Para ti**: recomendaciones con su porcentaje de afinidad y el porqué.
 - **Amigos**: qué leen, rachas de lectura juntos, actividad y recomendaciones.
 - **Biblioteca**: tus libros en estanterías (quiero leer, leyendo, leídos y abandonados), el progreso por páginas, el reto del año, "Tu año en migas" y tus colecciones.

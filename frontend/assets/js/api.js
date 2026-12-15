@@ -134,6 +134,11 @@ export const libros = {
 };
 
 export const catalogo = {
+  // Lo más leído y las etiquetas: datos de Open Library (ver backend/app/openlibrary.py).
+  loMasLeido: (periodo) => pedir("/api/trending" + consulta({ period: periodo, limit: 7 })),
+  etiquetas: () => pedir("/api/subjects"),
+  librosDeEtiqueta: (slug, orden) => pedir(`/api/subjects/${e(slug)}/books` + consulta({ order: orden })),
+  // El ranking con las notas de Readcrumbs (para cuando haya muchas cuentas).
   ranking: (periodo, genero) => pedir("/api/rankings" + consulta({ period: periodo, genre: genero })),
   generos: () => pedir("/api/genres"),
   animos: () => pedir("/api/moods"),

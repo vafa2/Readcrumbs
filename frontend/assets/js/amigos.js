@@ -71,8 +71,7 @@ function pintarHistorias() {
   const { friends } = estado.pagina;
   if (!friends.length) {
     lista.replaceChildren(h("li", { class: "historias__vacio" },
-      vacio("Aún no tienes amigos en Readcrumbs. **Búscalos por su nombre de usuario** y mándales una solicitud.",
-        h("button", { type: "button", class: "boton", text: "Buscar amigos", on: { click: buscarAmigos } }))));
+      vacio("Aún no tienes amigos en Readcrumbs. Pulsa **+ Buscar amigos** para encontrarlos por su nombre de usuario y mandarles una solicitud.")));
     return;
   }
   // Primero los que están leyendo ahora mismo.

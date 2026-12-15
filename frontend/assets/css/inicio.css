@@ -3,14 +3,14 @@
    ===================================================================== */
 
 .inicio__presentacion { max-width: 640px; margin-top: 18px; font-size: 17.5px; color: var(--gris); }
-.inicio__nota-periodo { margin-top: 12px; font-size: 14px; color: var(--gris); }
-.inicio__nota-periodo:empty { display: none; }
+/* De dónde salen los datos, en pequeño debajo de los periodos. */
+.inicio__fuente { max-width: 640px; margin-top: 14px; font-size: 14px; color: var(--gris); }
 
 
 /* ---------------------------------------------------------------------
-   Ranking: n.º 1 grande a la izquierda y lista del 2 al 7
+   Lo más leído: n.º 1 grande a la izquierda y lista del 2 al 7
    --------------------------------------------------------------------- */
-.ranking { display: grid; grid-template-columns: minmax(0, 600px) 1fr; gap: 30px; margin-top: 30px; }
+.ranking { display: grid; grid-template-columns: minmax(0, 600px) 1fr; gap: 30px; margin-top: 26px; }
 .ranking > .vacio { grid-column: 1 / -1; }
 .ranking__esqueleto-uno { min-height: 520px; border-radius: var(--radio-l); }
 .ranking__esqueleto-lista { min-height: 520px; }
@@ -27,8 +27,7 @@
 .uno__autor { opacity: .75; margin: 6px 0 16px; font-size: 15px; }
 .uno__nota { display: flex; align-items: center; gap: 10px; }
 .uno__nota b { font-family: var(--display); font-size: 27px; font-weight: 700; }
-.uno__animos { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; }
-.uno__animos span { border: 1px solid rgba(255, 255, 255, .25); border-radius: 999px; padding: 4px 11px; font-size: 12.5px; }
+.uno__notas { font-size: 13.5px; opacity: .7; }
 .uno__botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .uno__botones .boton--linea { color: #fff; }
 .uno__botones .boton--suave { background: rgba(255, 255, 255, .12); color: #fff; }
@@ -43,9 +42,8 @@
 .pos__autor { font-size: 14px; color: var(--gris); margin-top: 2px; }
 .pos__meta { display: flex; align-items: center; gap: 7px; margin-top: 7px; font-size: 13px; color: var(--gris); }
 .pos__meta b { color: var(--tinta); }
-.tend { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--musgo) 13%, transparent); color: var(--musgo); white-space: nowrap; }
-.tend--baja { background: color-mix(in srgb, var(--pizarra) 12%, transparent); color: var(--pizarra); }
-.tend--igual { background: var(--linea); color: var(--gris); }
+/* "5.269 leyéndolo": cuánta gente lo está leyendo ahora mismo. */
+.leyendo-ya { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--musgo) 13%, transparent); color: var(--musgo); white-space: nowrap; }
 
 
 /* ---------------------------------------------------------------------
@@ -63,26 +61,12 @@
 
 
 /* ---------------------------------------------------------------------
-   ¿Qué te apetece sentir?
+   Explora por etiquetas
    --------------------------------------------------------------------- */
-.animos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
-.animo { position: relative; overflow: hidden; height: 124px; padding: 18px 20px; border-radius: 20px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; color: #fff; background: var(--fondo-animo, var(--verde-hondo)); transition: transform .15s ease, box-shadow .15s ease; }
-.animo:hover { transform: translateY(-2px); }
-.animo[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--papel), 0 0 0 5px var(--fondo-animo); }
-.animo b { position: relative; font-family: var(--display); font-size: 21px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em; }
-.animo span { position: relative; font-size: 13px; opacity: .85; }
-.animo .miga { position: absolute; right: -14px; bottom: -14px; --t: 84px; --c: rgba(255, 255, 255, .16); }
-.animos__libros { margin-top: 22px; }
-/* Un color para cada ánimo. */
-.animo--lento         { --fondo-animo: #46708a; }
-.animo--engancha      { --fondo-animo: #c8783a; }
-.animo--ligero        { --fondo-animo: #4e8a46; }
-.animo--llorar        { --fondo-animo: #7b5a86; }
-.animo--pensar        { --fondo-animo: #1d3b30; }
-.animo--divertido     { --fondo-animo: #b98c2e; }
-.animo--melancolico   { --fondo-animo: #5d6a64; }
-.animo--reconfortante { --fondo-animo: #b0574a; }
-.animo--inquietante   { --fondo-animo: #2e3b44; }
+.etiquetas__orden { flex: none; }
+.etiquetas__orden button { padding: 8px 16px; white-space: nowrap; }
+/* Alto mínimo: así la página no "salta" mientras llegan los libros. */
+.etiquetas__libros { min-height: 290px; margin-top: 24px; }
 
 
 /* ---------------------------------------------------------------------
@@ -100,7 +84,6 @@
 @media (max-width: 1180px) {
   .ranking { grid-template-columns: 1fr; }
   .amigos-leyendo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .animos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 760px) {
@@ -109,7 +92,7 @@
   .ranking__esqueleto-uno { min-height: 180px; }
   /* En el móvil el n.º 1 es una tarjeta compacta: portada + datos. */
   .uno { min-height: 0; padding: 18px; display: grid; grid-template-columns: 92px 1fr; gap: 0 16px; }
-  .uno .rastro-decorativo, .uno__cita, .uno__pie, .uno__sub, .uno__animos { display: none !important; }
+  .uno .rastro-decorativo, .uno__cita, .uno__pie, .uno__sub { display: none !important; }
   .uno__num { grid-column: 2; grid-row: 1; font-size: 54px; }
   .uno__pie { position: relative; margin-top: 12px; font-size: 13px; opacity: .6; }
 .uno__fila { display: contents; }
@@ -119,6 +102,7 @@
   .uno__autor { font-size: 12.5px; margin: 3px 0 8px; }
   .uno__nota b { font-size: 15px; }
   .uno__nota .migas { --t: 10px !important; }
+  .uno__notas { font-size: 12px; }
   .uno__botones { margin-top: 12px; }
   .uno__botones .boton { min-height: 34px; padding: 0 13px; font-size: 13px; }
   .pos { grid-template-columns: 28px 50px 1fr auto; gap: 12px; padding: 11px 0; }
@@ -126,11 +110,17 @@
   .pos .portada { width: 50px; }
   .pos h3 { font-size: 15.5px; }
   .pos__autor { font-size: 12.5px; }
+  /* En el móvil no cabe la cápsula de "leyéndolo" a la derecha. */
+  .pos { grid-template-columns: 28px 50px 1fr; }
+  .leyendo-ya { display: none; }
   .amigos-leyendo { grid-template-columns: 1fr; gap: 12px; }
   .amigo-lee { padding: 12px 14px; gap: 14px; }
   .amigo-lee .portada { width: 46px; }
-  .animos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .animo { height: 104px; padding: 14px 16px; }
-  .animo b { font-size: 17px; }
+  /* Etiquetas en una sola fila que se desliza con el dedo. */
+  #etiquetas .seccion__cab { flex-direction: column; align-items: stretch; gap: 12px; }
+  .etiquetas { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: calc(var(--margen) * -1); padding: 2px var(--margen) 2px 2px; }
+  .etiquetas::-webkit-scrollbar { display: none; }
+  .etiquetas .chip { flex: none; }
+  .etiquetas__libros { min-height: 250px; margin-top: 18px; }
   .bienvenida__lista { grid-template-columns: 1fr; }
 }

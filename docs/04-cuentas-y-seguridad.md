@@ -60,7 +60,7 @@ Entrar y crear cuenta (`/api/auth/login` y `/api/auth/signup`) no piden el token
 
 El middleware `security_headers` añade a cada respuesta:
 
-- **Content-Security-Policy**: una lista blanca de orígenes desde los que la página puede cargar scripts, estilos, fuentes e imágenes. Por eso en el frontend no hay `<script>` con código dentro, ni `onclick=""`, ni `style=""`: todo va en ficheros `.js` y `.css` propios.
+- **Content-Security-Policy**: una lista blanca de orígenes desde los que la página puede cargar scripts, estilos, fuentes e imágenes. Por eso en el frontend no hay `<script>` con código dentro, ni `onclick=""`, ni `style=""`: todo va en ficheros `.js` y `.css` propios. Las portadas pueden venir de `covers.openlibrary.org`, que a veces redirige a `archive.org` o a `iaXXX.us.archive.org`, así que están permitidos los tres.
 - `X-Content-Type-Options: nosniff` y `Referrer-Policy`: pequeños endurecimientos del navegador.
 - `Permissions-Policy: camera=(), microphone=(), geolocation=()`: ninguna página, ni siquiera la nuestra, puede pedir la cámara, el micrófono o la ubicación. La web no los necesita: escanear códigos de barras será cosa de la app del móvil.
 - `Strict-Transport-Security` (solo en producción): obliga a usar siempre HTTPS.
