@@ -2,30 +2,46 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Página no encontrada · Readcrumbs</title>
+  <meta name="description" content="Esta página no existe.">
+  <!-- noindex: es una página personal, no tiene sentido en Google. -->
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#eef0eb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1a2320" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f7f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101715" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+  <link rel="manifest" href="/assets/site.webmanifest">
+
+  <!-- Las dos letras que se ven nada más entrar: las pedimos cuanto antes. -->
+  <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- tema.js va sin "defer": decide claro u oscuro antes de pintar nada. -->
+  <script src="/assets/js/tema.js"></script>
   <link rel="stylesheet" href="/assets/css/base.css">
-  <link rel="stylesheet" href="/assets/css/portada.css">
 </head>
 <body>
-  <header class="cabecera">
-    <div class="envoltura cabecera__fila">
-      <a class="marca" href="/" aria-label="Readcrumbs, inicio">
+  <header class="contenedor cabecera-simple">
+    <a class="marca" href="/" aria-label="Readcrumbs, inicio">
         <svg class="marca__migas" viewBox="0 0 100 90" aria-hidden="true"><polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/><polygon points="38,52 47,46 55,51 53,60 43,62"/><polygon points="62,36 69,32 75,37 72,44 64,43"/><polygon points="82,22 87,19 92,24 88,29 82,27"/></svg>
         <span class="marca__nombre">readcrumbs</span>
       </a>
-    </div>
   </header>
 
-  <main class="envoltura perdida">
+  <main id="contenido" class="contenedor perdida">
     <p class="perdida__numero" aria-hidden="true">404</p>
-    <h1 class="perdida__titulo">Aquí se acaban las migas.</h1>
-    <p class="perdida__texto">Puede que la dirección tenga una errata o que esta página ya no exista. Vuelve sobre tus pasos:</p>
+    <h1>Aquí se acaban las migas.</h1>
+    <p>Puede que la dirección tenga una errata o que esta página ya no exista. Vuelve sobre tus pasos:</p>
     <p><a class="boton" href="/">Volver al inicio</a></p>
   </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>Readcrumbs · gratis, sin anuncios. Los datos de los libros vienen de <a href="https://openlibrary.org" rel="noopener">Open Library</a>.</p>
+      <p><a href="/">Inicio</a> · <a href="/entrar">Entrar</a></p>
+    </div>
+  </footer>
 </body>
 </html>

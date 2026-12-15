@@ -99,20 +99,89 @@ function mensajePorDefecto(estado) {
 }
 
 // Atajos con nombre para cada operación de la API. --------------------------
+// `e` codifica un trozo de la dirección (por si un nombre lleva espacios o
+// símbolos) y `consulta` monta los parámetros "?period=semana&genre=...".
+
+const e = encodeURIComponent;
+
+function consulta(parametros) {
+  const limpios = Object.entries(parametros).filter(([, valor]) => valor !== undefined && valor !== null && valor !== "");
+  return limpios.length ? "?" + new URLSearchParams(limpios).toString() : "";
+}
+
+// La zona horaria del navegador ("Europe/Madrid"): el servidor la usa
+// para saber qué día es "hoy" para ti (rachas, diario...).
+const zona = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 export const cuenta = {
   yo: () => pedir("/api/auth/me"),
-  entrar: (email, password) => pedir("/api/auth/login", { metodo: "POST", datos: { email, password } }),
-  crear: (datos) => pedir("/api/auth/signup", { metodo: "POST", datos }),
+  entrar: (email, password) => pedir("/api/auth/login", { metodo: "POST", datos: { email, password, time_zone: zona } }),
+  crear: (datos) => pedir("/api/auth/signup", { metodo: "POST", datos: { ...datos, time_zone: zona } }),
   salir: () => pedir("/api/auth/logout", { metodo: "POST" }),
+  cambiar: (datos) => pedir("/api/auth/me", { metodo: "PATCH", datos }),
   borrar: (password) => pedir("/api/auth/me", { metodo: "DELETE", datos: { password } }),
+  zona,
 };
 
 export const libros = {
   listar: () => pedir("/api/books"),
   crear: (datos) => pedir("/api/books", { metodo: "POST", datos }),
-  cambiar: (id, datos) => pedir(`/api/books/${encodeURIComponent(id)}`, { metodo: "PATCH", datos }),
-  guardarResena: (id, texto) => pedir(`/api/books/${encodeURIComponent(id)}/review`, { metodo: "PUT", datos: { body: texto } }),
-  borrar: (id) => pedir(`/api/books/${encodeURIComponent(id)}`, { metodo: "DELETE" }),
-  estadisticas: () => pedir("/api/stats"),
+  cambiar: (id, datos) => pedir(`/api/books/${e(id)}`, { metodo: "PATCH", datos }),
+  progreso: (id, pagina, minutos) => pedir(`/api/books/${e(id)}/progress`, { metodo: "POST", datos: { page: pagina, minutes: minutos || null } }),
+  releer: (id) => pedir(`/api/books/${e(id)}/reread`, { metodo: "POST" }),
+  guardarResena: (id, texto, spoiler) => pedir(`/api/books/${e(id)}/review`, { metodo: "PUT", datos: { body: texto, spoiler } }),
+  borrar: (id) => pedir(`/api/books/${e(id)}`, { metodo: "DELETE" }),
+};
+
+export const catalogo = {
+  ranking: (periodo, genero) => pedir("/api/rankings" + consulta({ period: periodo, genre: genero })),
+  generos: () => pedir("/api/genres"),
+  animos: () => pedir("/api/moods"),
+  librosDeAnimo: (slug) => pedir(`/api/moods/${e(slug)}/books`),
+  ficha: (id) => pedir(`/api/catalog/${e(id)}`),
+};
+
+export const cifras = {
+  resumen: () => pedir("/api/summary"),
+  reto: (anio, meta) => pedir("/api/goal", { metodo: "PUT", datos: { year: anio, goal: meta } }),
+  anio: (anio) => pedir(`/api/year/${e(anio)}`),
+};
+
+export const diario = {
+  mes: (mes) => pedir("/api/journal" + consulta({ month: mes })),
+  escribir: (datos) => pedir("/api/journal", { metodo: "POST", datos }),
+  borrar: (id) => pedir(`/api/journal/${e(id)}`, { metodo: "DELETE" }),
+  citas: (libro) => pedir("/api/journal/quotes" + consulta({ book_id: libro })),
+};
+
+export const colecciones = {
+  listar: () => pedir("/api/collections"),
+  ver: (id) => pedir(`/api/collections/${e(id)}`),
+  crear: (nombre) => pedir("/api/collections", { metodo: "POST", datos: { name: nombre } }),
+  renombrar: (id, nombre) => pedir(`/api/collections/${e(id)}`, { metodo: "PATCH", datos: { name: nombre } }),
+  borrar: (id) => pedir(`/api/collections/${e(id)}`, { metodo: "DELETE" }),
+  meter: (id, libro) => pedir(`/api/collections/${e(id)}/books/${e(libro)}`, { metodo: "PUT" }),
+  sacar: (id, libro) => pedir(`/api/collections/${e(id)}/books/${e(libro)}`, { metodo: "DELETE" }),
+};
+
+export const amigos = {
+  pagina: () => pedir("/api/friends"),
+  perfil: (usuario) => pedir(`/api/friends/${e(usuario)}`),
+  buscar: (texto) => pedir("/api/users/search" + consulta({ q: texto })),
+  solicitar: (usuario) => pedir("/api/friends/requests", { metodo: "POST", datos: { username: usuario } }),
+  aceptar: (id) => pedir(`/api/friends/requests/${e(id)}/accept`, { metodo: "POST" }),
+  quitar: (id) => pedir(`/api/friends/${e(id)}`, { metodo: "DELETE" }),
+  actividad: (limite = 30) => pedir("/api/activity" + consulta({ limit: limite })),
+  meGusta: (id, si) => pedir(`/api/activity/${e(id)}/like`, { metodo: si ? "PUT" : "DELETE" }),
+  empezarRacha: (amigo, libro) => pedir("/api/streaks", { metodo: "POST", datos: { friend_id: amigo, book_id: libro ?? null } }),
+  dejarRacha: (id) => pedir(`/api/streaks/${e(id)}`, { metodo: "DELETE" }),
+  recomendar: (amigo, libro, mensaje) => pedir("/api/recommendations", { metodo: "POST", datos: { friend_id: amigo, book_id: libro, message: mensaje } }),
+  descartarRecomendacion: (id) => pedir(`/api/recommendations/${e(id)}`, { metodo: "DELETE" }),
+};
+
+export const paraTi = {
+  todo: () => pedir("/api/for-you"),
+  animo: (slug) => pedir(`/api/for-you/mood/${e(slug)}`),
+  porqueTeGusto: () => pedir("/api/because-you-liked"),
+  noMeInteresa: (libro) => pedir(`/api/for-you/dismiss/${e(libro)}`, { metodo: "PUT" }),
 };

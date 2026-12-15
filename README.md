@@ -1,6 +1,12 @@
 # Readcrumbs
 
-*Readcrumbs* junta *read* ("leer") y *breadcrumbs* ("migas de pan"): las migas que vas dejando con lo que lees, como en el cuento de Hansel y Gretel. Es un diario de lecturas para la web y para Windows: cada persona tiene su propia biblioteca privada, con los libros que quiere leer, los que está leyendo y los que ha terminado, sus notas del 1 al 5, sus reseñas y sus etiquetas.
+*Readcrumbs* junta *read* ("leer") y *breadcrumbs* ("migas de pan"): las migas que vas dejando con lo que lees, como en el cuento de Hansel y Gretel. Es un diario de lecturas para la web y para Windows:
+
+- **Inicio**: los libros más valorados de la semana, el mes o el año, por género y según tu ánimo.
+- **Para ti**: recomendaciones con su porcentaje de afinidad y el porqué.
+- **Amigos**: qué leen, rachas de lectura juntos, actividad y recomendaciones.
+- **Biblioteca**: tus libros en estanterías (quiero leer, leyendo, leídos y abandonados), el progreso por páginas, el reto del año, "Tu año en migas" y tus colecciones.
+- **Diario**: lo que lees cada día, tus notas y tus citas, con un calendario de migas.
 
 También es un **proyecto para aprender**: el código está comentado y la carpeta [`docs/`](docs/) explica cada pieza paso a paso.
 
@@ -22,31 +28,40 @@ También es un **proyecto para aprender**: el código está comentado y la carpe
 ```
 Readcrumbs/
 ├── db/
-│   ├── schema.sql         ← crea las tablas (empieza leyendo esto)
-│   └── reset.sql          ← lo borra todo (solo en tu ordenador)
+│   ├── schema.sql           ← crea las tablas del principio (empieza leyendo esto)
+│   ├── migraciones/         ← los cambios posteriores, en orden (001_..., 002_...)
+│   ├── datos_de_ejemplo.py  ← llena tu base local con personas y libros de prueba
+│   └── reset.sql            ← lo borra todo (solo en tu ordenador)
 ├── backend/
-│   ├── requirements.txt   ← librerías de Python necesarias
+│   ├── requirements.txt     ← librerías de Python necesarias
 │   └── app/
-│       ├── main.py        ← monta la app: rutas, seguridad, página 404
-│       ├── config.py      ← lee la configuración (.env)
-│       ├── db.py          ← conexión con Postgres
-│       ├── security.py    ← contraseñas, sesiones y cookies
-│       ├── ratelimit.py   ← límite de intentos de login
-│       ├── schemas.py     ← qué forma tienen los datos que entran y salen
+│       ├── main.py          ← monta la app: rutas, seguridad, página 404
+│       ├── config.py        ← lee la configuración (.env)
+│       ├── db.py            ← conexión con Postgres y migraciones
+│       ├── security.py      ← contraseñas, sesiones y cookies
+│       ├── ratelimit.py     ← límite de intentos de login
+│       ├── schemas.py       ← qué forma tienen los datos que entran y salen
+│       ├── common.py        ← cálculos compartidos: rachas, afinidad, amigos
 │       └── routes/
-│           ├── auth.py    ← registro, entrar, salir, borrar cuenta
-│           ├── books.py   ← tu biblioteca
-│           └── site.py    ← páginas HTML, robots.txt y sitemap.xml
-├── frontend/              ← lo que ve el navegador (HTML, CSS, JS)
-├── escritorio/            ← la app de Windows (Electron)
-│   ├── package.json       ← versión de la app y configuración del instalador
-│   └── src/main.js        ← abre la ventana y busca actualizaciones
-├── docs/                  ← guía de aprendizaje paso a paso
-├── docker-compose.yml     ← Postgres en Docker (opcional)
-├── iniciar.bat            ← doble clic para arrancar todo en tu ordenador
-├── iniciar.ps1            ← el script que hace el trabajo (comentado)
-├── render.yaml            ← configuración para publicar en Render
-└── .env.example           ← plantilla de configuración
+│           ├── auth.py        ← registro, entrar, salir, borrar cuenta
+│           ├── books.py       ← tu biblioteca
+│           ├── catalog.py     ← ranking, géneros, ánimos y fichas (público)
+│           ├── foryou.py      ← "Para ti"
+│           ├── friends.py     ← amigos, rachas, actividad
+│           ├── journal.py     ← el diario
+│           ├── stats.py       ← reto anual y "Tu año en migas"
+│           ├── collections.py ← colecciones
+│           └── site.py        ← páginas HTML, robots.txt y sitemap.xml
+├── frontend/                ← lo que ve el navegador (HTML, CSS, JS)
+├── escritorio/              ← la app de Windows (Electron)
+│   ├── package.json         ← versión de la app y configuración del instalador
+│   └── src/main.js          ← abre la ventana y busca actualizaciones
+├── docs/                    ← guía de aprendizaje paso a paso
+├── docker-compose.yml       ← Postgres en Docker (opcional)
+├── iniciar.bat              ← doble clic para arrancar todo en tu ordenador
+├── iniciar.ps1              ← el script que hace el trabajo (comentado)
+├── render.yaml              ← configuración para publicar en Render
+└── .env.example             ← plantilla de configuración
 ```
 
 ## Cómo arrancarlo en tu ordenador
@@ -86,7 +101,7 @@ psql -U postgres -c "CREATE USER readcrumbs WITH PASSWORD 'readcrumbs';"
 psql -U postgres -c "CREATE DATABASE readcrumbs OWNER readcrumbs;"
 ```
 
-En los dos casos no hace falta crear las tablas: el backend las crea solo la primera vez que arranca.
+En los dos casos no hace falta crear las tablas: el backend las crea solo la primera vez que arranca, y cada vez que arranca aplica las migraciones nuevas de `db/migraciones/`. En Render pasa lo mismo con la base de Neon.
 
 #### 2. Backend
 
@@ -107,7 +122,17 @@ uvicorn backend.app.main:app --reload
 
 `--reload` hace que el servidor se reinicie solo cada vez que guardas un cambio en el código.
 
-#### 3. Abrir la web
+#### 3. Datos de ejemplo (opcional)
+
+Con la base de datos vacía, casi todas las pestañas salen en blanco. Para verlas llenas, con el entorno virtual activado:
+
+```powershell
+python db/datos_de_ejemplo.py
+```
+
+Crea varias personas inventadas, amigas entre sí, con libros, notas, días de lectura, diario y rachas. Entra con el usuario **demo** y la contraseña **readcrumbs**. Solo funciona con la base de datos de tu ordenador: nunca toca la de internet.
+
+#### 4. Abrir la web
 
 - **La web:** http://localhost:8000
 - **La API documentada (puedes probarla desde el navegador):** http://localhost:8000/docs

@@ -1,527 +1,161 @@
-/* =========================================================================
-   Readcrumbs · tu biblioteca (biblioteca.html)
-   La lista se presenta como un registro de lecturas (filas con filetes
-   finos), no como una cuadrícula de portadas. Cada fila lleva una miga
-   del color de su estante.
-   ========================================================================= */
+/* =====================================================================
+   Readcrumbs · Tu biblioteca
+   ===================================================================== */
 
-/* Colores de cada estado, reutilizados en migas, pestañas y etiquetas. */
-.biblioteca {
-  --c-quiero_leer: var(--pizarra);
-  --c-leyendo: var(--corteza);
-  --c-leido: var(--musgo);
+.biblioteca__cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+.biblioteca__cab .solo-movil { margin-bottom: 6px; }
+
+/* El orden es un <select> con aspecto de chip. */
+.chip--select { position: relative; padding-right: 34px; }
+.chip--select select { appearance: none; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; padding: 0; }
+.chip--select::after { content: ""; position: absolute; right: 15px; top: 50%; width: 7px; height: 7px; margin-top: -5px;
+  border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); pointer-events: none; }
+.chip--select:focus-within { outline: 2px solid var(--corteza); outline-offset: 2px; }
+
+.biblioteca__rejilla { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; margin-top: 30px; align-items: start; }
+.biblioteca__esqueleto { height: 260px; border-radius: 20px; }
+/* min-width: 0 deja que las baldas se deslicen en vez de ensanchar la página. */
+.biblioteca__principal, .biblioteca__lado { min-width: 0; }
+
+
+/* ---------------------------------------------------------------------
+   Leyendo ahora
+   --------------------------------------------------------------------- */
+.leyendo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-bottom: 52px; }
+.tarjeta-leyendo { display: flex; gap: 20px; padding: 20px; }
+.tarjeta-leyendo__portada { width: 92px; flex: none; align-self: start; }
+.tarjeta-leyendo__portada .portada { box-shadow: 0 2px 3px rgba(0, 0, 0, .08), 0 12px 24px -10px rgba(28, 43, 37, .45); }
+.tarjeta-leyendo__textos { min-width: 0; flex: 1; }
+.tarjeta-leyendo h2 { font-size: 23px; letter-spacing: -.02em; line-height: 1.15; }
+.tarjeta-leyendo h2 button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tarjeta-leyendo__autor { color: var(--gris); margin-top: 4px; }
+.tarjeta-leyendo .rastro-prog { display: grid; grid-template-columns: repeat(20, minmax(0, 11px)); gap: 3px; margin: 16px 0 8px; }
+.tarjeta-leyendo .rastro-prog .miga { width: 100%; height: auto; aspect-ratio: 1; }
+.tarjeta-leyendo__datos { font-size: 14px; color: var(--gris); }
+.tarjeta-leyendo__datos b { color: var(--tinta); }
+.tarjeta-leyendo__botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.tarjeta-leyendo__botones .boton { padding: 0 12px; }
+
+
+/* ---------------------------------------------------------------------
+   Baldas
+   --------------------------------------------------------------------- */
+#estantes > .estante + .estante { margin-top: 58px; }
+.estante__cab .ver { margin-left: auto; }
+.estante__extra { margin-left: auto; font-size: 14.5px; font-weight: 600; color: var(--corteza-texto); }
+.estante__extra + .ver { margin-left: 16px; }
+.estante .balda + .balda { margin-top: 58px; }
+
+
+/* ---------------------------------------------------------------------
+   Al lado: reto, datos, tu año, colecciones
+   --------------------------------------------------------------------- */
+.biblioteca__lado { display: grid; gap: 22px; position: sticky; top: 24px; }
+.biblioteca__lado .tarjeta { padding: 26px; }
+.reto .tarjeta__titulo { display: flex; justify-content: center; align-items: baseline; gap: 10px; text-align: center; }
+.reto__cambiar { font-size: 13px; color: var(--corteza-texto); font-weight: 600; }
+.reto__cambiar:hover { text-decoration: underline; }
+
+/* El aro: cada miga se coloca girando desde el centro (--angulo). */
+.reto__aro { position: relative; display: grid; place-items: center; min-height: 230px; }
+.reto__circulo { position: relative; width: 210px; height: 210px; }
+.reto__miga { --t: 13px; --c: var(--musgo); position: absolute; left: 50%; top: 50%; margin: calc(var(--t) / -2) 0 0 calc(var(--t) / -2);
+  transform: rotate(var(--angulo)) translateY(-98px) rotate(calc(var(--angulo) * -1)); }
+.reto__centro { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.reto__centro b { font-family: var(--display); font-size: 58px; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+.reto__centro span { font-size: 14.5px; color: var(--gris); margin-top: 4px; }
+.reto__sin { display: grid; gap: 16px; justify-items: center; text-align: center; color: var(--gris); }
+.reto__ritmo { text-align: center; font-size: 15px; color: var(--gris); margin: 12px 0 18px; }
+.reto__ritmo:empty { display: none; }
+
+
+.tu-anio { display: grid; gap: 6px; text-align: left; padding: 26px; border-radius: var(--radio-l); color: #fff;
+  background: linear-gradient(160deg, #c8783a, #9a5420); box-shadow: 0 18px 40px -18px rgba(154, 84, 32, .7); transition: transform .15s ease; }
+.tu-anio:hover { transform: translateY(-2px); }
+.tu-anio__antes { font-size: 14px; opacity: .85; }
+.tu-anio__titulo { font-family: var(--display); font-size: 27px; font-weight: 700; letter-spacing: -.02em; }
+.tu-anio__texto { font-size: 14.5px; opacity: .9; line-height: 1.45; }
+
+.colecciones__cab { display: flex; justify-content: space-between; align-items: baseline; }
+.colecciones__cab .enlace { font-size: 14px; }
+.colecciones > li + li { border-top: 1px solid var(--linea); }
+.colecciones__vacio { font-size: 14.5px; color: var(--gris); line-height: 1.5; }
+.coleccion { display: flex; align-items: center; gap: 18px; width: 100%; padding: 12px 0; text-align: left; }
+.coleccion b { display: block; font-family: var(--display); font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.coleccion__cuantos { display: block; font-size: 14px; color: var(--gris); }
+.coleccion:hover b { text-decoration: underline; text-underline-offset: 3px; }
+/* Tres portadas montadas una encima de otra. */
+.coleccion__portadas { position: relative; width: 80px; height: 64px; flex: none; }
+.coleccion__portadas .portada { position: absolute; top: 0; width: 42px; box-shadow: 0 2px 6px rgba(0, 0, 0, .18); }
+.coleccion__portadas .portada:nth-child(1) { left: 0; top: 4px; }
+.coleccion__portadas .portada:nth-child(2) { left: 16px; top: 2px; }
+.coleccion__portadas .portada:nth-child(3) { left: 34px; }
+.coleccion__portadas .portada__titulo, .coleccion__portadas .portada__autor { display: none; }
+.coleccion__hueco { position: absolute; inset: 0 30px 0 0; border-radius: 6px; border: 1.5px dashed var(--vacia); }
+
+.coleccion-panel { padding-top: 40px; }
+.coleccion-panel__titulo { font-size: 36px; letter-spacing: -.03em; margin-top: 4px; }
+.coleccion-panel__cuantos { color: var(--gris); }
+.coleccion-panel .balda { margin-bottom: 58px; min-height: 180px; }
+
+
+/* ---------------------------------------------------------------------
+   Tu año en migas (panel)
+   --------------------------------------------------------------------- */
+.anio__cab { position: relative; overflow: hidden; background: var(--verde-hondo); color: #fff; padding: 40px 40px 36px; }
+.anio__antes { position: relative; font-size: 15px; opacity: .75; }
+.anio__numero { position: relative; font-size: 96px; font-weight: 800; letter-spacing: -.05em; line-height: .95; color: var(--acento-claro); margin-top: 6px; }
+.anio__frase { position: relative; font-size: 18px; margin-top: 12px; max-width: 460px; }
+.anio__cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.anio__cifras li { background: var(--tarjeta); border-radius: 16px; padding: 14px 16px; display: grid; box-shadow: var(--sombra-tarjeta); }
+.anio__cifras b { font-family: var(--display); font-size: 24px; font-weight: 600; }
+.anio__cifras span { font-size: 13px; color: var(--gris); }
+
+/* Mes a mes: una columna de migas por mes. */
+.meses { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; align-items: end; height: 150px; }
+.meses li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
+.meses__columna { display: flex; flex-direction: column-reverse; gap: 3px; align-items: center; }
+.meses__columna .miga { --t: 14px; }
+.meses__barra { display: none; }
+.meses__letra { font-size: 12px; font-weight: 600; color: var(--gris); }
+.anio__favoritos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.anio__libro { display: grid; gap: 6px; text-align: left; }
+.anio__libro b { font-family: var(--display); font-size: 15px; font-weight: 600; line-height: 1.2; }
+.anio__libro span:last-child { font-size: 13px; font-weight: 600; color: var(--corteza-texto); }
+.anio__extremos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.anio__extremo { display: flex; gap: 14px; align-items: center; text-align: left; background: var(--tarjeta); border-radius: 16px; padding: 12px; box-shadow: var(--sombra-tarjeta); }
+.anio__extremo .portada { width: 48px; flex: none; }
+.anio__extremo > span { display: grid; gap: 2px; font-size: 13px; color: var(--gris); }
+.anio__extremo b { font-family: var(--display); font-size: 16px; color: var(--tinta); font-weight: 600; }
+.anio__extremo-antes { font-weight: 600; }
+.anio__citas { margin-top: 28px; color: var(--gris); }
+
+
+/* ---------------------------------------------------------------------
+   Tamaños intermedios y móvil
+   --------------------------------------------------------------------- */
+@media (max-width: 1180px) {
+  .biblioteca__rejilla { grid-template-columns: minmax(0, 1fr); }
+  .biblioteca__lado { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .biblioteca__lado .reto { grid-row: span 2; }
 }
 
-/* Menú de la cuenta ---------------------------------------------------------- */
-.menu-cuenta { position: relative; }
-.menu-cuenta__boton {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--e-2);
-  min-height: 2.5rem;
-  padding: 0 var(--e-3);
-  border: 1px solid transparent;
-  border-radius: var(--radio);
-  background: none;
-  color: var(--tinta-2);
-  font: 500 var(--t-1) / 1 var(--letra-ui);
-  cursor: pointer;
-}
-.menu-cuenta__boton:hover, .menu-cuenta__boton[aria-expanded="true"] { color: var(--tinta); border-color: var(--hilo); }
-.menu-cuenta__boton svg { transition: rotate .2s var(--curva); }
-.menu-cuenta__boton[aria-expanded="true"] svg { rotate: 180deg; }
-
-.menu-cuenta__lista {
-  position: absolute;
-  right: 0;
-  top: calc(100% + var(--e-2));
-  z-index: 5;
-  min-width: 14rem;
-  margin: 0;
-  padding: var(--e-2) 0;
-  list-style: none;
-  background: var(--papel-alto);
-  border: 1px solid var(--hilo-fuerte);
-  border-radius: var(--radio);
-}
-.menu-cuenta__lista a, .menu-cuenta__lista button {
-  display: block;
-  width: 100%;
-  padding: var(--e-2) var(--e-4);
-  border: 0;
-  background: none;
-  color: var(--tinta);
-  font: 400 var(--t-1) / 1.5 var(--letra-ui);
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-.menu-cuenta__lista a:hover, .menu-cuenta__lista button:hover { background: var(--papel-hondo); }
-.menu-cuenta__separador { margin-top: var(--e-2); padding-top: var(--e-2); border-top: 1px solid var(--hilo); }
-
-/* Cabeza ---------------------------------------------------------------------- */
-.cabeza {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--e-5);
-  padding-block: var(--e-6) var(--e-5);
-}
-.cabeza__titulo { font-size: var(--t-5); font-weight: 350; letter-spacing: -0.025em; }
-.cabeza__resumen {
-  max-width: 40rem;
-  margin-top: var(--e-3);
-  font-family: var(--letra-libro);
-  font-size: var(--t-3);
-  font-style: italic;
-  color: var(--tinta-2);
-}
-.cabeza__resumen:empty { display: none; }
-
-/* Estantes (pestañas) ---------------------------------------------------------
-   Cada pestaña es como el lomo de una carpeta: al activarse "sube" y se
-   pinta una franja de su color arriba. */
-.estantes {
-  display: flex;
-  gap: var(--e-1);
-  margin-top: var(--e-4);
-  border-bottom: 1px solid var(--tinta);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.estante {
-  --c: var(--tinta);
-  position: relative;
-  flex: none;
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--e-2);
-  padding: var(--e-3) var(--e-4) var(--e-2);
-  border: 1px solid transparent;
-  border-bottom: 0;
-  border-radius: var(--radio) var(--radio) 0 0;
-  background: none;
-  color: var(--tinta-3);
-  font: 500 var(--t-1) / 1.3 var(--letra-ui);
-  cursor: pointer;
-  transition: color .15s;
-}
-.estante--quiero_leer { --c: var(--c-quiero_leer); }
-.estante--leyendo { --c: var(--c-leyendo); }
-.estante--leido { --c: var(--c-leido); }
-.estante:hover { color: var(--tinta); }
-.estante[aria-selected="true"] {
-  color: var(--tinta);
-  background: var(--papel-alto);
-  border-color: var(--tinta);
-  margin-bottom: -1px;
-  padding-bottom: calc(var(--e-2) + 1px);
-}
-.estante[aria-selected="true"]::before {
-  content: "";
-  position: absolute;
-  left: -1px; right: -1px; top: -1px;
-  height: 3px;
-  background: var(--c);
-  border-radius: var(--radio) var(--radio) 0 0;
-}
-.estante__cuenta {
-  font-family: var(--letra-libro);
-  font-size: var(--t-1);
-  font-variant-numeric: oldstyle-nums;
-  color: var(--tinta-3);
+@media (max-width: 900px) {
+  .leyendo { grid-template-columns: 1fr; }
 }
 
-/* Herramientas --------------------------------------------------------------- */
-.herramientas {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--e-4) var(--e-5);
-  padding-block: var(--e-4);
-  border-bottom: 1px solid var(--hilo);
-}
-.herramientas__buscar { position: relative; flex: 1 1 18rem; }
-.herramientas__buscar svg { position: absolute; left: var(--e-3); top: 50%; translate: 0 -50%; color: var(--tinta-3); }
-.herramientas__buscar .entrada { padding-left: 2.4rem; background: transparent; }
-.herramientas__orden { display: flex; align-items: center; gap: var(--e-3); }
-.herramientas__orden .entrada { width: auto; min-height: 2.5rem; background-color: transparent; font-size: var(--t-1); }
-.herramientas__orden[hidden] { display: none; }
-
-/* Lista de libros -------------------------------------------------------------- */
-.lista { min-height: 20rem; }
-.lista[aria-busy="true"] .lista__libros { opacity: .4; }
-.lista__libros { margin: 0; padding: 0; list-style: none; }
-
-.libro {
-  --c: var(--tinta-3);
-  position: relative;
-  display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr) minmax(9rem, auto);
-  grid-template-areas:
-    "portada datos estado"
-    "portada resena resena";
-  column-gap: var(--e-5);
-  align-items: start;
-  padding: var(--e-5) var(--e-3) var(--e-5) var(--e-5);
-  border-bottom: 1px solid var(--hilo);
-  transition: background-color .2s;
-}
-.libro:hover { background: color-mix(in srgb, var(--papel-alto) 70%, transparent); }
-.libro[data-estado="quiero_leer"] { --c: var(--c-quiero_leer); }
-.libro[data-estado="leyendo"] { --c: var(--c-leyendo); }
-.libro[data-estado="leido"] { --c: var(--c-leido); }
-
-/* La miga de cada fila, en el margen izquierdo y del color de su estante.
-   Al pasar el ratón gira un poco. */
-.libro__miga {
-  position: absolute;
-  left: 0.2rem;
-  top: calc(var(--e-5) + 0.35rem);
-  --tam: 0.8rem;
-  --color-miga: var(--c);
-  transition: rotate .3s var(--curva), scale .3s var(--curva);
-}
-.libro:hover .libro__miga { rotate: 25deg; scale: 1.15; }
-.libro:nth-child(3n+2) .libro__miga { clip-path: polygon(10% 40%, 40% 8%, 82% 12%, 98% 52%, 76% 92%, 30% 94%); }
-.libro:nth-child(3n) .libro__miga { clip-path: polygon(4% 30%, 46% 2%, 94% 30%, 84% 86%, 36% 98%, 8% 72%); }
-
-.libro > .libro__portada { grid-area: portada; }
-.libro__datos { grid-area: datos; min-width: 0; }
-.libro__estado { grid-area: estado; text-align: right; display: grid; justify-items: end; gap: var(--e-1); }
-.libro__resena { grid-area: resena; }
-
-.libro__titulo {
-  font-size: var(--t-3);
-  line-height: 1.2;
-}
-/* El título es un botón (abre la ficha). La regla ::after hace que toda la
-   fila sea clicable sin anidar elementos interactivos. */
-.libro__abrir {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.libro__abrir::after { content: ""; position: absolute; inset: 0; }
-.libro__abrir:focus-visible { outline: none; }
-.libro:has(.libro__abrir:focus-visible) { outline: 2px solid var(--corteza-texto); outline-offset: -2px; }
-.libro:hover .libro__abrir { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: var(--hilo-fuerte); }
-
-.libro__autor { margin-top: var(--e-1); color: var(--tinta-2); font-size: var(--t-1); }
-.libro__etiquetas { margin-top: var(--e-2); display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-3); }
-.libro__etiquetas:empty { display: none; }
-.etiqueta { font-size: var(--t-0); color: var(--tinta-3); }
-.etiqueta::before { content: "#"; opacity: .6; margin-right: 1px; }
-
-.libro__fase { color: color-mix(in srgb, var(--c) 80%, var(--tinta)); }
-@media (prefers-color-scheme: dark) { .libro__fase { color: var(--c); } }
-.libro__fecha { font-size: var(--t-0); color: var(--tinta-3); }
-.libro__fecha:empty { display: none; }
-
-.libro__resena {
-  max-width: 44rem;
-  margin-top: var(--e-3);
-  font-family: var(--letra-libro);
-  font-style: italic;
-  color: var(--tinta-2);
-  /* Solo dos líneas; el resto se ve en la ficha. */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.libro__resena:empty { display: none; }
-
-/* Portadas. Si el libro no tiene imagen, se compone una de tela con el
-   título en pequeño; su color sale del propio título (ver biblioteca.js). */
-.libro__portada {
-  position: relative;
-  width: 3.5rem;
-  aspect-ratio: 2 / 3;
-  overflow: hidden;
-  background: var(--papel-hondo);
-  border-radius: 1px 3px 3px 1px;
-  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--tinta) 14%, transparent);
-}
-.libro__portada img { width: 100%; height: 100%; object-fit: cover; }
-.libro__portada--grande { width: 6.5rem; }
-.portada-tela {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
-  padding: 18% 12% 14%;
-  background: var(--tela, var(--pizarra));
-  color: color-mix(in srgb, #eef0eb 92%, transparent);
-  font-family: var(--letra-libro);
-  font-size: 0.5rem;
-  line-height: 1.15;
-  text-align: center;
-  overflow: hidden;
-}
-.portada-tela::after { content: ""; display: block; height: 1px; margin-inline: 25%; background: currentColor; opacity: .5; }
-.libro__portada--grande .portada-tela { font-size: 0.75rem; }
-.portada-tela span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; }
-
-/* Notas pequeñas en la lista: cinco migas, rellenas hasta la nota. */
-.notas { display: inline-flex; gap: 3px; align-items: center; }
-.notas:empty { display: none; }
-.notas__marca {
-  width: 0.7rem;
-  height: 0.7rem;
-  background: var(--hilo);
-  clip-path: polygon(18% 28%, 52% 4%, 88% 20%, 96% 64%, 60% 96%, 14% 82%, 2% 50%);
-}
-.notas__marca:nth-child(3n+2) { clip-path: polygon(10% 40%, 40% 8%, 82% 12%, 98% 52%, 76% 92%, 30% 94%); }
-.notas__marca:nth-child(3n) { clip-path: polygon(4% 30%, 46% 2%, 94% 30%, 84% 86%, 36% 98%, 8% 72%); }
-.notas__marca.es-llena { background: var(--corteza); }
-
-/* Estante vacío. */
-.vacio {
-  display: grid;
-  justify-items: center;
-  gap: var(--e-3);
-  padding: var(--e-8) var(--e-5);
-  text-align: center;
-}
-.vacio__migas { display: flex; align-items: flex-end; gap: 0.7rem; margin-bottom: var(--e-4); }
-.vacio__migas .miga:nth-child(1) { --tam: 1.1rem; }
-.vacio__migas .miga:nth-child(2) { --tam: 0.8rem; margin-bottom: 0.5rem; }
-.vacio__migas .miga:nth-child(3) { --tam: 0.55rem; margin-bottom: 0.95rem; }
-.vacio__titulo { font-family: var(--letra-libro); font-size: var(--t-4); max-width: 26rem; line-height: 1.2; }
-.vacio__texto { color: var(--tinta-2); max-width: 28rem; }
-.vacio__texto:empty { display: none; }
-.vacio .boton { margin-top: var(--e-4); }
-
-/* Esqueleto mientras carga. */
-.libro--cargando .libro__portada,
-.libro--cargando .barra { background: var(--papel-hondo); }
-.libro--cargando .barra { display: block; height: 0.9rem; margin-top: var(--e-2); width: var(--w, 60%); border-radius: var(--radio); }
-.libro--cargando { animation: latido 1.4s ease-in-out infinite; }
-@keyframes latido { 50% { opacity: .55; } }
-
-
-/* Diálogos ==================================================================== */
-.dialogo {
-  width: min(100% - 2 * var(--e-4), 40rem);
-  max-height: min(100dvh - 2 * var(--e-4), 52rem);
-  padding: var(--e-5) var(--e-6) var(--e-6);
-  border: 1px solid var(--hilo-fuerte);
-  border-top: 3px solid var(--corteza);
-  border-radius: var(--radio);
-  background: var(--papel);
-  color: var(--tinta);
-  overflow-y: auto;
-}
-.dialogo--estrecho { width: min(100% - 2 * var(--e-4), 30rem); }
-.dialogo::backdrop {
-  background: color-mix(in srgb, #22302b 45%, transparent);
-  backdrop-filter: blur(2px);
-}
-.dialogo[open] { animation: aparecer .25s var(--curva); }
-@keyframes aparecer { from { opacity: 0; translate: 0 .75rem; } }
-
-.dialogo__cabeza {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--e-4);
-  margin-bottom: var(--e-5);
-}
-.dialogo__titulo { font-size: var(--t-4); }
-.dialogo__texto { margin-block: var(--e-3) var(--e-5); color: var(--tinta-2); }
-.dialogo__cerrar {
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  margin-right: calc(-1 * var(--e-3));
-  border: 0;
-  border-radius: var(--radio);
-  background: none;
-  color: var(--tinta-2);
-  cursor: pointer;
-}
-.dialogo__cerrar:hover { background: var(--papel-hondo); color: var(--tinta); }
-
-.dialogo__acciones {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--e-3);
-  margin-top: var(--e-5);
-}
-.dialogo__acciones--separadas { justify-content: space-between; align-items: center; }
-.dialogo__botones { display: flex; gap: var(--e-3); margin-left: auto; }
-
-#form-ficha, .formulario-libro__campos, #form-borrar { display: grid; gap: var(--e-5); }
-
-.campo-doble { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-4); }
-.opcional { font-weight: 400; color: var(--tinta-3); }
-fieldset.campo { margin: 0; padding: 0; border: 0; min-width: 0; }
-fieldset.campo legend { padding: 0; margin-bottom: var(--e-2); }
-
-/* Búsqueda en Open Library. */
-.busqueda { display: grid; gap: var(--e-2); }
-.busqueda__resultados { margin: var(--e-3) 0 0; padding: 0; list-style: none; }
-.busqueda__resultados:empty { display: none; }
-.resultado {
-  display: grid;
-  grid-template-columns: 2.5rem 1fr;
-  gap: var(--e-4);
-  align-items: center;
-  width: 100%;
-  padding: var(--e-3) var(--e-2);
-  border: 0;
-  border-bottom: 1px solid var(--hilo);
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.resultado:hover { background: var(--papel-hondo); }
-.resultado .libro__portada { width: 2.5rem; }
-.resultado__titulo { display: block; font-family: var(--letra-libro); font-size: var(--t-2); line-height: 1.25; }
-.resultado__autor { display: block; font-size: var(--t-0); color: var(--tinta-3); margin-top: 2px; }
-.busqueda__manual { justify-self: start; margin-top: var(--e-4); padding: 0; border: 0; background: none; font: inherit; font-size: var(--t-1); cursor: pointer; }
-
-.formulario-libro { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--e-5); }
-.formulario-libro[hidden] { display: none; }
-.formulario-libro__vista { display: grid; gap: var(--e-3); align-content: start; justify-items: start; }
-.formulario-libro__vista .libro__portada { width: 6.5rem; }
-.formulario-libro__vista .enlace { padding: 0; border: 0; background: none; font: inherit; font-size: var(--t-0); cursor: pointer; }
-
-/* Selector de estado: tres opciones unidas, como un interruptor. */
-.selector-estado { display: flex; flex-wrap: wrap; }
-.selector-estado legend { width: 100%; }
-.selector-estado label { position: relative; flex: 1 1 0; }
-.selector-estado input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.selector-estado span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.75rem;
-  padding: 0 var(--e-3);
-  border: 1px solid var(--hilo-fuerte);
-  margin-left: -1px;
-  font-size: var(--t-1);
-  color: var(--tinta-2);
-  white-space: nowrap;
-  transition: background-color .15s, color .15s;
-}
-.selector-estado label:first-of-type span { margin-left: 0; border-radius: var(--radio) 0 0 var(--radio); }
-.selector-estado label:last-of-type span { border-radius: 0 var(--radio) var(--radio) 0; }
-.selector-estado input:hover + span { color: var(--tinta); background: var(--papel-hondo); }
-.selector-estado input:checked + span { background: var(--tinta); border-color: var(--tinta); color: var(--papel); position: relative; z-index: 1; }
-.selector-estado input:focus-visible + span { outline: 2px solid var(--corteza-texto); outline-offset: 2px; z-index: 2; position: relative; }
-
-/* Selector de nota: pestañas que se rellenan hasta la elegida. */
-.selector-nota__marcas { display: flex; align-items: center; gap: var(--e-2); }
-.selector-nota label { position: relative; display: block; cursor: pointer; }
-.selector-nota input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-/* Cada nota es una miga dibujada con ::before. La forma va en el
-   pseudo-elemento (y no en la etiqueta) para que el contorno de foco del
-   teclado se vea entero, sin recortar. */
-.selector-nota label:not(.selector-nota__sin) {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--radio);
-}
-.selector-nota label:not(.selector-nota__sin)::before {
-  content: "";
-  width: 1.6rem;
-  height: 1.6rem;
-  background: var(--hilo);
-  clip-path: polygon(18% 28%, 52% 4%, 88% 20%, 96% 64%, 60% 96%, 14% 82%, 2% 50%);
-  transition: background-color .12s, scale .2s var(--curva), rotate .2s var(--curva);
-}
-.selector-nota label:nth-of-type(3n)::before { clip-path: polygon(10% 40%, 40% 8%, 82% 12%, 98% 52%, 76% 92%, 30% 94%); }
-.selector-nota label:nth-of-type(3n+1)::before { clip-path: polygon(4% 30%, 46% 2%, 94% 30%, 84% 86%, 36% 98%, 8% 72%); }
-.selector-nota__sin span {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.6rem;
-  padding: 0 var(--e-3);
-  margin-right: var(--e-2);
-  border: 1px solid var(--hilo-fuerte);
-  border-radius: var(--radio);
-  font-size: var(--t-0);
-  color: var(--tinta-2);
-}
-.selector-nota__sin:has(input:checked) span { border-color: var(--tinta); color: var(--tinta); }
-/* .es-llena la pone JavaScript en las marcas hasta la nota elegida (o
-   hasta la que tiene el ratón encima, para previsualizar). */
-.selector-nota label.es-llena::before { background: var(--corteza); }
-.selector-nota label.es-elegida::before { scale: 1.2; rotate: 15deg; }
-.selector-nota label:has(input:focus-visible) { outline: 2px solid var(--corteza-texto); outline-offset: 1px; }
-.selector-nota__sin:has(input:focus-visible) { outline: none; }
-.selector-nota__sin:has(input:focus-visible) span { outline: 2px solid var(--corteza-texto); outline-offset: 2px; }
-.selector-nota__texto { margin-left: var(--e-3); font-family: var(--letra-libro); font-style: italic; color: var(--tinta-2); }
-
-/* Ficha del libro. */
-.ficha-libro { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--e-5); align-items: end; }
-.ficha-libro__titulo { font-size: var(--t-4); }
-.ficha-libro__autor { margin-top: var(--e-2); color: var(--tinta-2); }
-.ficha-libro__detalles { margin-top: var(--e-1); font-size: var(--t-0); color: var(--tinta-3); }
-.ficha-libro__detalles:empty { display: none; }
-
-.quitar__boton { padding: 0; border: 0; background: none; font: inherit; font-size: var(--t-1); color: var(--tinta-3); cursor: pointer; }
-.quitar__confirmar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-3); font-size: var(--t-1); }
-.quitar__confirmar[hidden] { display: none; }
-.quitar__confirmar .boton { min-height: 2.25rem; padding-inline: var(--e-4); }
-.quitar__confirmar .enlace { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
-
-/* Aviso flotante ("Guardado"). */
-.nota-flotante {
-  position: fixed;
-  left: 50%;
-  bottom: var(--e-5);
-  z-index: 20;
-  translate: -50% 150%;
-  padding: var(--e-3) var(--e-5);
-  background: var(--tinta);
-  color: var(--papel);
-  font-size: var(--t-1);
-  border-radius: var(--radio);
-  opacity: 0;
-  transition: translate .3s var(--curva), opacity .3s;
-  pointer-events: none;
-}
-.nota-flotante.es-visible { translate: -50% 0; opacity: 1; }
-
-
-/* Móvil ======================================================================= */
-@media (max-width: 40rem) {
-  .cabeza { align-items: flex-start; }
-  .cabeza .boton { width: 100%; }
-  .herramientas__orden { flex: 1 1 40%; }
-  .herramientas__orden .entrada { flex: 1; }
-
-  .libro {
-    grid-template-columns: 3rem minmax(0, 1fr);
-    grid-template-areas:
-      "portada datos"
-      "portada estado"
-      "resena resena";
-    column-gap: var(--e-4);
-    padding-left: var(--e-4);
-  }
-  .libro__portada { width: 3rem; }
-  .libro__estado { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); text-align: left; margin-top: var(--e-2); }
-
-  .dialogo { padding: var(--e-4) var(--e-4) var(--e-5); }
-  .formulario-libro, .ficha-libro { grid-template-columns: 4.5rem minmax(0, 1fr); gap: var(--e-4); }
-  .formulario-libro__vista .libro__portada, .libro__portada--grande { width: 4.5rem; }
-  .selector-estado span { font-size: var(--t-0); padding: 0 var(--e-2); }
-  .dialogo__acciones--separadas { flex-direction: column-reverse; align-items: stretch; }
-  .dialogo__botones { margin-left: 0; }
-  .dialogo__botones .boton { flex: 1; }
+@media (max-width: 760px) {
+  .biblioteca__rejilla { margin-top: 20px; gap: 40px; }
+  .leyendo { gap: 14px; margin-bottom: 38px; }
+  .tarjeta-leyendo { gap: 16px; padding: 16px; }
+  .tarjeta-leyendo__portada { width: 74px; }
+  .tarjeta-leyendo h2 { font-size: 18.5px; }
+  .tarjeta-leyendo__botones .boton { min-height: 32px; padding: 0 11px; font-size: 12.5px; }
+  #estantes > .estante + .estante { margin-top: 44px; }
+  .estante .balda + .balda { margin-top: 44px; }
+  .biblioteca__lado { grid-template-columns: minmax(0, 1fr); }
+  .anio__cab { padding: 34px 20px 28px; }
+  .anio__numero { font-size: 72px; }
+  .anio__cifras { grid-template-columns: repeat(2, 1fr); }
+  .meses .miga { --t: 10px; }
 }

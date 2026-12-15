@@ -1,0 +1,159 @@
+/* =====================================================================
+   Readcrumbs · Amigos
+   ===================================================================== */
+
+.amigos__cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+.amigos__cab .boton { margin-bottom: 10px; }
+
+
+/* ---------------------------------------------------------------------
+   Historias: aros con la portada de lo que leen
+   --------------------------------------------------------------------- */
+.historias { display: flex; gap: 26px; margin-top: 30px; overflow-x: auto; padding: 4px 4px 8px; margin-left: -4px; scrollbar-width: none; }
+.historias::-webkit-scrollbar { display: none; }
+.historias__vacio { flex: 1; }
+.historia { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.historia__aro { position: relative; display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%;
+  box-shadow: inset 0 0 0 3px var(--linea); }
+.historia--activa .historia__aro { box-shadow: inset 0 0 0 3px var(--corteza); }
+.historia__aro .avatar { font-size: 28px; }
+.historia__libro { position: absolute; right: -2px; bottom: 0; width: 26px; box-shadow: 0 0 0 2px var(--papel), 0 4px 10px rgba(0, 0, 0, .2); }
+.historia__libro .portada__titulo, .historia__libro .portada__autor { display: none; }
+.historia__nombre { font-size: 15px; font-weight: 500; }
+.historia:hover .historia__aro { transform: scale(1.03); }
+.historia__aro { transition: transform .15s ease; }
+
+
+/* ---------------------------------------------------------------------
+   Solicitudes
+   --------------------------------------------------------------------- */
+.solicitudes { margin-top: 28px; max-width: 640px; }
+.solicitud { display: flex; align-items: center; gap: 14px; padding: 8px 0; }
+.solicitud + .solicitud { border-top: 1px solid var(--linea); }
+.solicitud p { flex: 1; }
+.solicitud p span { color: var(--gris); font-size: 14px; }
+.solicitud__botones { display: flex; gap: 8px; }
+
+
+/* ---------------------------------------------------------------------
+   Rejilla de tres columnas: rachas · actividad · al lado
+   --------------------------------------------------------------------- */
+.amigos__rejilla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 350px; gap: 36px; margin-top: 44px; align-items: start; }
+.amigos__h2 { font-size: 34px; letter-spacing: -.03em; margin-bottom: 22px; }
+
+/* La racha grande */
+.racha__portada { width: 76px; flex: none; }
+.racha__portada .portada { box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
+.racha--vacia { padding: 26px; }
+.racha__explica { margin-top: 10px; font-size: 15px; opacity: .85; line-height: 1.5; }
+.semana { list-style: none; }
+.semana li { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; opacity: .75; }
+.semana li.hoy { opacity: 1; }
+.semana li > .miga { margin-top: 2px; }
+
+/* Las demás rachas */
+.lista-rachas { margin-top: 10px; }
+.lista-rachas > li { border-bottom: 1px solid var(--linea); }
+.fila-racha { display: flex; align-items: center; gap: 16px; width: 100%; padding: 16px 0; text-align: left; }
+.fila-racha__textos { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.fila-racha__textos b { font-size: 16.5px; font-weight: 600; }
+.fila-racha__textos span { font-size: 14px; color: var(--gris); }
+.fila-racha__dias { display: flex; align-items: center; gap: 6px; font-family: var(--display); font-size: 21px; }
+.fila-racha__dias .miga { --t: 15px; }
+button.fila-racha:hover b { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Actividad */
+.actividad__esqueleto { height: 110px; border-radius: 18px; margin-bottom: 14px; }
+.actividad__item { display: grid; grid-template-columns: 46px 1fr 72px; gap: 16px; padding: 0 0 22px; margin-bottom: 22px; border-bottom: 1px solid var(--linea); }
+.actividad__frase { font-size: 16.5px; line-height: 1.4; }
+.actividad__frase b, .actividad__libro { font-weight: 650; }
+.actividad__libro { display: inline; text-align: left; }
+.actividad__libro:hover { text-decoration: underline; text-underline-offset: 3px; }
+.actividad__frase .migas { vertical-align: 1px; }
+.actividad__detalle { font-size: 14px; color: var(--gris); margin-top: 4px; }
+.actividad__botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.actividad__portada { width: 72px; align-self: start; }
+.actividad__mas { display: flex; justify-content: center; }
+.me-gusta .icono { width: 15px; height: 15px; }
+.me-gusta[aria-pressed="true"] .icono { fill: currentColor; }
+
+/* Al lado */
+.amigos__lado { display: grid; gap: 22px; }
+.amigos__lado .tarjeta { padding: 26px; }
+.coincides { display: grid; gap: 16px; }
+.coincide { display: grid; grid-template-columns: 42px 1fr 62px; grid-template-rows: auto auto; column-gap: 14px; row-gap: 6px; align-items: center; width: 100%; text-align: left; }
+.coincide .avatar { grid-row: 1 / span 2; }
+.coincide__nombre { font-size: 16px; font-weight: 500; }
+.coincide__pct { grid-row: 1 / span 2; grid-column: 3; text-align: right; font-family: var(--display); font-size: 21px; font-weight: 600; color: var(--musgo); }
+.barra-afinidad { grid-column: 2; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--musgo) var(--ancho), var(--linea) var(--ancho)); }
+.populares { display: grid; gap: 14px; }
+.popular { display: flex; gap: 16px; align-items: center; text-align: left; width: 100%; }
+.popular .portada { width: 58px; flex: none; }
+.popular b { display: block; font-family: var(--display); font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.popular__cuantos { display: block; font-size: 14px; color: var(--gris); }
+.popular:hover b { text-decoration: underline; text-underline-offset: 3px; }
+
+
+/* ---------------------------------------------------------------------
+   Buscar amigos (diálogo)
+   --------------------------------------------------------------------- */
+.gente { display: grid; }
+.gente__fila { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.gente__fila + .gente__fila { border-top: 1px solid var(--linea); }
+.gente__fila p { flex: 1; display: grid; }
+.gente__fila p span { font-size: 13.5px; color: var(--gris); }
+.gente__estado { font-size: 13.5px; color: var(--gris); font-weight: 500; }
+.gente__nada { color: var(--gris); font-size: 14.5px; padding: 8px 0; }
+
+
+/* ---------------------------------------------------------------------
+   Perfil de un amigo (panel lateral, claro)
+   --------------------------------------------------------------------- */
+.panel--claro .panel__cerrar { background: var(--vacia); color: var(--tinta); }
+.perfil { padding-top: 40px; }
+.perfil__cab { display: flex; align-items: center; gap: 20px; }
+.perfil__cab .avatar { font-size: 32px; }
+.perfil__cab h2 { font-size: 34px; letter-spacing: -.03em; }
+.perfil__usuario { color: var(--gris); }
+.cifras-fila { display: grid; grid-template-columns: repeat(3, 1fr); margin: 26px 0; background: var(--tarjeta); border-radius: 18px; box-shadow: var(--sombra-tarjeta); }
+.cifras-fila li { display: grid; justify-items: center; padding: 16px 8px; text-align: center; }
+.cifras-fila li + li { border-left: 1px solid var(--linea); }
+.cifras-fila b { font-family: var(--display); font-size: 24px; font-weight: 600; }
+.cifras-fila span { font-size: 13px; color: var(--gris); }
+.perfil__leyendo { display: flex; gap: 18px; align-items: center; width: 100%; text-align: left; padding: 16px; }
+.perfil__leyendo .portada { width: 64px; flex: none; }
+.perfil__leyendo > span { display: grid; gap: 2px; }
+.perfil__leyendo b { font-family: var(--display); font-size: 19px; font-weight: 600; }
+.perfil__antes, .perfil__autor { font-size: 13.5px; color: var(--gris); }
+.perfil__botones { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0 40px; }
+.perfil .balda .libro-balda { width: 92px; }
+.perfil .balda .libro-balda:nth-child(3n) { width: 86px; }
+.perfil .balda .libro-balda:nth-child(4n+1) { width: 96px; }
+.perfil .balda { min-height: 160px; }
+
+
+/* ---------------------------------------------------------------------
+   Tamaños intermedios y móvil
+   --------------------------------------------------------------------- */
+@media (max-width: 1280px) {
+  .amigos__rejilla { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .amigos__lado { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 760px) {
+  .amigos__cab .boton { margin-bottom: 4px; min-height: 38px; padding: 0 14px; font-size: 14px; }
+  .historias { gap: 14px; margin-top: 18px; margin-right: calc(var(--margen) * -1); }
+  .historia__aro { width: 66px; height: 66px; }
+  .historia__aro .avatar { --a: 56px !important; font-size: 22px; }
+  .historia__libro { width: 22px; }
+  .historia__nombre { font-size: 13px; }
+  .amigos__rejilla { grid-template-columns: 1fr; gap: 34px; margin-top: 24px; }
+  .amigos__lado { grid-template-columns: 1fr; }
+  .amigos__h2 { font-size: 24px; margin-bottom: 14px; }
+  .actividad__item { grid-template-columns: 40px 1fr 52px; gap: 12px; }
+  .actividad__item .avatar { --a: 40px !important; }
+  .actividad__portada { width: 52px; }
+  .actividad__frase { font-size: 15px; }
+  .perfil { padding: 30px 18px 40px; }
+  .perfil__cab h2 { font-size: 26px; }
+}

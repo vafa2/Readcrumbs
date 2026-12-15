@@ -4,5 +4,12 @@ Las dos se distribuyen bajo la SIL Open Font License 1.1, que permite
 usarlas, incrustarlas en webs y redistribuirlas gratis. El texto completo
 de cada licencia está en el archivo OFL correspondiente.
 
-- Literata (TypeTogether)          -> OFL-literata.txt
-- Instrument Sans (Instrument)     -> OFL-instrumentsans.txt
+- Bricolage Grotesque (Ateliertriay)        -> OFL-bricolage-grotesque.txt
+  Titulares, números grandes y nombres de libros.
+- Hanken Grotesk (Alfredo Marco Pradil)     -> OFL-hanken-grotesk.txt
+  El resto del texto.
+
+Los archivos .woff2 vienen del paquete Fontsource (fontsource.org), que
+las publica partidas en trozos: "latin" lleva el alfabeto normal con
+tildes y eñes, y "latin-ext" letras menos habituales (ō, ł, ş...). El
+navegador solo descarga latin-ext si la página la necesita.

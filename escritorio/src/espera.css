@@ -8,40 +8,35 @@
    ========================================================================= */
 
 @font-face {
-  font-family: "Literata";
-  font-style: normal;
-  font-weight: 300 700;
-  src: url("fuentes/literata-latin.woff2") format("woff2");
+  font-family: "Bricolage Grotesque";
+  font-weight: 200 800;
+  src: url("fuentes/bricolage-grotesque-latin.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Literata";
-  font-style: italic;
-  font-weight: 300 700;
-  src: url("fuentes/literata-italic-latin.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Instrument Sans";
-  font-weight: 400 600;
-  src: url("fuentes/instrument-sans-latin.woff2") format("woff2");
+  font-family: "Hanken Grotesk";
+  font-weight: 100 900;
+  src: url("fuentes/hanken-grotesk-latin.woff2") format("woff2");
 }
 
 :root {
-  --papel: #eef0eb;
-  --tinta: #22302b;
-  --tinta-2: #4a5752;
-  --corteza: #c27a3e;
-  --corteza-texto: #93531f;
-  --letra-libro: "Literata", Georgia, serif;
-  --letra-ui: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --papel: #f5f7f3;
+  --tinta: #1c2b25;
+  --gris: #5d6a64;
+  --corteza: #c8783a;
+  --corteza-boton: #b9692d;
+  --sobre-corteza: #ffffff;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --texto: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --papel: #1a2320;
-    --tinta: #e6e9e2;
-    --tinta-2: #b7beb6;
-    --corteza: #e2a36a;
-    --corteza-texto: #e2a36a;
+    --papel: #101715;
+    --tinta: #eef2ee;
+    --gris: #9aa8a1;
+    --corteza: #e89a5c;
+    --corteza-boton: #e89a5c;
+    --sobre-corteza: #101715;
   }
 }
 
@@ -55,7 +50,7 @@ body {
   place-items: center;
   background: var(--papel);
   color: var(--tinta);
-  font-family: var(--letra-ui);
+  font-family: var(--texto);
   -webkit-user-select: none;
   user-select: none;
 }
@@ -71,14 +66,8 @@ body {
 
 /* El rastro de migas. Mientras se espera, las migas aparecen una detrás
    de otra, como si alguien fuera dejándolas por el camino. */
-.espera__migas {
-  width: 4.5rem;
-  height: auto;
-  fill: var(--corteza);
-}
-.espera__migas polygon {
-  animation: miga 2.4s ease-in-out infinite;
-}
+.espera__migas { width: 4.5rem; height: auto; fill: var(--corteza); }
+.espera__migas polygon { animation: miga 2.4s ease-in-out infinite; }
 .espera__migas polygon:nth-child(2) { animation-delay: .25s; }
 .espera__migas polygon:nth-child(3) { animation-delay: .5s; }
 .espera__migas polygon:nth-child(4) { animation-delay: .75s; }
@@ -93,40 +82,28 @@ body {
 }
 
 /* El nombre, igual que el logo de la web: en minúsculas y apretado. */
-.espera__nombre {
-  margin: 0 0 1.25rem;
-  font: 560 2rem / 1.1 var(--letra-libro);
-  letter-spacing: -0.02em;
-}
-
-.espera__mensaje {
-  margin: 0;
-  font: italic 400 1.125rem / 1.4 var(--letra-libro);
-}
-
+.espera__nombre { margin: 0 0 1.25rem; font: 600 2rem / 1.1 var(--display); letter-spacing: -0.02em; }
+.espera__mensaje { margin: 0; font-size: 1.125rem; line-height: 1.4; font-weight: 500; }
 .espera__detalle {
   margin: 0.35rem 0 0;
   min-height: 2.6em; /* reserva el hueco para que nada salte al cambiar el texto */
   font-size: 0.875rem;
   line-height: 1.5;
-  color: var(--tinta-2);
+  color: var(--gris);
 }
 
 .boton {
   margin-top: 1rem;
   min-height: 2.75rem;
-  padding: 0 1.75rem;
-  border: 1px solid var(--tinta);
-  border-radius: 3px;
-  background: var(--tinta);
-  color: var(--papel);
-  font: 500 0.9375rem / 1 var(--letra-ui);
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--corteza-boton);
+  color: var(--sobre-corteza);
+  font: 600 0.9375rem / 1 var(--texto);
   cursor: pointer;
-  transition: background-color .2s, border-color .2s, color .2s;
+  transition: filter .2s;
 }
-.boton:hover { background: var(--corteza-texto); border-color: var(--corteza-texto); }
-@media (prefers-color-scheme: dark) {
-  .boton:hover { color: #1a2320; }
-}
+.boton:hover { filter: brightness(1.08); }
 .boton:focus-visible { outline: 2px solid var(--corteza); outline-offset: 3px; }
 .boton[hidden] { display: none; }

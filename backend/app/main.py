@@ -10,9 +10,15 @@ hace peticiones HTTP para leer o cambiar datos. Cada ruta combina:
 Y responde con JSON, el formato de texto que entienden Python y JavaScript.
 
 Las rutas están repartidas en la carpeta routes/:
-  - routes/auth.py   → cuentas (registro, entrar, salir)
-  - routes/books.py  → tu biblioteca
-  - routes/site.py   → páginas HTML, robots.txt y sitemap.xml
+  - routes/auth.py        → cuentas (registro, entrar, salir)
+  - routes/books.py       → tu biblioteca y tu progreso
+  - routes/catalog.py     → ranking, géneros, ánimos y ficha de cada libro (públicas)
+  - routes/journal.py     → el diario
+  - routes/stats.py       → reto anual, cifras y "Tu año en migas"
+  - routes/collections.py → colecciones
+  - routes/friends.py     → amigos, rachas, actividad y recomendaciones
+  - routes/foryou.py      → Para ti
+  - routes/site.py        → páginas HTML, robots.txt y sitemap.xml
 
 Para arrancar el servidor (desde la carpeta raíz del proyecto):
     uvicorn backend.app.main:app --reload
@@ -28,7 +34,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .config import COOKIE_SECURE, CSRF_COOKIE, CSRF_HEADER, SESSION_COOKIE
 from .db import ensure_schema
-from .routes import auth, books, site
+from .routes import auth, books, catalog, collections, foryou, friends, journal, site, stats
 
 
 @asynccontextmanager
@@ -38,11 +44,10 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Readcrumbs", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="Readcrumbs", version="0.3.0", lifespan=lifespan)
 
-app.include_router(auth.router)
-app.include_router(books.router)
-app.include_router(site.router)
+for module in (auth, books, catalog, journal, stats, collections, friends, foryou, site):
+    app.include_router(module.router)
 
 # Los ficheros estáticos (CSS, JavaScript, imágenes, fuentes) se sirven tal cual.
 app.mount("/assets", StaticFiles(directory=site.FRONTEND_DIR / "assets"), name="assets")
@@ -78,7 +83,8 @@ async def security_headers(request: Request, call_next):
     response.headers["Content-Security-Policy"] = CSP
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    # La cámara solo para esta web (escanear el código de barras de un libro).
+    response.headers["Permissions-Policy"] = "camera=(self), microphone=(), geolocation=()"
     # HSTS: "a partir de ahora, entra siempre por HTTPS". Solo en producción.
     if COOKIE_SECURE:
         response.headers["Strict-Transport-Security"] = "max-age=31536000"

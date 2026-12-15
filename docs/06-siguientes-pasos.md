@@ -3,28 +3,29 @@
 Ideas para seguir aprendiendo, más o menos de menos a más difícil. Cada una toca una parte distinta del proyecto.
 
 ## Base de datos
-- [ ] Añadir una columna `notes` a `user_books` para apuntes privados. Cómo se cambia una tabla que ya tiene datos: `ALTER TABLE`.
-- [ ] Guardar el libro "favorito" del año. ¿Columna nueva o tabla nueva? ¿Por qué?
-- [ ] Evitar libros duplicados en el catálogo cuando dos personas añaden el mismo (pista: usar el ISBN o la clave de Open Library).
+- [ ] Escribir tu primera migración (`db/migraciones/002_...sql`): por ejemplo, una columna `favorite` en `user_books` para marcar el libro favorito del año. ¿Columna nueva o tabla nueva? ¿Por qué?
+- [ ] Un índice que acelere el ranking cuando haya miles de notas. Pista: `EXPLAIN ANALYZE` delante de la consulta de `_ranking` dice qué tarda.
 
 ## Backend
-- [ ] Ruta `GET /api/stats/years`: cuántos libros terminaste cada año (`GROUP BY date_part('year', finished_at)`).
+- [ ] Ruta `GET /api/years`: cuántos libros terminaste cada año (`GROUP BY date_part('year', finished_at)`), para comparar un año con otro en "Tu año en migas".
 - [ ] Cambiar contraseña: `POST /api/auth/password` que pida la actual y la nueva.
 - [ ] "Olvidé mi contraseña": exige enviar emails (un servicio como Resend o Brevo tiene plan gratuito).
-- [ ] Tests automáticos con `pytest` y el `TestClient` de FastAPI.
+- [ ] Tests automáticos con `pytest` y el `TestClient` de FastAPI. Empieza por las funciones puras de `common.py`, como `streak_length`: no necesitan base de datos.
+- [ ] Avisos (en la web o por email) cuando alguien te manda una solicitud de amistad o cuando tu racha está a punto de romperse.
 
 ## Producto
 - [ ] Perfil público opcional (`/@usuario`) con los libros leídos. Además ayudaría al SEO, porque serían páginas nuevas que Google puede indexar.
-- [ ] Objetivo de lectura anual ("quiero leer 24 libros este año") con barra de progreso.
-- [ ] Importar la biblioteca desde un CSV.
+- [ ] Una página pública por libro (`/libro/kokoro`) con su media, sus ánimos y sus reseñas sin spoilers: más páginas para Google.
+- [ ] Escanear códigos de barras también en iPhone y en Chrome de Windows. Sus navegadores no traen `BarcodeDetector`, pero se puede añadir una librería que lo hace con WebAssembly (por ejemplo, `barcode-detector`, que usa ZXing). Exige permitir `'wasm-unsafe-eval'` en la CSP: piensa si compensa.
+- [ ] Transiciones y pequeñas animaciones entre pestañas (la API *View Transitions* del navegador).
 
 ## Publicación
-- [ ] Publicar en Render y Neon (capítulo 5).
+- [x] Publicar en Render y Neon (capítulo 5).
 - [ ] Convertir la web en PWA instalable (service worker + manifest).
 - [ ] Llevarla a Google Play con PWABuilder o Bubblewrap.
+- [ ] El **widget** de la pantalla de inicio ("vas por la página 120 de Kokoro", "racha de 12 días") necesita una app nativa de móvil: una web no puede poner widgets. Queda para cuando haya app para iPhone o Android.
 
 ## App de escritorio (capítulo 7)
-- [ ] Publicar la primera versión (`v1.0.0`) en GitHub Releases.
 - [ ] Recordar el tamaño y la posición de la ventana al cerrarla (pista: guardar `ventana.getBounds()` en un JSON dentro de `app.getPath("userData")`).
 - [ ] Versión para Linux en AppImage (gratis).
 - [ ] Un aviso de "novedades" dentro de la app tras actualizarse, leyendo las notas de la release.

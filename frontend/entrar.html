@@ -2,17 +2,24 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Entrar · Readcrumbs</title>
   <meta name="description" content="Entra en Readcrumbs o crea tu cuenta para empezar tu cuaderno de lecturas.">
-  <!-- noindex: esta página no debe aparecer en Google. -->
+  <!-- noindex: es una página personal, no tiene sentido en Google. -->
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#eef0eb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1a2320" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f7f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101715" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
   <link rel="manifest" href="/assets/site.webmanifest">
+
+  <!-- Las dos letras que se ven nada más entrar: las pedimos cuanto antes. -->
+  <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- tema.js va sin "defer": decide claro u oscuro antes de pintar nada. -->
+  <script src="/assets/js/tema.js"></script>
   <link rel="stylesheet" href="/assets/css/base.css">
   <link rel="stylesheet" href="/assets/css/entrar.css">
   <!-- type="module" permite usar import/export entre archivos JS y hace
@@ -22,9 +29,9 @@
 <body class="acceso">
   <a class="saltar" href="#contenido">Saltar al formulario</a>
 
-  <!-- Columna izquierda: decorativa, con una cita del Quijote. -->
-  <aside class="acceso__lamina" aria-label="Cita">
-    <a class="marca" href="/" aria-label="Readcrumbs, inicio">
+  <!-- Columna izquierda: el panel verde con el rastro de migas y una cita. -->
+  <aside class="acceso__lamina" aria-label="Readcrumbs">
+    <a class="marca marca--clara" href="/" aria-label="Readcrumbs, inicio">
       <svg class="marca__migas" viewBox="0 0 100 90" aria-hidden="true"><polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/><polygon points="38,52 47,46 55,51 53,60 43,62"/><polygon points="62,36 69,32 75,37 72,44 64,43"/><polygon points="82,22 87,19 92,24 88,29 82,27"/></svg>
       <span class="marca__nombre">readcrumbs</span>
     </a>
@@ -37,12 +44,14 @@
       <polygon points="344,74 356,68 366,78 358,90 346,86"/>
       <polygon points="382,46 390,42 396,50 390,56"/>
     </svg>
-    <figure class="acceso__cita">
-      <blockquote>
-        <p>El que lee mucho y anda mucho, ve mucho y sabe mucho.</p>
-      </blockquote>
-      <figcaption class="versalitas">Miguel de Cervantes · <cite>Don Quijote</cite>, II, 25</figcaption>
-    </figure>
+    <div class="acceso__texto">
+      <p class="acceso__lema">Lo que lees, día a día. Y lo que leen tus amigos.</p>
+      <ul class="acceso__lista">
+        <li>Tu biblioteca en baldas, con tu progreso hecho de migas.</li>
+        <li>Rachas de lectura con tus amigos.</li>
+        <li>Recomendaciones que te dicen por qué.</li>
+      </ul>
+    </div>
   </aside>
 
   <main id="contenido" class="acceso__hoja">
@@ -91,7 +100,7 @@
     <!-- Formulario: crear cuenta ----------------------------------------- -->
     <section id="panel-crear" class="panel" role="tabpanel" aria-labelledby="tab-crear" hidden>
       <h1 class="panel__titulo">Empieza tu cuaderno.</h1>
-      <p class="panel__entrada">Solo necesitas un email. Lo que apuntes aquí no lo ve nadie más.</p>
+      <p class="panel__entrada">Solo necesitas un email. Tus notas y citas del diario son solo tuyas; tus amigos ven qué lees y tus reseñas.</p>
 
       <form id="form-crear" class="formulario" novalidate>
         <div class="campo">

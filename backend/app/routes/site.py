@@ -6,7 +6,7 @@ Rutas de las páginas web (HTML) y de los ficheros que lee Google.
   que necesita Google (canonical, Open Graph...) llevan el dominio bueno
   tanto en tu ordenador como en internet.
 - robots.txt le dice a los buscadores qué pueden visitar. Solo les
-  cerramos /api/. Las páginas /entrar y /biblioteca sí pueden visitarlas,
+  cerramos /api/. Las páginas de la app (/entrar, /biblioteca...) sí pueden visitarlas,
   pero llevan <meta name="robots" content="noindex">, que es lo que de
   verdad evita que salgan en Google (si las bloqueáramos en robots.txt,
   Google no llegaría a leer ese noindex).
@@ -29,7 +29,13 @@ router = APIRouter(include_in_schema=False)  # no aparecen en /docs
 # Páginas públicas (las que queremos que salgan en Google).
 PUBLIC_PAGES = {"/": "index.html", "/privacidad": "privacidad.html"}
 # Páginas de la app (no tienen sentido en Google).
-APP_PAGES = {"/entrar": "entrar.html", "/biblioteca": "biblioteca.html"}
+APP_PAGES = {
+    "/entrar": "entrar.html",
+    "/para-ti": "para-ti.html",
+    "/amigos": "amigos.html",
+    "/biblioteca": "biblioteca.html",
+    "/diario": "diario.html",
+}
 
 
 @lru_cache  # lee cada fichero una sola vez y lo guarda en memoria

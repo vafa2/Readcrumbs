@@ -13,7 +13,8 @@ from psycopg import Connection, errors
 from ..config import ALLOW_SIGNUPS
 from .. import ratelimit
 from ..db import get_conn
-from ..schemas import DeleteAccountIn, LoginIn, SignupIn, UserOut
+from ..common import valid_time_zone
+from ..schemas import DeleteAccountIn, LoginIn, MeUpdate, SignupIn, UserOut
 from ..security import (
     current_user,
     end_session,
@@ -39,14 +40,16 @@ def signup(data: SignupIn, request: Request, response: Response, conn: Connectio
     ratelimit.signup_attempted(ip)
     try:
         user = conn.execute(
-            """INSERT INTO users (email, username, display_name, password_hash)
-               VALUES (%s, %s, %s, %s)
-               RETURNING id, email, username, display_name, created_at""",
+            """INSERT INTO users (email, username, display_name, password_hash, time_zone)
+               VALUES (%s, %s, %s, %s, %s)
+               RETURNING id, email, username, display_name, time_zone, created_at""",
             [
                 data.email.strip(),
                 data.username.strip().lower(),
                 (data.display_name or "").strip() or data.username.strip(),
                 hash_password(data.password),
+                # La zona horaria del navegador; si no la entendemos, Madrid.
+                valid_time_zone(conn, data.time_zone) or "Europe/Madrid",
             ],
         ).fetchone()
     except errors.UniqueViolation as exc:
@@ -68,7 +71,7 @@ def login(data: LoginIn, request: Request, response: Response, conn: Connection 
         raise HTTPException(429, detail="Demasiados intentos. Espera unos minutos y vuelve a probar.")
 
     row = conn.execute(
-        """SELECT id, email, username, display_name, created_at, password_hash
+        """SELECT id, email, username, display_name, time_zone, created_at, password_hash
            FROM users WHERE lower(email) = %s OR lower(username) = %s""",
         [ident, ident],
     ).fetchone()
@@ -93,6 +96,11 @@ def login(data: LoginIn, request: Request, response: Response, conn: Connection 
     # Antes de crear la sesión nueva, borramos las caducadas de esta persona
     # para que la tabla no crezca sin fin.
     conn.execute("DELETE FROM sessions WHERE user_id = %s AND expires_at < now()", [row["id"]])
+    # Si entras desde otro país, actualizamos tu zona horaria (ver common.today_for).
+    zone = valid_time_zone(conn, data.time_zone)
+    if zone and zone != row["time_zone"]:
+        conn.execute("UPDATE users SET time_zone = %s WHERE id = %s", [zone, row["id"]])
+        row["time_zone"] = zone
     start_session(conn, response, row["id"])
     return row
 
@@ -105,6 +113,27 @@ def logout(request: Request, response: Response, conn: Connection = Depends(get_
 @router.get("/me", response_model=UserOut)
 def me(user: dict = Depends(current_user)):
     """Devuelve el usuario de la sesión actual (o 401 si no hay sesión)."""
+    return user
+
+
+@router.patch("/me", response_model=UserOut)
+def update_me(
+    data: MeUpdate,
+    user: dict = Depends(current_user),
+    conn: Connection = Depends(get_conn),
+):
+    """Cambia tu nombre visible o tu zona horaria."""
+    if data.display_name is not None:
+        user["display_name"] = " ".join(data.display_name.split())
+    if data.time_zone is not None:
+        zone = valid_time_zone(conn, data.time_zone)
+        if zone is None:
+            raise HTTPException(422, detail="Zona horaria desconocida")
+        user["time_zone"] = zone
+    conn.execute(
+        "UPDATE users SET display_name = %s, time_zone = %s WHERE id = %s",
+        [user["display_name"], user["time_zone"], user["id"]],
+    )
     return user
 
 
@@ -137,10 +166,38 @@ def export_data(user: dict = Depends(current_user), conn: Connection = Depends(g
     del RGPD). La cabecera Content-Disposition hace que el navegador lo
     guarde como archivo en vez de mostrarlo.
     """
-    books = conn.execute(
-        "SELECT * FROM library WHERE user_id = %s ORDER BY added_at", [user["id"]]
-    ).fetchall()
-    payload = {"account": UserOut(**user).model_dump(mode="json"), "library": books}
+    me = [user["id"]]
+
+    def rows(query: str) -> list[dict]:
+        return conn.execute(query, me).fetchall()
+
+    payload = {
+        "account": UserOut(**user).model_dump(mode="json"),
+        "library": rows("SELECT * FROM library WHERE user_id = %s ORDER BY added_at"),
+        "past_readings": rows("""SELECT b.title, p.started_at, p.finished_at, p.rating
+                                 FROM past_readings p JOIN books b ON b.id = p.book_id
+                                 WHERE p.user_id = %s ORDER BY p.finished_at"""),
+        "reading_log": rows("""SELECT b.title, r.day, r.pages, r.from_page, r.to_page, r.minutes
+                               FROM reading_log r JOIN books b ON b.id = r.book_id
+                               WHERE r.user_id = %s ORDER BY r.day"""),
+        "journal": rows("""SELECT j.day, j.kind, j.body, j.page, b.title
+                           FROM journal_entries j LEFT JOIN books b ON b.id = j.book_id
+                           WHERE j.user_id = %s ORDER BY j.day, j.id"""),
+        "collections": rows("""SELECT c.name, array_remove(array_agg(b.title ORDER BY b.title), NULL) AS books
+                               FROM collections c
+                               LEFT JOIN collection_books cb ON cb.collection_id = c.id
+                               LEFT JOIN books b ON b.id = cb.book_id
+                               WHERE c.user_id = %s GROUP BY c.id ORDER BY c.name"""),
+        "reading_goals": rows("SELECT year, goal FROM reading_goals WHERE user_id = %s ORDER BY year"),
+        "friends": rows("""SELECT u.username, u.display_name, f.accepted_at FROM friends f
+                           JOIN users u ON u.id = f.friend_id WHERE f.user_id = %s"""),
+        "recommendations_sent": rows("""SELECT u.username AS to_user, b.title, r.message, r.created_at
+                                        FROM recommendations r JOIN users u ON u.id = r.to_user
+                                        JOIN books b ON b.id = r.book_id WHERE r.from_user = %s"""),
+        "activity": rows("""SELECT a.kind, b.title, a.rating, a.detail, a.created_at
+                            FROM activity a LEFT JOIN books b ON b.id = a.book_id
+                            WHERE a.user_id = %s ORDER BY a.created_at"""),
+    }
     return JSONResponse(
         jsonable_encoder(payload),
         headers={"Content-Disposition": 'attachment; filename="readcrumbs-mis-datos.json"'},

@@ -134,17 +134,29 @@ def current_user(request: Request, conn: Connection = Depends(get_conn)) -> dict
     """
     Dependencia que usan todas las rutas privadas: devuelve el usuario que
     ha iniciado sesión o responde 401 ("no autorizado").
-
     """
+    user = _user_from_session(request, conn)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Necesitas iniciar sesión")
+    return user
+
+
+def optional_user(request: Request, conn: Connection = Depends(get_conn)) -> dict | None:
+    """
+    Como current_user, pero para páginas públicas (el ranking, la ficha de
+    un libro): si no hay sesión devuelve None en vez de dar error, y la
+    ruta decide qué enseñar a quien no ha entrado.
+    """
+    return _user_from_session(request, conn)
+
+
+def _user_from_session(request: Request, conn: Connection) -> dict | None:
     token = session_token(request)
     if not token:
-        raise HTTPException(status_code=401, detail="Necesitas iniciar sesión")
-    user = conn.execute(
-        """SELECT u.id, u.email, u.username, u.display_name, u.created_at
+        return None
+    return conn.execute(
+        """SELECT u.id, u.email, u.username, u.display_name, u.time_zone, u.created_at
            FROM sessions s JOIN users u ON u.id = s.user_id
            WHERE s.token_hash = %s AND s.expires_at > now()""",
         [_hash_token(token)],
     ).fetchone()
-    if user is None:
-        raise HTTPException(status_code=401, detail="Tu sesión ha caducado")
-    return user

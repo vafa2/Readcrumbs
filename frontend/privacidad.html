@@ -2,37 +2,39 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Privacidad · Readcrumbs</title>
-  <meta name="description" content="Qué datos guarda Readcrumbs, para qué, y cómo puedes descargarlos o borrarlos cuando quieras.">
+  <meta name="description" content="Qué datos guarda Readcrumbs, quién ve qué, y cómo puedes descargarlos o borrarlos cuando quieras.">
   <link rel="canonical" href="%SITE_URL%/privacidad">
-  <meta name="theme-color" content="#eef0eb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1a2320" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f7f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101715" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
   <link rel="manifest" href="/assets/site.webmanifest">
+
+  <!-- Las dos letras que se ven nada más entrar: las pedimos cuanto antes. -->
+  <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- tema.js va sin "defer": decide claro u oscuro antes de pintar nada. -->
+  <script src="/assets/js/tema.js"></script>
   <link rel="stylesheet" href="/assets/css/base.css">
-  <link rel="stylesheet" href="/assets/css/portada.css">
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
 
-  <header class="cabecera">
-    <div class="envoltura cabecera__fila">
-      <a class="marca" href="/" aria-label="Readcrumbs, inicio">
+  <header class="contenedor cabecera-simple">
+    <a class="marca" href="/" aria-label="Readcrumbs, inicio">
         <svg class="marca__migas" viewBox="0 0 100 90" aria-hidden="true"><polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/><polygon points="38,52 47,46 55,51 53,60 43,62"/><polygon points="62,36 69,32 75,37 72,44 64,43"/><polygon points="82,22 87,19 92,24 88,29 82,27"/></svg>
         <span class="marca__nombre">readcrumbs</span>
       </a>
-      <nav class="navegacion" aria-label="Cuenta">
-        <a href="/entrar">Entrar</a>
-      </nav>
-    </div>
+    <nav aria-label="Cuenta"><a class="boton boton--suave boton--pequeno" href="/entrar">Entrar</a></nav>
   </header>
 
-  <main id="contenido" class="envoltura">
+  <main id="contenido" class="contenedor">
     <article class="prosa">
-      <p class="versalitas">Nota sobre tus datos</p>
+      <p class="antetitulo">Sobre tus datos</p>
       <h1>Privacidad</h1>
       <p class="prosa__entrada">Readcrumbs guarda lo justo para funcionar. No hay publicidad, no se venden datos y no hay cookies de seguimiento.</p>
 
@@ -40,26 +42,40 @@
       <ul>
         <li>Tu email, tu nombre de usuario y, si lo escribes, cómo te llamas.</li>
         <li>Tu contraseña, pero nunca tal cual: solo una huella cifrada (un <i>hash</i>) de la que no se puede sacar la contraseña original.</li>
-        <li>Tu biblioteca: los libros que añades, su estante, tus notas, fechas, etiquetas y reseñas.</li>
+        <li>Tu biblioteca: los libros que añades, su estado (quiero leer, leyendo, leído, abandonado), tus notas en migas, reseñas, etiquetas de ánimo y colecciones.</li>
+        <li>Tu diario: por qué página vas cada día, los minutos que apuntes, tus notas y tus citas.</li>
+        <li>Tus amigos, vuestras rachas, los "me gusta" y los libros que os recomendáis.</li>
+        <li>Tu zona horaria, para saber cuándo empieza y acaba "hoy" en tus rachas.</li>
+      </ul>
+
+      <h2>Quién ve qué</h2>
+      <ul>
+        <li><b>Solo tú</b>: tu email, tu diario (notas, citas, páginas y minutos) y los libros de tus colecciones (tus amigos solo ven el nombre de una colección cuando la creas).</li>
+        <li><b>Tus amigos</b> (las personas cuya solicitud has aceptado): qué lees, qué terminas y con qué nota, tus reseñas (las que marques con spoilers salen tapadas) y tu actividad.</li>
+        <li><b>Cualquiera</b>: los rankings de "Lo más valorado", que son medias de las notas de todo el mundo, sin nombres. Nadie puede ver tus notas una a una si no es tu amigo.</li>
+        <li>Para encontrarte, otras personas pueden buscar tu nombre de usuario. Nunca se enseña tu email.</li>
       </ul>
 
       <h2>Cookies</h2>
-      <p>Dos, y las dos son imprescindibles: una mantiene tu sesión abierta y la otra protege los formularios para que ninguna otra web pueda actuar en tu nombre. Caducan a los 30 días o al salir de tu cuenta.</p>
+      <p>Dos, y las dos son imprescindibles: una mantiene tu sesión abierta y la otra protege los formularios para que ninguna otra web pueda actuar en tu nombre. Caducan a los 30 días o al salir de tu cuenta. Además, si eliges modo claro u oscuro, tu navegador lo recuerda (sin cookie, en su propio almacenamiento).</p>
 
-      <h2>Búsqueda de libros</h2>
-      <p>Cuando buscas un libro para añadirlo, tu navegador consulta el catálogo abierto de <a class="enlace" href="https://openlibrary.org" rel="noopener">Open Library</a>, y de ahí vienen también las portadas. Open Library recibe solo el texto que buscas, no tu cuenta.</p>
+      <h2>Búsqueda de libros y portadas</h2>
+      <p>Cuando buscas un libro para añadirlo, tu navegador consulta el catálogo abierto de <a class="enlace" href="https://openlibrary.org" rel="noopener">Open Library</a>, y de ahí vienen también las portadas y las sinopsis. Open Library recibe solo el texto que buscas, no tu cuenta.</p>
+
+      <h2>Escanear un código de barras</h2>
+      <p>Si pulsas "Escanear", tu navegador te pide permiso para usar la cámara. La imagen se analiza en tu propio dispositivo para leer el ISBN y no se envía a ningún sitio; la cámara se apaga en cuanto cierras el escáner.</p>
 
       <h2>App para Windows</h2>
       <p>La app de escritorio abre esta misma web en su propia ventana y guarda en tu ordenador las mismas dos cookies. Además, al abrirse y cada pocas horas, pregunta a GitHub, donde se publican las versiones, si hay una nueva. GitHub recibe esa consulta como recibe cualquier visita a una web, pero no sabe nada de tu cuenta ni de tus libros.</p>
 
       <h2>Descargar o borrar tus datos</h2>
-      <p>Desde tu biblioteca, en el menú con tu nombre, puedes descargar todo lo que has guardado en un archivo, o borrar tu cuenta. Al borrarla se elimina todo lo tuyo al momento y para siempre.</p>
+      <p>En el menú de tu cuenta (tu inicial, arriba a la derecha) puedes descargar todo lo que has guardado en un archivo, o borrar tu cuenta. Al borrarla se elimina todo lo tuyo al momento y para siempre: biblioteca, diario, rachas y amistades. Las medias de los rankings se recalculan sin tus notas.</p>
     </article>
   </main>
 
-  <footer class="colofon">
-    <div class="envoltura colofon__fila">
-      <p class="colofon__texto">Readcrumbs se compone en Literata e Instrument Sans. Cada libro, una miga.</p>
+  <footer class="pie">
+    <div class="contenedor">
+      <p>Readcrumbs · gratis, sin anuncios. Los datos de los libros vienen de <a href="https://openlibrary.org" rel="noopener">Open Library</a>.</p>
       <p><a href="/">Inicio</a> · <a href="/entrar">Entrar</a></p>
     </div>
   </footer>

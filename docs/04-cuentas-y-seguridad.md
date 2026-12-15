@@ -57,14 +57,36 @@ CSRF (*Cross-Site Request Forgery*) es cuando una web maliciosa intenta que tu n
 El middleware `security_headers` añade a cada respuesta:
 
 - **Content-Security-Policy**: una lista blanca de orígenes desde los que la página puede cargar scripts, estilos, fuentes e imágenes. Por eso en el frontend no hay `<script>` con código dentro, ni `onclick=""`, ni `style=""`: todo va en ficheros `.js` y `.css` propios.
-- `X-Content-Type-Options: nosniff`, `Referrer-Policy` y `Permissions-Policy`: pequeños endurecimientos del navegador.
+- `X-Content-Type-Options: nosniff` y `Referrer-Policy`: pequeños endurecimientos del navegador.
+- `Permissions-Policy: camera=(self), microphone=(), geolocation=()`: la cámara solo la puede pedir Readcrumbs (para escanear el código de barras de un libro), y el micrófono y la ubicación no los puede pedir nadie. La imagen de la cámara se analiza en tu móvil y no se envía a ningún sitio.
 - `Strict-Transport-Security` (solo en producción): obliga a usar siempre HTTPS.
+
+## Quién ve qué
+
+Con amigos, la privacidad ya no es solo "cada uno lo suyo". Las reglas son estas, y la página `/privacidad` las cuenta igual:
+
+| Quién | Qué ve |
+|---|---|
+| Solo tú | Tu email, tus notas y citas del diario, qué libros hay en cada colección y los libros que marcaste "No me interesa". |
+| Tus amigos | Qué lees y por qué página vas, tus notas del 1 al 5, tus reseñas (con los spoilers tapados), tus estanterías y tu actividad. |
+| Cualquiera | Los rankings y las medias de cada libro, siempre **agregados**: "4,6 de media con 12 notas", nunca la nota de una persona concreta. |
+
+En el código eso se traduce en dos reglas:
+
+1. Las rutas que enseñan algo de otra persona (`/api/friends/{usuario}`, la actividad, las rachas, las recomendaciones) comprueban antes con `are_friends` que de verdad sois amigos. Si no, responden 404 ("no encontrado").
+2. Las rutas públicas de `catalog.py` solo devuelven medias, recuentos y porcentajes.
+
+Buscar personas (`/api/users/search`) encuentra por el principio del nombre de usuario o del nombre, y solo devuelve esos dos datos: nunca el email.
+
+## Volver a donde estabas, sin abrir la puerta a otras webs
+
+Si abres `/amigos` sin sesión, te manda a `/entrar?volver=/amigos` y, al entrar, vuelves ahí. Parece inocente, pero es una trampa conocida (*open redirect*): alguien podría enviarte un enlace a `/entrar?volver=https://web-falsa.com` para que, tras escribir tu contraseña en la web de verdad, acabes en una copia. Por eso `entrar.js` solo acepta un `volver` que empiece por una sola `/` (una página de Readcrumbs) y, si no, te lleva a la biblioteca.
 
 ## Tus datos (RGPD)
 
 En Europa, quien usa una web tiene derecho a llevarse sus datos y a borrarlos. Para eso están:
 
-- `GET /api/auth/export`: descarga todo en un JSON.
+- `GET /api/auth/export`: descarga todo en un JSON, también el diario, las colecciones, los días de lectura y las amistades.
 - `DELETE /api/auth/me` con `{"password": "..."}`: borra la cuenta. Pide la contraseña otra vez, por si alguien encuentra tu sesión abierta. Gracias a `ON DELETE CASCADE` desaparece todo lo tuyo.
 
 Y la página `/privacidad` explica qué se guarda. Solo hay una cookie, y es imprescindible para la sesión, así que no hace falta el típico aviso de cookies.

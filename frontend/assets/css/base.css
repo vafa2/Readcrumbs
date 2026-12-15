@@ -1,456 +1,389 @@
-/* =========================================================================
-   Readcrumbs · estilos comunes a todas las páginas
-   -------------------------------------------------------------------------
-   Orden del archivo:
-     1. Tipografías (@font-face)
-     2. Variables de diseño (colores, tipos, espacios) y modo oscuro
-     3. Reset mínimo y estilos base de HTML
-     4. Piezas reutilizables: migas, botones, enlaces, campos, cabecera, pie
-   ========================================================================= */
+/* =====================================================================
+   Readcrumbs · estilos base
+   =====================================================================
+   Lo que comparten TODAS las páginas: tipografías, colores, botones,
+   formularios, migas, portadas y avatares. Cada página añade después su
+   propia hoja (app.css para la aplicación, entrar.css, etc.).
+
+   Colores claros y oscuros con light-dark()
+   -----------------------------------------
+   Cada color se define UNA vez con sus dos versiones:
+       --papel: light-dark(#f5f7f3, #101715);
+   El navegador elige la primera en modo claro y la segunda en oscuro.
+   Qué modo toca lo decide `color-scheme`: por defecto el del sistema
+   ("light dark"), pero si eliges uno en el menú de tu cuenta, tema.js
+   pone data-tema="claro" u "oscuro" en <html> y manda ese.
+   ===================================================================== */
 
 
-/* 1. Tipografías ----------------------------------------------------------
-   Las fuentes están dentro del proyecto (carpeta /fonts) en vez de cargarse
-   desde Google: la web va más rápida y no se envía la IP de cada visitante
-   a terceros (algo que el RGPD europeo mira con lupa).
-   "unicode-range" hace que el navegador solo descargue el archivo
-   "latin-ext" si la página contiene letras como ł, ő o ș. */
-
+/* ---------------------------------------------------------------------
+   Tipografías (autoalojadas: los archivos están en /assets/fonts)
+   ---------------------------------------------------------------------
+   Son "variables": un solo archivo trae todos los grosores (200 a 800).
+   unicode-range dice qué letras hay en cada archivo; el navegador solo
+   descarga latin-ext si en la página aparece alguna de esas letras.
+   font-display: swap enseña el texto enseguida con una letra del sistema
+   y la cambia cuando llega la buena. */
 @font-face {
-  font-family: "Literata";
+  font-family: "Bricolage Grotesque";
   font-style: normal;
-  font-weight: 300 700;
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
   font-display: swap;
-  src: url("../fonts/literata-latin.woff2") format("woff2");
+  src: url(/assets/fonts/bricolage-grotesque-latin.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "Literata";
+  font-family: "Bricolage Grotesque";
   font-style: normal;
-  font-weight: 300 700;
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
   font-display: swap;
-  src: url("../fonts/literata-latin-ext.woff2") format("woff2");
+  src: url(/assets/fonts/bricolage-grotesque-latin-ext.woff2) format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: "Literata";
-  font-style: italic;
-  font-weight: 300 700;
+  font-family: "Hanken Grotesk";
+  font-style: normal;
+  font-weight: 100 900;
   font-display: swap;
-  src: url("../fonts/literata-italic-latin.woff2") format("woff2");
+  src: url(/assets/fonts/hanken-grotesk-latin.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "Literata";
-  font-style: italic;
-  font-weight: 300 700;
-  font-display: swap;
-  src: url("../fonts/literata-italic-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Instrument Sans";
+  font-family: "Hanken Grotesk";
   font-style: normal;
-  font-weight: 400 600;
+  font-weight: 100 900;
   font-display: swap;
-  src: url("../fonts/instrument-sans-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Instrument Sans";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("../fonts/instrument-sans-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  src: url(/assets/fonts/hanken-grotesk-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* 2. Variables de diseño --------------------------------------------------
-   Las "custom properties" (--nombre) son variables de CSS. Se definen una
-   vez aquí y se usan en todo el sitio con var(--nombre). Cambiar un color
-   en este bloque lo cambia en todas las páginas.
 
-   La paleta sale del pan y del papel, apagada a propósito:
-     papel     -> gris verdoso muy claro, como una hoja reciclada
-     tinta     -> verde muy oscuro, casi negro
-     corteza   -> el color de la corteza del pan: las migas del logo
-     pizarra   -> azul grisáceo; estado "Quiero leer"
-     corteza   -> también el estado "Leyendo" (el rastro que se está dejando)
-     musgo     -> verde; estado "Leído"
-   "corteza" es para rellenos (migas, iconos). Para TEXTO de ese color se
-   usa "corteza-texto", más oscura, para que se lea bien sobre el papel. */
-
+/* ---------------------------------------------------------------------
+   Variables: colores, letras, radios y sombras
+   --------------------------------------------------------------------- */
 :root {
-  --papel: #eef0eb;
-  --papel-hondo: #e2e5de;
-  --papel-alto: #f6f7f3;
-  --tinta: #22302b;
-  --tinta-2: #4a5752;
-  --tinta-3: #5f6b66;
-  --hilo: #d0d5cc;
-  --hilo-fuerte: #b2b9ae;
-
-  --corteza: #c27a3e;
-  --corteza-texto: #93531f;
-  --corteza-hondo: #7a4318;
-  --pizarra: #4d6472;
-  --musgo: #5a7149;
-  --miel: #b58d4a;
-
-  /* Tipos de letra. Si una fuente no carga, se usa la siguiente de la lista. */
-  --letra-libro: "Literata", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --letra-ui: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
-
-  /* Escala tipográfica fluida: clamp(mínimo, ideal, máximo).
-     El tamaño crece con el ancho de la pantalla sin saltos bruscos. */
-  --t-0: 0.8125rem;
-  --t-1: 0.9375rem;
-  --t-2: 1.0625rem;
-  --t-3: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
-  --t-4: clamp(1.6rem, 1.3rem + 1.4vw, 2.25rem);
-  --t-5: clamp(2.4rem, 1.6rem + 3.6vw, 4.6rem);
-
-  /* Espaciado: cada paso es aproximadamente 1,5 veces el anterior. */
-  --e-1: 0.25rem;
-  --e-2: 0.5rem;
-  --e-3: 0.75rem;
-  --e-4: 1.125rem;
-  --e-5: 1.75rem;
-  --e-6: 2.75rem;
-  --e-7: 4.25rem;
-  --e-8: 6.5rem;
-
-  --ancho: 72rem;          /* ancho máximo del contenido */
-  --radio: 3px;            /* esquinas apenas redondeadas */
-  --curva: cubic-bezier(.2, .7, .2, 1);
-
   color-scheme: light dark;
+
+  /* Fondos y texto */
+  --papel:        light-dark(#f5f7f3, #101715);   /* fondo de la página */
+  --papel-2:      light-dark(#edf1ec, #162019);   /* fondos suaves dentro de tarjetas */
+  --tarjeta:      light-dark(#ffffff, #19231f);
+  --tinta:        light-dark(#1c2b25, #eef2ee);   /* texto principal */
+  --gris:         light-dark(#5d6a64, #9aa8a1);   /* texto secundario */
+  --gris-2:       light-dark(#97a29c, #5f6c66);   /* texto terciario y números grandes apagados */
+  --linea:        light-dark(rgba(28, 43, 37, .08), rgba(255, 255, 255, .08));
+  --vacia:        light-dark(rgba(28, 43, 37, .12), rgba(255, 255, 255, .13));   /* migas sin rellenar */
+
+  /* La marca: corteza de pan */
+  --corteza:       light-dark(#c8783a, #e89a5c);
+  --corteza-boton: light-dark(#b9692d, #e89a5c);  /* un punto más oscura: el texto blanco se lee mejor */
+  --corteza-texto: light-dark(#9a5420, #eda36e);  /* para texto de color sobre el papel */
+  --corteza-suave: light-dark(rgba(200, 120, 58, .14), rgba(232, 154, 92, .16));
+  --sobre-corteza: light-dark(#ffffff, #101715);  /* texto encima de un botón corteza */
+  --acento-claro:  #f0a868;                       /* corteza encima de los paneles verdes */
+
+  /* Un color por estado de lectura */
+  --pizarra: light-dark(#46708a, #8fb6cf);   /* quiero leer */
+  --musgo:   light-dark(#4e8a46, #86c47a);   /* leído */
+  --miel:    light-dark(#c9a04a, #d9b467);
+  --estado-leyendo:    var(--corteza);
+  --estado-quiero:     var(--pizarra);
+  --estado-leido:      var(--musgo);
+  --estado-abandonado: var(--gris-2);
+
+  /* Paneles oscuros (ranking n.º 1, rachas, ficha) y barra de navegación */
+  --verde-hondo: light-dark(#1d3b30, #1c3229);
+  --sobre-verde: #ffffff;
+
+  /* Letras */
+  --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --texto:   "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+  /* Formas */
+  --radio-s: 12px;
+  --radio:   18px;
+  --radio-l: 26px;
+  --sombra-tarjeta: 0 1px 2px light-dark(rgba(28, 43, 37, .05), rgba(0, 0, 0, .3)),
+                    0 4px 14px light-dark(rgba(28, 43, 37, .04), rgba(0, 0, 0, .15));
+  --sombra-portada: 0 1px 1px rgba(0, 0, 0, .06), 0 6px 14px light-dark(rgba(28, 43, 37, .12), rgba(0, 0, 0, .35));
+  --sombra-flotante: 0 14px 40px light-dark(rgba(28, 43, 37, .16), rgba(0, 0, 0, .5));
+
+  /* Anchura máxima del contenido */
+  --ancho: 1360px;
+  --margen: clamp(18px, 4vw, 56px);
 }
-
-/* Modo oscuro automático: si el sistema del visitante está en oscuro,
-   se cambian solo los valores de las variables; el resto del CSS no se toca. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --papel: #1a2320;
-    --papel-hondo: #212b28;
-    --papel-alto: #1e2825;
-    --tinta: #e6e9e2;
-    --tinta-2: #b7beb6;
-    --tinta-3: #939b94;
-    --hilo: #2e3a36;
-    --hilo-fuerte: #45524d;
-
-    --corteza: #e2a36a;
-    --corteza-texto: #e8ad78;
-    --corteza-hondo: #f0c096;
-    --pizarra: #9db3c0;
-    --musgo: #a8bd94;
-    --miel: #d6b479;
-  }
-}
+:root[data-tema="claro"]  { color-scheme: light; }
+:root[data-tema="oscuro"] { color-scheme: dark; }
 
 
-/* 3. Reset y base ---------------------------------------------------------- */
-
+/* ---------------------------------------------------------------------
+   Reinicio: quitamos márgenes y estilos raros que cada navegador pone
+   --------------------------------------------------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
-
-html {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
-
+* { margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 90px; }
 body {
-  margin: 0;
   min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  background-color: var(--papel);
+  background: var(--papel);
   color: var(--tinta);
-  font-family: var(--letra-ui);
-  font-size: var(--t-2);
-  line-height: 1.6;
-  text-rendering: optimizeLegibility;
+  font-family: var(--texto);
+  font-size: 15.5px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  /* Grano de papel muy suave, dibujado con un filtro SVG (sin imágenes). */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.13 0 0 0 0 0.19 0 0 0 0 0.17 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  -moz-osx-font-smoothing: grayscale;
 }
-
-main { flex: 1; }
-
-/* El atributo hidden de HTML siempre gana, aunque una clase diga display:grid. */
-[hidden] { display: none !important; }
-
 img, svg { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3, h4, h5 { font-family: var(--display); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+[hidden] { display: none !important; }
+::selection { background: var(--corteza-suave); }
+:focus-visible { outline: 2.5px solid var(--corteza); outline-offset: 2px; border-radius: 6px; }
 
-h1, h2, h3, h4 {
-  margin: 0;
-  font-family: var(--letra-libro);
-  font-weight: 400;
-  line-height: 1.12;
-  letter-spacing: -0.01em;
-  /* Literata ajusta el dibujo de la letra al tamaño (eje "opsz"). */
-  font-optical-sizing: auto;
-  text-wrap: balance;
-}
-
-p { margin: 0; text-wrap: pretty; }
-
-a { color: inherit; }
-
-::selection { background: color-mix(in srgb, var(--corteza) 32%, transparent); }
-
-/* Contorno visible al navegar con teclado (Tab). Nunca se quita: es
-   la forma en que una persona sin ratón sabe dónde está. */
-:focus-visible {
-  outline: 2px solid var(--corteza-texto);
-  outline-offset: 3px;
-  border-radius: var(--radio);
-}
-
-/* Texto solo para lectores de pantalla (invisible en pantalla). */
+/* Texto solo para lectores de pantalla (personas ciegas): invisible en pantalla. */
 .solo-lector {
-  position: absolute !important;
-  width: 1px; height: 1px;
-  margin: -1px; padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
-
-/* Enlace "Saltar al contenido": aparece solo al pulsar Tab al entrar. */
+/* "Saltar al contenido": aparece al pulsar Tab, para quien navega con teclado. */
 .saltar {
-  position: absolute;
-  left: var(--e-4);
-  top: -4rem;
-  z-index: 10;
-  padding: var(--e-2) var(--e-4);
-  background: var(--tinta);
-  color: var(--papel);
-  font-size: var(--t-1);
-  text-decoration: none;
+  position: absolute; left: 12px; top: -60px; z-index: 100;
+  background: var(--tinta); color: var(--papel); padding: 10px 16px; border-radius: 999px; font-weight: 600;
 }
-.saltar:focus { top: var(--e-3); }
+.saltar:focus { top: 12px; }
 
-/* Si la persona ha pedido al sistema menos animaciones, se respetan. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-.envoltura {
-  width: min(100% - 2 * var(--e-5), var(--ancho));
-  margin-inline: auto;
-}
-
-/* Versalitas: mayúsculas pequeñas y espaciadas, como en los índices de
-   los libros. Se usan para etiquetas y datos secundarios. */
-.versalitas {
-  font-family: var(--letra-ui);
-  font-size: var(--t-0);
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--tinta-3);
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 
 
-/* 4. Piezas reutilizables ------------------------------------------------- */
+/* ---------------------------------------------------------------------
+   Logo: cuatro migas en diagonal + "readcrumbs"
+   --------------------------------------------------------------------- */
+.marca { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 600; font-size: 22px; letter-spacing: -.02em; color: var(--tinta); }
+.marca__migas { width: 30px; height: 27px; fill: var(--corteza); flex: none; }
+.marca__migas polygon { transition: transform .4s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; transform-origin: center; }
+.marca:hover .marca__migas polygon:nth-child(odd)  { transform: translateY(-2px) rotate(-8deg); }
+.marca:hover .marca__migas polygon:nth-child(even) { transform: translateY(1px) rotate(10deg); }
 
-/* La miga: el motivo de toda la identidad. Es un trocito irregular,
-   recortado con clip-path (un polígono de 6 o 7 puntas). Hay tres formas
-   para que, puestas en fila, no parezcan todas iguales, como las migas de
-   verdad. El tamaño se cambia con --tam y el color con --color-miga. */
-.miga {
-  --tam: 0.75rem;
-  --color-miga: var(--corteza);
-  display: inline-block;
-  flex: none;
-  width: var(--tam);
-  height: var(--tam);
-  background: var(--color-miga);
-  clip-path: polygon(18% 28%, 52% 4%, 88% 20%, 96% 64%, 60% 96%, 14% 82%, 2% 50%);
-}
-.miga--2 { clip-path: polygon(10% 40%, 40% 8%, 82% 12%, 98% 52%, 76% 92%, 30% 94%); }
-.miga--3 { clip-path: polygon(4% 30%, 46% 2%, 94% 30%, 84% 86%, 36% 98%, 8% 72%); }
 
-/* Botones ------------------------------------------------------------------ */
+/* ---------------------------------------------------------------------
+   Titulares
+   --------------------------------------------------------------------- */
+.antetitulo { font-size: 15px; font-weight: 500; color: var(--gris); margin-bottom: 10px; }
+.titular { font-size: clamp(38px, 5.2vw, 62px); font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+.titulo-seccion { font-size: 27px; letter-spacing: -.025em; }
+
+
+/* ---------------------------------------------------------------------
+   Botones y enlaces
+   --------------------------------------------------------------------- */
 .boton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--e-2);
-  min-height: 2.75rem;            /* 44 px: tamaño táctil mínimo recomendado */
-  padding: 0 var(--e-5);
-  border: 1px solid var(--tinta);
-  border-radius: var(--radio);
-  background: var(--tinta);
-  color: var(--papel);
-  font: 500 var(--t-1) / 1 var(--letra-ui);
-  letter-spacing: 0.01em;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color .2s var(--curva), border-color .2s var(--curva), color .2s var(--curva);
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 42px; padding: 0 20px; border-radius: 999px;
+  background: var(--corteza-boton); color: var(--sobre-corteza);
+  font-weight: 650; font-size: 14.5px; white-space: nowrap;
+  transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease;
 }
-.boton:hover { background: var(--corteza-hondo); border-color: var(--corteza-hondo); }
-@media (prefers-color-scheme: dark) {
-  .boton:hover { background: var(--corteza); border-color: var(--corteza); color: #1a2320; }
-}
-.boton[disabled], .boton[aria-busy="true"] { opacity: .6; cursor: progress; }
+.boton:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--corteza) 60%, transparent); }
+.boton:active { transform: translateY(0); }
+.boton[disabled], .boton[aria-busy="true"] { opacity: .55; pointer-events: none; }
+.boton--suave { background: var(--corteza-suave); color: var(--corteza-texto); }
+.boton--suave:hover { box-shadow: none; background: color-mix(in srgb, var(--corteza) 22%, transparent); }
+.boton--linea { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+.boton--linea:hover { box-shadow: inset 0 0 0 1.5px currentColor; background: color-mix(in srgb, currentColor 8%, transparent); }
+.boton--neutro { background: var(--tarjeta); color: var(--tinta); box-shadow: 0 0 0 1px var(--linea); }
+.boton--neutro:hover { box-shadow: 0 0 0 1px var(--vacia); }
+.boton--peligro { background: #b23b2a; color: #fff; }
+.boton--pequeno { min-height: 34px; padding: 0 14px; font-size: 13px; }
+.boton--icono { width: 42px; padding: 0; }
 
-.boton--hueco {
-  background: transparent;
-  color: var(--tinta);
-  border-color: var(--hilo-fuerte);
-}
-.boton--hueco:hover { background: transparent; color: var(--corteza-hondo); border-color: var(--corteza); }
-@media (prefers-color-scheme: dark) {
-  .boton--hueco:hover { background: transparent; color: var(--corteza); }
-}
+.enlace { color: var(--corteza-texto); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+.enlace:hover { text-decoration-color: currentColor; }
+.ver { color: var(--corteza-texto); font-weight: 600; font-size: 14.5px; }
+.ver:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* Cosas que solo se ven en el móvil (por ejemplo, el enlace al Diario de la Biblioteca). */
+.solo-movil { display: none !important; }
+@media (max-width: 760px) { .solo-movil { display: inline-flex !important; } }
 
-.boton--peligro {
-  background: transparent;
-  color: var(--corteza-hondo);
-  border-color: color-mix(in srgb, var(--corteza) 55%, transparent);
-}
-.boton--peligro:hover { background: var(--corteza-hondo); color: var(--papel); }
 
-/* Enlace con subrayado fino que se vuelve color corteza al pasar el ratón. */
-.enlace {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.25em;
-  text-decoration-color: var(--hilo-fuerte);
-  transition: text-decoration-color .2s, color .2s;
+/* ---------------------------------------------------------------------
+   Chips (filtros y etiquetas)
+   --------------------------------------------------------------------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip {
+  display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+  min-height: 36px; padding: 0 15px; border-radius: 999px;
+  background: var(--tarjeta); box-shadow: 0 0 0 1px var(--linea);
+  font-size: 14px; font-weight: 500; color: var(--tinta);
+  transition: background-color .15s ease, color .15s ease;
 }
-.enlace:hover { color: var(--corteza-hondo); text-decoration-color: currentColor; }
-@media (prefers-color-scheme: dark) { .enlace:hover { color: var(--corteza); } }
-
-/* Campos de formulario ------------------------------------------------------ */
-.campo { display: grid; gap: var(--e-2); }
-.campo > label, .campo__etiqueta {
-  font-size: var(--t-1);
-  font-weight: 500;
-  color: var(--tinta);
+button.chip:hover { box-shadow: 0 0 0 1px var(--vacia); }
+.chip[aria-pressed="true"], .chip[aria-current="true"], .chip--on {
+  /* De día, verde hondo; de noche, casi blanco (el verde no se distinguiría del fondo). */
+  background: light-dark(var(--verde-hondo), #e6ece7); color: light-dark(#fff, #101715); box-shadow: none;
 }
-.campo__ayuda { font-size: var(--t-0); color: var(--tinta-3); }
+.chip b { font-weight: 600; opacity: .55; }
+.chip .miga { --t: 9px; }
+.chip--plano { background: transparent; }
+.separador { width: 1px; height: 22px; background: var(--linea); margin: 0 6px; flex: none; }
 
+
+/* ---------------------------------------------------------------------
+   Formularios
+   --------------------------------------------------------------------- */
+.campo { display: grid; gap: 6px; }
+.campo > label, .campo__etiqueta { font-weight: 600; font-size: 14px; }
+.campo__ayuda { font-size: 13px; color: var(--gris); }
+.opcional { font-weight: 400; color: var(--gris); }
 .entrada {
-  width: 100%;
-  min-height: 2.875rem;
-  padding: var(--e-2) var(--e-3);
-  border: 1px solid var(--hilo-fuerte);
-  border-radius: var(--radio);
-  background: var(--papel-alto);
-  color: var(--tinta);
-  font: 400 var(--t-2) / 1.4 var(--letra-ui);
-  transition: border-color .15s, box-shadow .15s;
+  width: 100%; min-height: 46px; padding: 10px 14px; border-radius: var(--radio-s);
+  background: var(--tarjeta); border: 0; box-shadow: inset 0 0 0 1.5px var(--vacia);
+  font-size: 16px; /* con 16 px el iPhone no hace zoom al escribir */
+  transition: box-shadow .15s ease;
 }
-.entrada::placeholder { color: var(--tinta-3); opacity: .8; }
-.entrada:hover { border-color: var(--tinta-3); }
-.entrada:focus { outline: none; border-color: var(--tinta); box-shadow: 0 0 0 3px color-mix(in srgb, var(--corteza) 28%, transparent); }
-.entrada[aria-invalid="true"] { border-color: var(--corteza-texto); }
-textarea.entrada { min-height: 8rem; resize: vertical; font-family: var(--letra-libro); font-size: var(--t-2); line-height: 1.55; }
-select.entrada {
-  appearance: none;
-  padding-right: 2.25rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235f6b66' stroke-width='1.5'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right .85rem center;
-}
+.entrada::placeholder { color: var(--gris-2); }
+.entrada:hover { box-shadow: inset 0 0 0 1.5px var(--gris-2); }
+.entrada:focus { outline: none; box-shadow: inset 0 0 0 2px var(--corteza); }
+.entrada[aria-invalid="true"] { box-shadow: inset 0 0 0 2px #c0392b; }
+textarea.entrada { min-height: 110px; resize: vertical; line-height: 1.5; }
+select.entrada { appearance: none; padding-right: 38px; background-image: linear-gradient(45deg, transparent 50%, var(--gris) 50%), linear-gradient(135deg, var(--gris) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+.casilla { display: inline-flex; gap: 10px; align-items: center; font-size: 14.5px; cursor: pointer; }
+.casilla input { width: 18px; height: 18px; accent-color: var(--corteza); }
+.aviso { font-size: 14px; font-weight: 500; color: #b23b2a; }
+.aviso:empty, .error-campo:empty { display: none; }
+.aviso--bien { color: var(--musgo); }
+.error-campo { font-size: 13px; color: #b23b2a; font-weight: 500; }
 
-/* Mensajes de error/éxito dentro de formularios. */
-.aviso {
-  display: flex;
-  gap: var(--e-3);
-  padding: var(--e-3) var(--e-4);
-  border-left: 3px solid var(--corteza);
-  background: color-mix(in srgb, var(--corteza) 9%, var(--papel));
-  color: var(--tinta);
-  font-size: var(--t-1);
-}
-.aviso:empty { display: none; }
-.aviso--bien { border-left-color: var(--musgo); background: color-mix(in srgb, var(--musgo) 10%, var(--papel)); }
-.error-campo { color: var(--corteza-hondo); font-size: var(--t-0); }
-.error-campo:empty { display: none; }
-@media (prefers-color-scheme: dark) { .error-campo { color: var(--corteza-texto); } }
 
-/* Cabecera ------------------------------------------------------------------ */
-.cabecera {
-  position: relative;
-  padding-block: var(--e-5) var(--e-4);
+/* ---------------------------------------------------------------------
+   Migas: el motivo de Readcrumbs
+   ---------------------------------------------------------------------
+   Una miga es un cuadrado recortado con clip-path en forma de trocito de
+   pan. Sirven de estrellas para las notas, de barra de progreso, de
+   puntos en el calendario... --t es su tamaño y --c su color. */
+.miga {
+  display: inline-block; flex: none;
+  width: var(--t, 11px); height: var(--t, 11px);
+  background: var(--c, var(--corteza));
+  clip-path: polygon(18% 30%, 52% 6%, 90% 22%, 96% 62%, 64% 94%, 20% 86%, 4% 58%);
 }
-.cabecera__fila {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--e-4);
-}
+.miga:nth-child(2n) { clip-path: polygon(10% 40%, 40% 8%, 82% 12%, 98% 52%, 76% 92%, 30% 94%); }
+.miga--vacia { background: var(--v, var(--vacia)); }
+.miga--media { background: linear-gradient(90deg, var(--c, var(--corteza)) 50%, var(--v, var(--vacia)) 50%); }
+.migas { display: inline-flex; gap: 3px; align-items: center; vertical-align: middle; }
+.miga--leyendo    { --c: var(--estado-leyendo); }
+.miga--quiero     { --c: var(--estado-quiero); }
+.miga--leido      { --c: var(--estado-leido); }
+.miga--abandonado { --c: var(--estado-abandonado); }
 
-/* Marca: el rastro de migas seguido del nombre en minúsculas.
-   Las migas son un dibujo SVG dentro del HTML; su color sale de
-   --corteza, así que cambia solo en modo oscuro. */
-.marca {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  color: var(--tinta);
-  text-decoration: none;
-}
-.marca__migas {
-  width: 2.5rem;
-  height: auto;
-  fill: var(--corteza);
-  overflow: visible;
-}
-.marca__migas polygon { transition: transform .35s var(--curva); transform-box: fill-box; transform-origin: center; }
-/* Al pasar el ratón, las migas se mueven un poco, como si rodaran. */
-.marca:hover .marca__migas polygon:nth-child(odd) { transform: translate(1px, -1px) rotate(12deg); }
-.marca:hover .marca__migas polygon:nth-child(even) { transform: translate(-1px, 1px) rotate(-10deg); }
-.marca__nombre {
-  font-family: var(--letra-libro);
-  font-size: 1.45rem;
-  font-weight: 560;
-  letter-spacing: -0.02em;
-  line-height: 1;
-}
 
-.navegacion {
-  display: flex;
-  align-items: center;
-  gap: var(--e-5);
-  font-size: var(--t-1);
+/* ---------------------------------------------------------------------
+   Portadas
+   ---------------------------------------------------------------------
+   Si el libro tiene portada en Open Library, es una <img>. Si no, se
+   "dibuja" una con el título y un adorno, con colores que salen del
+   propio título (ver portada() en ui.js): así el mismo libro tiene
+   siempre la misma portada. */
+.portada {
+  position: relative; display: block; overflow: hidden;
+  aspect-ratio: 2 / 3; width: 100%;
+  border-radius: 3px 6px 6px 3px;
+  background: var(--p-fondo, #6b5566); color: var(--p-texto, #fff);
+  box-shadow: var(--sombra-portada);
+  font-family: var(--display);
+  container-type: inline-size;   /* el texto se adapta al ancho de la portada (unidades cqi) */
 }
-.navegacion a:not(.boton) { text-decoration: none; color: var(--tinta-2); }
-.navegacion a:not(.boton):hover { color: var(--tinta); text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
-.navegacion .boton { min-height: 2.5rem; padding-inline: var(--e-4); }
+.portada img { width: 100%; height: 100%; object-fit: cover; }
+/* El lomo: una sombra fina a la izquierda que da sensación de libro. */
+.portada::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 5%; z-index: 2;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .18), rgba(255, 255, 255, .12) 60%, transparent);
+}
+.portada__titulo {
+  position: absolute; z-index: 1; left: 10%; right: 9%; top: 8%;
+  font-weight: 700; letter-spacing: -.02em; line-height: 1.08;
+  font-size: clamp(5px, 11cqi, 26px);
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.portada__autor {
+  position: absolute; z-index: 1; left: 10%; right: 9%; bottom: 7%;
+  font-family: var(--texto); font-size: clamp(3px, 5.6cqi, 12px); font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase; opacity: .85;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.portada__adorno { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+/* Adornos: un círculo, una luna, renglones, un marco o una franja. */
+.adorno--sol::after   { content: ""; position: absolute; width: 46%; aspect-ratio: 1; left: 27%; top: 42%; border-radius: 50%; background: var(--p-adorno); }
+.adorno--luna::after  { content: ""; position: absolute; width: 40%; aspect-ratio: 1; left: 30%; top: 40%; border-radius: 50%; box-shadow: -9cqi 4cqi 0 0 var(--p-adorno); }
+.adorno--renglones::after { content: ""; position: absolute; left: 14%; right: 14%; top: 44%; height: 26%; background: repeating-linear-gradient(180deg, var(--p-adorno) 0 1.5cqi, transparent 1.5cqi 5.5cqi); }
+.adorno--marco::after { content: ""; position: absolute; inset: 5%; border: max(1px, .9cqi) solid var(--p-adorno); }
+.adorno--franja::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background: var(--p-adorno); }
+.adorno--anillo::after { content: ""; position: absolute; width: 56%; aspect-ratio: 1; left: 30%; top: 38%; border-radius: 50%; border: max(1px, 1.2cqi) solid var(--p-adorno); box-shadow: inset 0 0 0 8cqi color-mix(in srgb, var(--p-adorno) 50%, transparent); }
 
-/* Pie: tratado como el colofón de un libro (la nota final que cuenta
-   con qué letra y dónde se imprimió). */
-.colofon {
-  margin-top: var(--e-8);
-  padding-block: var(--e-6) var(--e-5);
-  border-top: 1px solid var(--hilo);
-  font-size: var(--t-0);
-  color: var(--tinta-3);
-}
-.colofon__fila {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--e-4);
-}
-.colofon a { color: var(--tinta-2); }
-.colofon__texto { max-width: 34rem; font-family: var(--letra-libro); font-style: italic; font-size: var(--t-1); }
 
-@media (max-width: 40rem) {
-  .navegacion { gap: var(--e-4); }
-  .navegacion__secundario { display: none; }
+/* ---------------------------------------------------------------------
+   Avatares: la inicial sobre un color liso (sin degradados)
+   --------------------------------------------------------------------- */
+.avatar {
+  display: inline-grid; place-items: center; flex: none;
+  width: var(--a, 38px); height: var(--a, 38px); border-radius: 50%;
+  background: var(--av, var(--corteza)); color: #fff;
+  font-family: var(--display); font-weight: 650; font-size: calc(var(--a, 38px) * .4);
+  line-height: 1; user-select: none;
 }
+.avatar--1 { --av: #46708a; }
+.avatar--2 { --av: #4e8a46; }
+.avatar--3 { --av: #c9a04a; }
+.avatar--4 { --av: #7b5a86; }
+.avatar--5 { --av: #c8783a; }
+.avatar--6 { --av: #b0574a; }
+.avatar--7 { --av: #2f6f6a; }
+
+
+/* ---------------------------------------------------------------------
+   Aviso flotante ("Guardado") y estados vacíos
+   --------------------------------------------------------------------- */
+.nota-flotante {
+  position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); z-index: 200;
+  transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  background: var(--verde-hondo); color: #fff; padding: 12px 20px; border-radius: 999px;
+  font-weight: 600; font-size: 14.5px; box-shadow: var(--sombra-flotante);
+  transition: opacity .25s ease, transform .25s ease;
+  max-width: calc(100vw - 32px);
+}
+.nota-flotante.visible { opacity: 1; transform: translate(-50%, 0); }
+
+.vacio { padding: 26px; border-radius: var(--radio); background: var(--papel-2); color: var(--gris); font-size: 14.5px; }
+.vacio b { color: var(--tinta); }
+.vacio .boton { margin-top: 12px; }
+
+/* Cargando: rectángulos grises que "brillan" mientras llegan los datos. */
+.esqueleto { border-radius: var(--radio); background: linear-gradient(100deg, var(--papel-2) 40%, color-mix(in srgb, var(--papel-2) 50%, var(--tarjeta)) 50%, var(--papel-2) 60%); background-size: 200% 100%; animation: brillo 1.3s linear infinite; }
+@keyframes brillo { to { background-position: -200% 0; } }
+
+
+/* ---------------------------------------------------------------------
+   Páginas sencillas (privacidad, 404): cabecera y texto
+   --------------------------------------------------------------------- */
+.contenedor { width: 100%; max-width: var(--ancho); margin: 0 auto; padding: 0 var(--margen); }
+.cabecera-simple { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 84px; }
+.cabecera-simple nav { display: flex; gap: 10px; align-items: center; font-weight: 600; font-size: 14.5px; }
+.prosa { max-width: 720px; padding: 30px 0 80px; }
+.prosa h1 { font-size: clamp(36px, 5vw, 54px); letter-spacing: -.04em; margin-bottom: 18px; }
+.prosa h2 { font-size: 22px; margin: 34px 0 10px; }
+.prosa p, .prosa li { font-size: 16.5px; line-height: 1.65; }
+.prosa p + p { margin-top: 12px; }
+.prosa ul { list-style: disc; padding-left: 22px; display: grid; gap: 6px; }
+.prosa__entrada { font-size: 19px !important; color: var(--gris); }
+.pie { border-top: 1px solid var(--linea); padding: 26px 0 40px; color: var(--gris); font-size: 14px; }
+.pie .contenedor { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.pie a:hover { color: var(--tinta); }
+.perdida { padding: 70px 0 120px; max-width: 620px; }
+.perdida__numero { font-family: var(--display); font-weight: 800; font-size: 120px; letter-spacing: -.06em; line-height: 1; color: var(--corteza); }
+.perdida h1 { font-size: 42px; letter-spacing: -.03em; margin: 12px 0; }
+.perdida p { color: var(--gris); font-size: 17px; margin-bottom: 24px; }

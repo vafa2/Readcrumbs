@@ -2,309 +2,115 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Tu biblioteca · Readcrumbs</title>
+  <meta name="description" content="Tus libros en baldas: los que lees, los que quieres leer y los que has leído.">
+  <!-- noindex: es una página personal, no tiene sentido en Google. -->
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#eef0eb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1a2320" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f7f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101715" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
   <link rel="manifest" href="/assets/site.webmanifest">
-  <link rel="stylesheet" href="/assets/css/base.css">
-  <link rel="stylesheet" href="/assets/css/biblioteca.css">
-  <script type="module" src="/assets/js/biblioteca.js"></script>
-</head>
-<body class="biblioteca">
-  <a class="saltar" href="#contenido">Saltar a tus libros</a>
 
-  <header class="cabecera">
-    <div class="envoltura cabecera__fila">
-      <a class="marca" href="/biblioteca" aria-label="Readcrumbs, tu biblioteca">
+  <!-- Las dos letras que se ven nada más entrar: las pedimos cuanto antes. -->
+  <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- tema.js va sin "defer": decide claro u oscuro antes de pintar nada. -->
+  <script src="/assets/js/tema.js"></script>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/biblioteca.css">
+  <!-- type="module" permite usar import/export entre archivos JS y hace
+       que el script espere a que el HTML esté cargado. -->
+  <script type="module" src="/assets/js/biblioteca.js"></script>
+</head><body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- La cabecera: el logo está aquí; la cápsula de secciones, Buscar, el
+       botón + y tu menú los añade marco.js según tengas sesión o no. -->
+  <header class="cab">
+    <div class="cab__fila">
+      <a class="marca" href="/" aria-label="Readcrumbs, inicio">
         <svg class="marca__migas" viewBox="0 0 100 90" aria-hidden="true"><polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/><polygon points="38,52 47,46 55,51 53,60 43,62"/><polygon points="62,36 69,32 75,37 72,44 64,43"/><polygon points="82,22 87,19 92,24 88,29 82,27"/></svg>
         <span class="marca__nombre">readcrumbs</span>
       </a>
-
-      <!-- Menú de la cuenta: un botón que abre y cierra una lista.
-           aria-expanded indica si está abierto. -->
-      <nav class="menu-cuenta" aria-label="Tu cuenta">
-        <button type="button" class="menu-cuenta__boton" id="menu-cuenta-boton" aria-expanded="false" aria-controls="menu-cuenta-lista">
-          <span id="nombre-persona">Tu cuenta</span>
-          <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-        </button>
-        <ul class="menu-cuenta__lista" id="menu-cuenta-lista" hidden>
-          <li><a href="/api/auth/export" download>Descargar mis datos</a></li>
-          <li><a href="/privacidad">Privacidad</a></li>
-          <li><button type="button" id="boton-borrar-cuenta">Borrar mi cuenta</button></li>
-          <li class="menu-cuenta__separador"><button type="button" id="boton-salir">Salir</button></li>
-        </ul>
-      </nav>
     </div>
   </header>
 
-  <main id="contenido" class="envoltura">
-
-    <!-- Cabeza de la página: título, resumen y botón de añadir ------------ -->
-    <div class="cabeza">
+  <main id="contenido" class="pagina biblioteca">
+    <div class="biblioteca__cab">
       <div>
-        <h1 class="cabeza__titulo">Tu biblioteca</h1>
-        <!-- El resumen lo escribe JavaScript con las estadísticas. -->
-        <p class="cabeza__resumen" id="resumen"></p>
+        <p class="antetitulo" id="cuantos">Tu biblioteca</p>
+        <h1 class="titular">Tu biblioteca</h1>
       </div>
-      <button type="button" class="boton" id="boton-anadir">
-        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5"/></svg>
-        Añadir libro
-      </button>
+      <!-- En el móvil el Diario no está en la barra de abajo: se entra desde aquí. -->
+      <a class="boton boton--suave boton--pequeno solo-movil" href="/diario">Tu diario</a>
     </div>
 
-    <!-- Estantes (pestañas). Cada una filtra la lista por estado. -------- -->
-    <div class="estantes" role="tablist" aria-label="Estantes">
-      <button type="button" role="tab" class="estante" data-estado="todos" id="estante-todos" aria-controls="lista" aria-selected="true">Todos <span class="estante__cuenta" data-cuenta="todos"></span></button>
-      <button type="button" role="tab" class="estante estante--leyendo" data-estado="leyendo" id="estante-leyendo" aria-controls="lista" aria-selected="false" tabindex="-1">Leyendo <span class="estante__cuenta" data-cuenta="leyendo"></span></button>
-      <button type="button" role="tab" class="estante estante--quiero_leer" data-estado="quiero_leer" id="estante-quiero_leer" aria-controls="lista" aria-selected="false" tabindex="-1">Quiero leer <span class="estante__cuenta" data-cuenta="quiero_leer"></span></button>
-      <button type="button" role="tab" class="estante estante--leido" data-estado="leido" id="estante-leido" aria-controls="lista" aria-selected="false" tabindex="-1">Leído <span class="estante__cuenta" data-cuenta="leido"></span></button>
-    </div>
-
-    <!-- Herramientas: buscar, filtrar por etiqueta y ordenar --------------- -->
-    <div class="herramientas">
-      <div class="herramientas__buscar">
-        <label class="solo-lector" for="buscar">Buscar en tu biblioteca</label>
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m11 11 4 4" stroke="currentColor" stroke-width="1.4"/></svg>
-        <input class="entrada" type="search" id="buscar" placeholder="Buscar por título, autor o etiqueta" autocomplete="off">
+    <!-- Filtros por estado (con cuántos hay de cada) y orden. -->
+    <div class="filtros filtros--fila">
+      <div class="chips" role="group" aria-label="Qué libros ver" id="estados">
+        <button type="button" class="chip" data-estado="" aria-pressed="true">Todo <b data-cuenta="total"></b></button>
+        <button type="button" class="chip" data-estado="leyendo" aria-pressed="false"><span class="miga miga--leyendo" aria-hidden="true"></span>Leyendo <b data-cuenta="leyendo"></b></button>
+        <button type="button" class="chip" data-estado="quiero_leer" aria-pressed="false"><span class="miga miga--quiero" aria-hidden="true"></span>Quiero leer <b data-cuenta="quiero_leer"></b></button>
+        <button type="button" class="chip" data-estado="leido" aria-pressed="false"><span class="miga miga--leido" aria-hidden="true"></span>Leídos <b data-cuenta="leido"></b></button>
+        <button type="button" class="chip" data-estado="abandonado" aria-pressed="false"><span class="miga miga--abandonado" aria-hidden="true"></span>Abandonados <b data-cuenta="abandonado"></b></button>
       </div>
-      <div class="herramientas__orden">
-        <label for="filtro-etiqueta" class="versalitas">Etiqueta</label>
-        <select class="entrada" id="filtro-etiqueta">
-          <option value="">Todas</option>
+      <span class="separador" aria-hidden="true"></span>
+      <label class="chip chip--select">
+        <span class="solo-lector">Ordenar</span>
+        <select id="orden">
+          <option value="recientes">Ordenar: recientes</option>
+          <option value="titulo">Ordenar: título</option>
+          <option value="autor">Ordenar: autor</option>
+          <option value="nota">Ordenar: tu nota</option>
         </select>
-      </div>
-      <div class="herramientas__orden">
-        <label for="orden" class="versalitas">Orden</label>
-        <select class="entrada" id="orden">
-          <option value="recientes">Añadidos hace poco</option>
-          <option value="titulo">Título</option>
-          <option value="autor">Autor</option>
-          <option value="nota">Mi nota</option>
-          <option value="terminados">Terminados hace poco</option>
-        </select>
-      </div>
+      </label>
     </div>
 
-    <!-- La lista de libros. aria-live="polite" avisa al lector de pantalla
-         cuando cambia el número de resultados. -->
-    <section id="lista" class="lista" role="tabpanel" aria-labelledby="estante-todos" aria-busy="true">
-      <p class="solo-lector" id="lista-estado" aria-live="polite"></p>
-      <ol class="lista__libros" id="libros"></ol>
-      <div class="vacio" id="vacio" hidden>
-        <span class="vacio__migas" aria-hidden="true"><span class="miga"></span><span class="miga miga--2"></span><span class="miga miga--3"></span></span>
-        <p class="vacio__titulo" id="vacio-titulo"></p>
-        <p class="vacio__texto" id="vacio-texto"></p>
+    <div class="biblioteca__rejilla">
+      <div class="biblioteca__principal">
+        <!-- Lo que estás leyendo, con tu progreso hecho de migas. -->
+        <section class="leyendo" id="leyendo" aria-label="Leyendo ahora"></section>
+        <!-- Las baldas (se rellenan desde biblioteca.js). -->
+        <div id="estantes" aria-busy="true">
+          <div class="esqueleto biblioteca__esqueleto"></div>
+        </div>
       </div>
-    </section>
+
+      <aside class="biblioteca__lado">
+        <section class="tarjeta reto" id="reto" aria-labelledby="reto-titulo">
+          <h2 class="tarjeta__titulo" id="reto-titulo">Reto</h2>
+          <div class="reto__aro" id="reto-aro"></div>
+          <p class="reto__ritmo" id="reto-ritmo"></p>
+          <ul class="datos" id="datos"></ul>
+        </section>
+
+        <button type="button" class="tu-anio" id="tu-anio">
+          <span class="tu-anio__antes" id="tu-anio-antes">Tu resumen</span>
+          <span class="tu-anio__titulo">Tu año en migas</span>
+          <span class="tu-anio__texto" id="tu-anio-texto"></span>
+        </button>
+
+        <section class="tarjeta" id="colecciones" aria-labelledby="colecciones-titulo">
+          <div class="colecciones__cab">
+            <h2 class="tarjeta__titulo" id="colecciones-titulo">Colecciones</h2>
+            <button type="button" class="enlace" id="nueva-coleccion">+ Nueva</button>
+          </div>
+          <ul class="colecciones" id="colecciones-lista"></ul>
+        </section>
+      </aside>
+    </div>
   </main>
 
-  <footer class="colofon">
-    <div class="envoltura colofon__fila">
-      <p class="colofon__texto">Lo que escribes aquí solo lo ves tú.</p>
-      <p><a href="/privacidad">Privacidad</a></p>
+  <footer class="pie">
+    <div class="contenedor">
+      <p>Readcrumbs · gratis, sin anuncios. Los datos de los libros vienen de <a href="https://openlibrary.org" rel="noopener">Open Library</a>.</p>
+      <p><a href="/privacidad">Privacidad</a> · <a href="/descargar">App para Windows</a></p>
     </div>
   </footer>
-
-  <!-- Plantilla de una fila de la lista. <template> no se muestra: JavaScript
-       la copia para cada libro y rellena los huecos con textContent, que
-       trata todo como texto y evita que un título con código se ejecute. -->
-  <template id="plantilla-libro">
-    <li class="libro">
-      <span class="miga libro__miga" aria-hidden="true"></span>
-      <div class="libro__portada"></div>
-      <div class="libro__datos">
-        <h2 class="libro__titulo"><button type="button" class="libro__abrir"></button></h2>
-        <p class="libro__autor"></p>
-        <p class="libro__etiquetas"></p>
-      </div>
-      <div class="libro__estado">
-        <p class="libro__fase versalitas"></p>
-        <p class="libro__fecha"></p>
-        <span class="notas" role="img"></span>
-      </div>
-      <p class="libro__resena"></p>
-    </li>
-  </template>
-
-
-  <!-- Diálogo: añadir libro ===================================================
-       <dialog> es un elemento nativo de HTML para ventanas modales: atrapa
-       el foco dentro, se cierra con Escape y oscurece el fondo. -->
-  <dialog class="dialogo" id="dialogo-anadir" aria-labelledby="anadir-titulo">
-    <div class="dialogo__cabeza">
-      <h2 id="anadir-titulo" class="dialogo__titulo">Añadir un libro</h2>
-      <button type="button" class="dialogo__cerrar" data-cerrar aria-label="Cerrar">
-        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12" stroke="currentColor" stroke-width="1.5"/></svg>
-      </button>
-    </div>
-
-    <!-- Paso 1: buscar en Open Library (catálogo abierto y gratuito). -->
-    <div class="busqueda" id="busqueda">
-      <label for="busqueda-texto" class="campo__etiqueta">Busca por título, autor o ISBN</label>
-      <input class="entrada" type="search" id="busqueda-texto" autocomplete="off" placeholder="Por ejemplo: La casa de los espíritus" aria-describedby="busqueda-estado">
-      <p class="campo__ayuda" id="busqueda-estado" aria-live="polite">Los datos vienen de Open Library, un catálogo abierto.</p>
-      <ul class="busqueda__resultados" id="busqueda-resultados"></ul>
-      <button type="button" class="enlace busqueda__manual" id="boton-a-mano">Prefiero escribirlo a mano</button>
-    </div>
-
-    <!-- Paso 2: revisar los datos y elegir el estado. -->
-    <form class="formulario-libro" id="form-anadir" hidden novalidate>
-      <div class="formulario-libro__vista">
-        <div class="libro__portada" id="anadir-portada"></div>
-        <button type="button" class="enlace" id="boton-volver-busqueda">Volver a buscar</button>
-      </div>
-      <div class="formulario-libro__campos">
-        <div class="campo">
-          <label for="anadir-titulo-libro">Título</label>
-          <input class="entrada" id="anadir-titulo-libro" name="title" maxlength="300" required aria-describedby="anadir-titulo-libro-error">
-          <p class="error-campo" id="anadir-titulo-libro-error"></p>
-        </div>
-        <div class="campo">
-          <label for="anadir-autores">Autor o autores</label>
-          <input class="entrada" id="anadir-autores" name="authors" required aria-describedby="anadir-autores-ayuda anadir-autores-error">
-          <p class="campo__ayuda" id="anadir-autores-ayuda">Si son varios, sepáralos con comas.</p>
-          <p class="error-campo" id="anadir-autores-error"></p>
-        </div>
-        <div class="campo-doble">
-          <div class="campo">
-            <label for="anadir-anio">Año</label>
-            <input class="entrada" id="anadir-anio" name="published_year" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" aria-describedby="anadir-anio-error">
-            <p class="error-campo" id="anadir-anio-error"></p>
-          </div>
-          <div class="campo">
-            <label for="anadir-paginas">Páginas</label>
-            <input class="entrada" id="anadir-paginas" name="pages" inputmode="numeric" pattern="[0-9]{1,5}" maxlength="5" aria-describedby="anadir-paginas-error">
-            <p class="error-campo" id="anadir-paginas-error"></p>
-          </div>
-        </div>
-        <div class="campo">
-          <label for="anadir-etiquetas">Etiquetas <span class="opcional">(opcional)</span></label>
-          <input class="entrada" id="anadir-etiquetas" name="tags" placeholder="novela, clásicos, regalo de Ana" aria-describedby="anadir-etiquetas-ayuda">
-          <p class="campo__ayuda" id="anadir-etiquetas-ayuda">Separadas por comas.</p>
-        </div>
-        <fieldset class="campo selector-estado">
-          <legend class="campo__etiqueta">¿En qué estante va?</legend>
-          <label><input type="radio" name="status" value="quiero_leer" checked><span>Quiero leer</span></label>
-          <label><input type="radio" name="status" value="leyendo"><span>Leyendo</span></label>
-          <label><input type="radio" name="status" value="leido"><span>Leído</span></label>
-        </fieldset>
-        <p class="aviso" role="alert"></p>
-        <div class="dialogo__acciones">
-          <button type="button" class="boton boton--hueco" data-cerrar>Cancelar</button>
-          <button type="submit" class="boton">Guardar en mi biblioteca</button>
-        </div>
-      </div>
-    </form>
-  </dialog>
-
-
-  <!-- Diálogo: ficha del libro (ver y editar) ================================= -->
-  <dialog class="dialogo dialogo--ficha" id="dialogo-ficha" aria-labelledby="ficha-titulo">
-    <form id="form-ficha" novalidate>
-      <div class="dialogo__cabeza">
-        <p class="versalitas" id="ficha-anadido"></p>
-        <button type="button" class="dialogo__cerrar" data-cerrar aria-label="Cerrar">
-          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12" stroke="currentColor" stroke-width="1.5"/></svg>
-        </button>
-      </div>
-
-      <div class="ficha-libro">
-        <div class="libro__portada libro__portada--grande" id="ficha-portada"></div>
-        <div>
-          <h2 class="ficha-libro__titulo" id="ficha-titulo"></h2>
-          <p class="ficha-libro__autor" id="ficha-autor"></p>
-          <p class="ficha-libro__detalles" id="ficha-detalles"></p>
-        </div>
-      </div>
-
-      <fieldset class="campo selector-estado">
-        <legend class="campo__etiqueta">Estante</legend>
-        <label><input type="radio" name="status" value="quiero_leer"><span>Quiero leer</span></label>
-        <label><input type="radio" name="status" value="leyendo"><span>Leyendo</span></label>
-        <label><input type="radio" name="status" value="leido"><span>Leído</span></label>
-      </fieldset>
-
-      <!-- La nota: seis botones de radio (sin nota, 1 a 5) dibujados como
-           pestañas de marcapáginas. Con teclado se cambia con las flechas. -->
-      <fieldset class="campo selector-nota">
-        <legend class="campo__etiqueta">Tu nota</legend>
-        <div class="selector-nota__marcas">
-          <label class="selector-nota__sin"><input type="radio" name="rating" value=""><span>Sin nota</span></label>
-          <label><input type="radio" name="rating" value="1"><span class="solo-lector">1 de 5</span></label>
-          <label><input type="radio" name="rating" value="2"><span class="solo-lector">2 de 5</span></label>
-          <label><input type="radio" name="rating" value="3"><span class="solo-lector">3 de 5</span></label>
-          <label><input type="radio" name="rating" value="4"><span class="solo-lector">4 de 5</span></label>
-          <label><input type="radio" name="rating" value="5"><span class="solo-lector">5 de 5</span></label>
-          <span class="selector-nota__texto" id="nota-texto" aria-hidden="true"></span>
-        </div>
-      </fieldset>
-
-      <div class="campo-doble">
-        <div class="campo">
-          <label for="ficha-empezado">Empezado el</label>
-          <input class="entrada" type="date" id="ficha-empezado" name="started_at">
-        </div>
-        <div class="campo">
-          <label for="ficha-terminado">Terminado el</label>
-          <input class="entrada" type="date" id="ficha-terminado" name="finished_at" aria-describedby="ficha-terminado-error">
-          <p class="error-campo" id="ficha-terminado-error"></p>
-        </div>
-      </div>
-
-      <div class="campo">
-        <label for="ficha-etiquetas">Etiquetas</label>
-        <input class="entrada" id="ficha-etiquetas" name="tags" placeholder="Separadas por comas">
-      </div>
-
-      <div class="campo">
-        <label for="ficha-resena">Unas líneas para ti</label>
-        <textarea class="entrada" id="ficha-resena" name="review" maxlength="20000" placeholder="Qué te dejó, qué frase subrayaste, a quién se lo regalarías…"></textarea>
-      </div>
-
-      <p class="aviso" role="alert"></p>
-
-      <div class="dialogo__acciones dialogo__acciones--separadas">
-        <div class="quitar" id="quitar">
-          <button type="button" class="enlace quitar__boton" id="boton-quitar">Quitar de mi biblioteca</button>
-          <p class="quitar__confirmar" id="quitar-confirmar" hidden>
-            <span>¿Seguro? También se borra tu reseña.</span>
-            <button type="button" class="boton boton--peligro" id="boton-quitar-si">Sí, quitar</button>
-            <button type="button" class="enlace" id="boton-quitar-no">No</button>
-          </p>
-        </div>
-        <div class="dialogo__botones">
-          <button type="button" class="boton boton--hueco" data-cerrar>Cancelar</button>
-          <button type="submit" class="boton">Guardar</button>
-        </div>
-      </div>
-    </form>
-  </dialog>
-
-
-  <!-- Diálogo: borrar la cuenta ================================================ -->
-  <dialog class="dialogo dialogo--estrecho" id="dialogo-borrar" aria-labelledby="borrar-titulo">
-    <form id="form-borrar" novalidate>
-      <h2 class="dialogo__titulo" id="borrar-titulo">¿Borrar tu cuenta?</h2>
-      <p class="dialogo__texto">Se borrarán tu cuenta, tus libros, tus notas y tus reseñas, para siempre. Si quieres conservarlos, <a class="enlace" href="/api/auth/export" download>descarga antes tus datos</a>.</p>
-      <div class="campo">
-        <label for="borrar-clave">Tu contraseña, para confirmar que eres tú</label>
-        <input class="entrada" type="password" id="borrar-clave" name="password" autocomplete="current-password" required aria-describedby="borrar-clave-error">
-        <p class="error-campo" id="borrar-clave-error"></p>
-      </div>
-      <p class="aviso" role="alert"></p>
-      <div class="dialogo__acciones">
-        <button type="button" class="boton boton--hueco" data-cerrar>Cancelar</button>
-        <button type="submit" class="boton boton--peligro" id="boton-borrar-si" disabled>Borrar mi cuenta</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- Avisos breves ("Guardado", "Libro añadido"...). -->
-  <p class="nota-flotante" id="nota-flotante" role="status" aria-live="polite"></p>
 </body>
 </html>

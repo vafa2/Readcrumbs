@@ -1,0 +1,88 @@
+// ============================================================================
+// Readcrumbs · búsquedas en Open Library
+// ----------------------------------------------------------------------------
+// Open Library (openlibrary.org) es un catálogo abierto y gratuito de
+// libros. Lo consulta TU navegador directamente (no nuestro servidor): por
+// eso la Content-Security-Policy permite conectar con openlibrary.org y
+// cargar imágenes de covers.openlibrary.org.
+//
+// Todas las funciones devuelven libros con la misma forma que usa nuestra
+// API: { title, authors, published_year, pages, isbn, cover_url, ol_key, genre }.
+// ============================================================================
+
+const CAMPOS = "key,title,author_name,first_publish_year,number_of_pages_median,cover_i,isbn,subject";
+
+async function buscarDocs(parametros, signal) {
+  const url = new URL("https://openlibrary.org/search.json");
+  for (const [clave, valor] of Object.entries(parametros)) url.searchParams.set(clave, valor);
+  url.searchParams.set("fields", CAMPOS);
+  const respuesta = await fetch(url, { signal });
+  if (!respuesta.ok) throw new Error("Open Library no responde");
+  const datos = await respuesta.json();
+  return (datos.docs || []).filter((d) => d.title).map(aLibro);
+}
+
+// Buscar por título, autor o ambas cosas.
+export const buscar = (texto, signal) => buscarDocs({ q: texto, limit: "10", lang: "es" }, signal);
+
+// Buscar por ISBN (el número del código de barras).
+export const porIsbn = (isbn, signal) => buscarDocs({ isbn, limit: "3" }, signal);
+
+// Las obras mejor valoradas de un autor.
+export const porAutor = (nombre, signal) => buscarDocs({ author: nombre, sort: "rating", limit: "12", lang: "es" }, signal);
+
+// La sinopsis de una obra (si Open Library la tiene). Unas veces llega
+// como texto y otras como { value: "texto" }.
+export async function descripcion(olKey, signal) {
+  if (!/^\/works\/OL\d+W$/.test(olKey || "")) return null;
+  const respuesta = await fetch(`https://openlibrary.org${olKey}.json`, { signal });
+  if (!respuesta.ok) return null;
+  const datos = await respuesta.json();
+  const texto = typeof datos.description === "string" ? datos.description : datos.description?.value;
+  return texto ? texto.split(/\r?\n\r?\n|\(\[source\]/)[0].trim() : null;
+}
+
+function aLibro(doc) {
+  return {
+    title: doc.title,
+    authors: (doc.author_name || []).slice(0, 3),
+    published_year: doc.first_publish_year || null,
+    pages: doc.number_of_pages_median || null,
+    isbn: elegirIsbn(doc.isbn || []),
+    cover_url: doc.cover_i ? `https://covers.openlibrary.org/b/id/${encodeURIComponent(doc.cover_i)}-M.jpg` : null,
+    ol_key: /^\/works\/OL\d+W$/.test(doc.key || "") ? doc.key : null,
+    genre: generoDesdeTemas(doc.subject || []),
+  };
+}
+
+// Preferimos un ISBN-13 (el del código de barras) y que no pase de 20 caracteres.
+function elegirIsbn(lista) {
+  return (lista.find((i) => i.length === 13) || lista[0] || "").slice(0, 20) || null;
+}
+
+// Open Library guarda "temas" en inglés ("Fantasy fiction", "Detective and
+// mystery stories"...). Buscamos palabras clave para adivinar uno de
+// nuestros géneros. El orden importa: lo más concreto primero. Si no
+// encaja ninguno, se queda sin género y lo puedes poner en la ficha.
+const PISTAS = [
+  ["comic", /graphic novel|comic|manga/],
+  ["poesia", /poetry|poems|poesía/],
+  ["terror", /horror|ghost stories/],
+  ["fantasia", /fantasy|magic|dragons/],
+  ["ciencia-ficcion", /science fiction|dystopia|space/],
+  ["misterio", /mystery|detective|thriller|crime|suspense/],
+  ["romantica", /romance|love stories/],
+  ["historica", /historical fiction|history, fiction/],
+  ["juvenil", /juvenile|young adult|children/],
+  ["biografias", /biography|autobiography|memoir/],
+  ["divulgacion", /popular works|science|psychology|economics/],
+  ["ensayo", /essays|philosophy|criticism/],
+  ["clasicos", /classic/],
+  ["novela", /fiction|novel|novela/],
+];
+
+export function generoDesdeTemas(temas) {
+  const texto = temas.slice(0, 40).join(" | ").toLowerCase();
+  for (const [genero, patron] of PISTAS) if (patron.test(texto)) return genero;
+  return null;
+}

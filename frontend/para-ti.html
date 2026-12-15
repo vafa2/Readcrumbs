@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Para ti · Readcrumbs</title>
+  <meta name="description" content="Tu próxima lectura, elegida según tus notas y las de quien tiene tus gustos.">
+  <!-- noindex: es una página personal, no tiene sentido en Google. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f5f7f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101715" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+  <link rel="manifest" href="/assets/site.webmanifest">
+
+  <!-- Las dos letras que se ven nada más entrar: las pedimos cuanto antes. -->
+  <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- tema.js va sin "defer": decide claro u oscuro antes de pintar nada. -->
+  <script src="/assets/js/tema.js"></script>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/para-ti.css">
+  <!-- type="module" permite usar import/export entre archivos JS y hace
+       que el script espere a que el HTML esté cargado. -->
+  <script type="module" src="/assets/js/para-ti.js"></script>
+</head><body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- La cabecera: el logo está aquí; la cápsula de secciones, Buscar, el
+       botón + y tu menú los añade marco.js según tengas sesión o no. -->
+  <header class="cab">
+    <div class="cab__fila">
+      <a class="marca" href="/" aria-label="Readcrumbs, inicio">
+        <svg class="marca__migas" viewBox="0 0 100 90" aria-hidden="true"><polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/><polygon points="38,52 47,46 55,51 53,60 43,62"/><polygon points="62,36 69,32 75,37 72,44 64,43"/><polygon points="82,22 87,19 92,24 88,29 82,27"/></svg>
+        <span class="marca__nombre">readcrumbs</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="contenido" class="pagina para-ti">
+    <p class="antetitulo" id="saludo">Elegido para ti · se actualiza cada día</p>
+    <h1 class="titular">Tu próxima lectura</h1>
+
+    <div class="para-ti__arriba">
+      <!-- La apuesta del día: un libro, cuánto encaja contigo y por qué. -->
+      <article class="tarjeta apuesta" id="apuesta" aria-busy="true">
+        <div class="esqueleto apuesta__esqueleto"></div>
+      </article>
+
+      <!-- Según tu ánimo: eliges cómo te sientes y salen tres libros. -->
+      <section class="panel-verde segun-animo" aria-labelledby="animo-titulo">
+        <p class="segun-animo__antes">Según tu ánimo</p>
+        <h2 id="animo-titulo">¿Qué te apetece hoy?</h2>
+        <div class="chips" role="group" aria-label="Ánimo" id="animo-chips"></div>
+        <ul class="segun-animo__lista" id="animo-libros" aria-live="polite"></ul>
+      </section>
+    </div>
+
+    <section class="seccion" id="de-amigos" hidden>
+      <div class="seccion__cab"><h2>Te lo recomiendan tus amigos</h2><a class="ver" href="/amigos">Ver amigos</a></div>
+      <div class="de-amigos" id="de-amigos-lista"></div>
+    </section>
+
+    <section class="seccion" id="reto" hidden>
+      <div class="seccion__cab"><h2 id="reto-titulo">Para cerrar tu reto</h2><a class="ver" href="/biblioteca#reto" id="reto-faltan"></a></div>
+      <div class="fila-libros" id="reto-lista"></div>
+    </section>
+
+    <section class="seccion" id="autores" hidden>
+      <div class="seccion__cab"><h2>Más de autores que te gustan</h2></div>
+      <div class="fila-libros" id="autores-lista"></div>
+    </section>
+
+    <section class="seccion" id="mas" hidden>
+      <div class="seccion__cab"><h2>También te pueden gustar</h2></div>
+      <div class="fila-libros" id="mas-lista"></div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>Readcrumbs · gratis, sin anuncios. Los datos de los libros vienen de <a href="https://openlibrary.org" rel="noopener">Open Library</a>.</p>
+      <p><a href="/privacidad">Privacidad</a> · <a href="/descargar">App para Windows</a></p>
+    </div>
+  </footer>
+</body>
+</html>

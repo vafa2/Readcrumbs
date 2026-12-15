@@ -113,7 +113,7 @@ function crearVentana() {
     title: "Readcrumbs",
     // El color del papel de Readcrumbs, para que no haya un fogonazo blanco o
     // negro antes de que cargue la página.
-    backgroundColor: nativeTheme.shouldUseDarkColors ? "#1a2320" : "#eef0eb",
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#101715" : "#f5f7f3",
     autoHideMenuBar: true, // la barra de menú aparece al pulsar Alt
     show: false,
     webPreferences: {

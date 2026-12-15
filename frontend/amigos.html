@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Amigos · Readcrumbs</title>
+  <meta name="description" content="Qué leen tus amigos, vuestras rachas de lectura y con quién coincides más.">
+  <!-- noindex: es una página personal, no tiene sentido en Google. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f5f7f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101715" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+  <link rel="manifest" href="/assets/site.webmanifest">
+
+  <!-- Las dos letras que se ven nada más entrar: las pedimos cuanto antes. -->
+  <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- tema.js va sin "defer": decide claro u oscuro antes de pintar nada. -->
+  <script src="/assets/js/tema.js"></script>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/amigos.css">
+  <!-- type="module" permite usar import/export entre archivos JS y hace
+       que el script espere a que el HTML esté cargado. -->
+  <script type="module" src="/assets/js/amigos.js"></script>
+</head><body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- La cabecera: el logo está aquí; la cápsula de secciones, Buscar, el
+       botón + y tu menú los añade marco.js según tengas sesión o no. -->
+  <header class="cab">
+    <div class="cab__fila">
+      <a class="marca" href="/" aria-label="Readcrumbs, inicio">
+        <svg class="marca__migas" viewBox="0 0 100 90" aria-hidden="true"><polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/><polygon points="38,52 47,46 55,51 53,60 43,62"/><polygon points="62,36 69,32 75,37 72,44 64,43"/><polygon points="82,22 87,19 92,24 88,29 82,27"/></svg>
+        <span class="marca__nombre">readcrumbs</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="contenido" class="pagina amigos">
+    <div class="amigos__cab">
+      <div>
+        <p class="antetitulo" id="cuantos">Tus amigos</p>
+        <h1 class="titular">Tus amigos</h1>
+      </div>
+      <button type="button" class="boton boton--suave" id="buscar-amigos">+ Buscar amigos</button>
+    </div>
+
+    <!-- Las "historias": un aro por amigo, con la portada de lo que lee. -->
+    <ul class="historias" id="historias" aria-label="Tus amigos"></ul>
+
+    <!-- Solicitudes de amistad que te han llegado. -->
+    <section class="tarjeta solicitudes" id="solicitudes" hidden aria-labelledby="solicitudes-titulo">
+      <h2 class="tarjeta__titulo" id="solicitudes-titulo">Quieren ser tus amigos</h2>
+      <ul id="solicitudes-lista"></ul>
+    </section>
+
+    <div class="amigos__rejilla">
+      <section class="amigos__rachas" aria-labelledby="rachas-titulo">
+        <h2 class="amigos__h2" id="rachas-titulo">Rachas</h2>
+        <div id="racha-principal"></div>
+        <ul class="lista-rachas" id="rachas-lista"></ul>
+      </section>
+
+      <section class="amigos__actividad" aria-labelledby="actividad-titulo">
+        <h2 class="amigos__h2" id="actividad-titulo">Actividad</h2>
+        <ul class="actividad" id="actividad" aria-busy="true">
+          <li class="esqueleto actividad__esqueleto"></li>
+          <li class="esqueleto actividad__esqueleto"></li>
+        </ul>
+      </section>
+
+      <aside class="amigos__lado">
+        <section class="tarjeta" id="coincides" hidden>
+          <h2 class="tarjeta__titulo">Con quién coincides más</h2>
+          <ul class="coincides" id="coincides-lista"></ul>
+        </section>
+        <section class="tarjeta" id="populares" hidden>
+          <h2 class="tarjeta__titulo">Lo que más se lee entre tus amigos</h2>
+          <ul class="populares" id="populares-lista"></ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>Readcrumbs · gratis, sin anuncios. Los datos de los libros vienen de <a href="https://openlibrary.org" rel="noopener">Open Library</a>.</p>
+      <p><a href="/privacidad">Privacidad</a> · <a href="/descargar">App para Windows</a></p>
+    </div>
+  </footer>
+</body>
+</html>

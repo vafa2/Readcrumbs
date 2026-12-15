@@ -4,7 +4,12 @@
 
 import { cuenta, ErrorApi } from "./api.js";
 
-const DESTINO = "/biblioteca";
+// Después de entrar vamos a donde estabas (/entrar?volver=/amigos) o, si
+// no venías de ningún sitio, a tu biblioteca. Solo aceptamos rutas de esta
+// misma web (que empiecen por "/" pero no por "//"), para que nadie pueda
+// usar este enlace para mandarte a otra página.
+const volver = new URLSearchParams(location.search).get("volver") || "";
+const DESTINO = /^\/(?!\/)/.test(volver) ? volver : "/biblioteca";
 
 // Si ya hay sesión abierta, no tiene sentido enseñar el formulario.
 cuenta.yo().then(() => location.replace(DESTINO)).catch(() => {});
@@ -26,7 +31,7 @@ function activarPestana(pestana, { enfocar = false } = {}) {
   }
   if (enfocar) pestana.focus();
   // Guardamos la pestaña en la dirección (#crear) para poder enlazarla.
-  history.replaceState(null, "", pestana.id === "tab-crear" ? "#crear" : location.pathname);
+  history.replaceState(null, "", location.pathname + location.search + (pestana.id === "tab-crear" ? "#crear" : ""));
   document.title = pestana.id === "tab-crear" ? "Crear cuenta · Readcrumbs" : "Entrar · Readcrumbs";
 }
 

@@ -1,0 +1,136 @@
+/* =====================================================================
+   Readcrumbs · Inicio
+   ===================================================================== */
+
+.inicio__presentacion { max-width: 640px; margin-top: 18px; font-size: 17.5px; color: var(--gris); }
+.inicio__nota-periodo { margin-top: 12px; font-size: 14px; color: var(--gris); }
+.inicio__nota-periodo:empty { display: none; }
+
+
+/* ---------------------------------------------------------------------
+   Ranking: n.º 1 grande a la izquierda y lista del 2 al 7
+   --------------------------------------------------------------------- */
+.ranking { display: grid; grid-template-columns: minmax(0, 600px) 1fr; gap: 30px; margin-top: 30px; }
+.ranking > .vacio { grid-column: 1 / -1; }
+.ranking__esqueleto-uno { min-height: 520px; border-radius: var(--radio-l); }
+.ranking__esqueleto-lista { min-height: 520px; }
+
+.uno { display: flex; flex-direction: column; min-height: 520px; padding: 36px; }
+.uno__num { position: relative; font-family: var(--display); font-weight: 800; font-size: 120px; line-height: .8; letter-spacing: -.05em; color: var(--corteza); }
+.uno__sub { position: relative; font-size: 13.5px; opacity: .7; margin-top: 14px; }
+.uno__cita { position: relative; max-width: 470px; margin-top: 40px; font-size: 19px; font-weight: 500; line-height: 1.45; letter-spacing: -.01em; opacity: .9; }
+.uno__pie { position: relative; margin-top: 12px; font-size: 13px; opacity: .6; }
+.uno__fila { position: relative; display: flex; gap: 30px; align-items: flex-end; margin-top: auto; padding-top: 34px; }
+.uno__portada { width: 190px; flex: none; }
+.uno__portada .portada { box-shadow: 0 24px 50px rgba(0, 0, 0, .45); }
+.uno__titulo { font-size: 36px; letter-spacing: -.035em; line-height: 1.05; }
+.uno__autor { opacity: .75; margin: 6px 0 16px; font-size: 15px; }
+.uno__nota { display: flex; align-items: center; gap: 10px; }
+.uno__nota b { font-family: var(--display); font-size: 27px; font-weight: 700; }
+.uno__animos { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; }
+.uno__animos span { border: 1px solid rgba(255, 255, 255, .25); border-radius: 999px; padding: 4px 11px; font-size: 12.5px; }
+.uno__botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.uno__botones .boton--linea { color: #fff; }
+.uno__botones .boton--suave { background: rgba(255, 255, 255, .12); color: #fff; }
+
+.ranking__lista { display: flex; flex-direction: column; }
+.pos { display: grid; grid-template-columns: 54px 66px 1fr auto; gap: 18px; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--linea); }
+.pos:first-child { padding-top: 0; }
+.pos__n { font-family: var(--display); font-weight: 800; font-size: 38px; letter-spacing: -.05em; color: var(--gris-2); text-align: center; }
+.pos .portada { width: 66px; }
+.pos h3 { font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+.pos h3 button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pos__autor { font-size: 14px; color: var(--gris); margin-top: 2px; }
+.pos__meta { display: flex; align-items: center; gap: 7px; margin-top: 7px; font-size: 13px; color: var(--gris); }
+.pos__meta b { color: var(--tinta); }
+.tend { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--musgo) 13%, transparent); color: var(--musgo); white-space: nowrap; }
+.tend--baja { background: color-mix(in srgb, var(--pizarra) 12%, transparent); color: var(--pizarra); }
+.tend--igual { background: var(--linea); color: var(--gris); }
+
+
+/* ---------------------------------------------------------------------
+   Tus amigos están leyendo
+   --------------------------------------------------------------------- */
+.amigos-leyendo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.amigo-lee { display: flex; gap: 16px; align-items: center; padding: 18px; border-radius: 20px; background: var(--tarjeta); box-shadow: var(--sombra-tarjeta); text-align: left; transition: transform .15s ease; }
+.amigo-lee:hover { transform: translateY(-2px); }
+.amigo-lee .portada { width: 60px; flex: none; }
+.amigo-lee__textos { display: grid; gap: 4px; min-width: 0; }
+.amigo-lee__quien { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--gris); }
+.amigo-lee b { font-family: var(--display); font-weight: 600; font-size: 16.5px; line-height: 1.2; }
+.amigo-lee p { font-size: 12.5px; color: var(--gris); display: flex; align-items: center; gap: 4px; }
+.amigo-lee p b { font-family: var(--texto); font-size: 12.5px; color: var(--corteza-texto); }
+
+
+/* ---------------------------------------------------------------------
+   ¿Qué te apetece sentir?
+   --------------------------------------------------------------------- */
+.animos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.animo { position: relative; overflow: hidden; height: 124px; padding: 18px 20px; border-radius: 20px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; color: #fff; background: var(--fondo-animo, var(--verde-hondo)); transition: transform .15s ease, box-shadow .15s ease; }
+.animo:hover { transform: translateY(-2px); }
+.animo[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--papel), 0 0 0 5px var(--fondo-animo); }
+.animo b { position: relative; font-family: var(--display); font-size: 21px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em; }
+.animo span { position: relative; font-size: 13px; opacity: .85; }
+.animo .miga { position: absolute; right: -14px; bottom: -14px; --t: 84px; --c: rgba(255, 255, 255, .16); }
+.animos__libros { margin-top: 22px; }
+/* Un color para cada ánimo. */
+.animo--lento         { --fondo-animo: #46708a; }
+.animo--engancha      { --fondo-animo: #c8783a; }
+.animo--ligero        { --fondo-animo: #4e8a46; }
+.animo--llorar        { --fondo-animo: #7b5a86; }
+.animo--pensar        { --fondo-animo: #1d3b30; }
+.animo--divertido     { --fondo-animo: #b98c2e; }
+.animo--melancolico   { --fondo-animo: #5d6a64; }
+.animo--reconfortante { --fondo-animo: #b0574a; }
+.animo--inquietante   { --fondo-animo: #2e3b44; }
+
+
+/* ---------------------------------------------------------------------
+   Bienvenida (sin cuenta)
+   --------------------------------------------------------------------- */
+.bienvenida__lista { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.bienvenida__lista h3 { font-size: 20px; margin-bottom: 8px; }
+.bienvenida__lista p { color: var(--gris); }
+.bienvenida__acciones { display: flex; align-items: center; gap: 22px; margin-top: 26px; flex-wrap: wrap; }
+
+
+/* ---------------------------------------------------------------------
+   Tamaños intermedios y móvil
+   --------------------------------------------------------------------- */
+@media (max-width: 1180px) {
+  .ranking { grid-template-columns: 1fr; }
+  .amigos-leyendo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .animos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .inicio__presentacion { font-size: 16px; }
+  .ranking { margin-top: 18px; gap: 16px; }
+  .ranking__esqueleto-uno { min-height: 180px; }
+  /* En el móvil el n.º 1 es una tarjeta compacta: portada + datos. */
+  .uno { min-height: 0; padding: 18px; display: grid; grid-template-columns: 92px 1fr; gap: 0 16px; }
+  .uno .rastro-decorativo, .uno__cita, .uno__pie, .uno__sub, .uno__animos { display: none !important; }
+  .uno__num { grid-column: 2; grid-row: 1; font-size: 54px; }
+  .uno__pie { position: relative; margin-top: 12px; font-size: 13px; opacity: .6; }
+.uno__fila { display: contents; }
+  .uno__portada { grid-column: 1; grid-row: 1 / span 2; width: 92px; align-self: start; }
+  .uno__datos { grid-column: 2; grid-row: 2; }
+  .uno__titulo { font-size: 21px; margin-top: 6px; }
+  .uno__autor { font-size: 12.5px; margin: 3px 0 8px; }
+  .uno__nota b { font-size: 15px; }
+  .uno__nota .migas { --t: 10px !important; }
+  .uno__botones { margin-top: 12px; }
+  .uno__botones .boton { min-height: 34px; padding: 0 13px; font-size: 13px; }
+  .pos { grid-template-columns: 28px 50px 1fr auto; gap: 12px; padding: 11px 0; }
+  .pos__n { font-size: 24px; }
+  .pos .portada { width: 50px; }
+  .pos h3 { font-size: 15.5px; }
+  .pos__autor { font-size: 12.5px; }
+  .amigos-leyendo { grid-template-columns: 1fr; gap: 12px; }
+  .amigo-lee { padding: 12px 14px; gap: 14px; }
+  .amigo-lee .portada { width: 46px; }
+  .animos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .animo { height: 104px; padding: 14px 16px; }
+  .animo b { font-size: 17px; }
+  .bienvenida__lista { grid-template-columns: 1fr; }
+}

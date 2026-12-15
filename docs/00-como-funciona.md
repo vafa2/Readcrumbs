@@ -29,10 +29,25 @@ Cuando cambias algo, como el estado de un libro, el camino es el mismo pero al r
 | **Cookie** | Un dato pequeño que el servidor guarda en tu navegador y que el navegador le reenvía en cada petición. Es lo que mantiene tu sesión. |
 | **Variables de entorno** | Configuración que vive fuera del código (en `.env` o en el panel del hosting), como la dirección de la base de datos. |
 
+## Las pestañas y de dónde sacan sus datos
+
+| Pestaña | Página | Su JavaScript | Lo que pide al servidor |
+|---|---|---|---|
+| Inicio | `/` | `inicio.js` | `/api/rankings` (lo más valorado), `/api/moods`, `/api/friends`, `/api/because-you-liked` |
+| Para ti | `/para-ti` | `para-ti.js` | `/api/for-you` (la apuesta del día, amigos, reto, autores) |
+| Amigos | `/amigos` | `amigos.js` | `/api/friends`, `/api/activity`, `/api/streaks` |
+| Biblioteca | `/biblioteca` | `biblioteca.js` | `/api/books`, `/api/summary`, `/api/collections`, `/api/year/2026` |
+| Diario | `/diario` | `diario.js` | `/api/journal?month=2026-12`, `/api/journal/quotes` |
+
+Hay cosas que aparecen en todas las pestañas y viven en módulos compartidos: la barra de arriba y la de abajo del móvil (`marco.js`), la ficha de un libro (`ficha.js`) y la hoja de "Añadir libro" del botón + (`anadir.js`).
+
+Inicio se puede ver sin cuenta, porque es lo que encuentra quien llega desde Google. Las otras cuatro piden haber entrado.
+
 ## Por dónde empezar a leer el código
 
-1. `db/schema.sql`: qué datos guardamos.
+1. `db/schema.sql` y `db/migraciones/001_readcrumbs_social.sql`: qué datos guardamos.
 2. `backend/app/main.py`: cómo se monta la app.
 3. `backend/app/routes/books.py`: las rutas de la biblioteca, que son SQL dentro de funciones de Python.
-4. `backend/app/security.py`: cómo funcionan el login y las sesiones.
-5. `frontend/`: cómo se ve y cómo llama a la API.
+4. `backend/app/routes/catalog.py`: el ranking de "Lo más valorado ahora", con la media bayesiana explicada.
+5. `backend/app/security.py`: cómo funcionan el login y las sesiones.
+6. `frontend/assets/js/api.js` y después la página que quieras entender, por ejemplo `biblioteca.js`.

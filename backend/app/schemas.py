@@ -11,15 +11,25 @@ FastAPI los usa para tres cosas a la vez:
 
 from datetime import date, datetime
 from enum import Enum
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, EmailStr, Field
 
 
 class ReadingStatus(str, Enum):
-    """Los mismos tres valores que el ENUM reading_status de Postgres."""
+    """Los mismos valores que el ENUM reading_status de Postgres."""
     quiero_leer = "quiero_leer"
     leyendo = "leyendo"
     leido = "leido"
+    abandonado = "abandonado"
+
+
+# Una nota va de medio en medio punto: 0.5, 1, 1.5 ... 5.
+# `multiple_of=0.5` hace que Pydantic rechace un 4.3 con un error 422.
+Rating = Annotated[float, Field(ge=0.5, le=5, multiple_of=0.5)]
+
+# Zona horaria tal y como la da el navegador ("Europe/Madrid").
+TimeZone = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_+\-/]+$")]
 
 
 # ---------------------------------------------------------------------------
@@ -30,15 +40,23 @@ class SignupIn(BaseModel):
     username: str = Field(pattern=r"^[a-zA-Z0-9_.]{3,30}$")
     display_name: str | None = Field(default=None, max_length=60)  # si no llega, usamos el username
     password: str = Field(min_length=8, max_length=200)
+    time_zone: TimeZone | None = None
 
 
 class LoginIn(BaseModel):
     email: str                              # aceptamos email o nombre de usuario
     password: str
+    time_zone: TimeZone | None = None
 
 
 class DeleteAccountIn(BaseModel):
     password: str
+
+
+class MeUpdate(BaseModel):
+    """Lo que puedes cambiar de tu cuenta sin contraseña."""
+    display_name: str | None = Field(default=None, min_length=1, max_length=60)
+    time_zone: TimeZone | None = None
 
 
 class UserOut(BaseModel):
@@ -47,6 +65,7 @@ class UserOut(BaseModel):
     email: str
     username: str
     display_name: str
+    time_zone: str
     created_at: datetime
 
 
@@ -56,12 +75,15 @@ class UserOut(BaseModel):
 class BookCreate(BaseModel):
     """Lo que el frontend envía para añadir un libro."""
     title: str = Field(min_length=1, max_length=300)
-    authors: list[str] = Field(min_length=1, description="Al menos un autor")
-    tags: list[str] = []
+    authors: list[Annotated[str, Field(max_length=200)]] = Field(min_length=1, max_length=10)
+    tags: list[Annotated[str, Field(max_length=40)]] = Field(default=[], max_length=20)
     published_year: int | None = Field(default=None, ge=0, le=2100)
     pages: int | None = Field(default=None, gt=0, lt=100_000)
     isbn: str | None = Field(default=None, max_length=20)
     cover_url: str | None = Field(default=None, max_length=500)
+    # Clave de la obra en Open Library: "/works/OL45883W".
+    ol_key: str | None = Field(default=None, max_length=40, pattern=r"^/works/OL\d+W$")
+    genre: str | None = Field(default=None, max_length=40)
     status: ReadingStatus = ReadingStatus.quiero_leer
 
 
@@ -72,14 +94,24 @@ class LibraryUpdate(BaseModel):
     PATCH, que significa "modificar una parte").
     """
     status: ReadingStatus | None = None
-    rating: int | None = Field(default=None, ge=1, le=5)
+    rating: Rating | None = None
+    current_page: int | None = Field(default=None, ge=0, lt=100_000)
     started_at: date | None = None
     finished_at: date | None = None
-    tags: list[str] | None = None
+    tags: list[Annotated[str, Field(max_length=40)]] | None = Field(default=None, max_length=20)
+    moods: list[str] | None = Field(default=None, max_length=3)   # como mucho 3 etiquetas de ánimo
+    genre: str | None = Field(default=None, max_length=40)        # el género es del libro, para todos
 
 
 class ReviewIn(BaseModel):
     body: str = Field(max_length=20_000)    # texto vacío = borrar la reseña
+    spoiler: bool = False
+
+
+class ProgressIn(BaseModel):
+    """"Actualizar página": por qué página vas y, si quieres, cuánto rato has leído."""
+    page: int = Field(ge=0, lt=100_000)
+    minutes: int | None = Field(default=None, ge=1, le=1440)
 
 
 class LibraryEntry(BaseModel):
@@ -88,12 +120,58 @@ class LibraryEntry(BaseModel):
     title: str
     authors: str | None
     tags: str | None
+    moods: list[str]
     published_year: int | None
     pages: int | None
     cover_url: str | None
+    isbn: str | None
+    ol_key: str | None
+    genre: str | None
     status: ReadingStatus
-    rating: int | None
+    rating: float | None
+    current_page: int | None
     started_at: date | None
     finished_at: date | None
     added_at: datetime
+    updated_at: datetime
     review: str | None
+    review_spoiler: bool | None
+    times_read_before: int
+
+
+# ---------------------------------------------------------------------------
+# Diario, reto y colecciones
+# ---------------------------------------------------------------------------
+class JournalIn(BaseModel):
+    kind: Literal["nota", "cita"]
+    body: str = Field(min_length=1, max_length=5000)
+    book_id: int | None = None
+    page: int | None = Field(default=None, gt=0, lt=100_000)
+    day: date | None = None                 # si no llega, hoy
+
+
+class GoalIn(BaseModel):
+    year: int = Field(ge=2000, le=2100)
+    goal: int = Field(ge=1, le=1000)
+
+
+class CollectionIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+
+
+# ---------------------------------------------------------------------------
+# Amigos
+# ---------------------------------------------------------------------------
+class FriendRequestIn(BaseModel):
+    username: str = Field(min_length=3, max_length=30)
+
+
+class StreakIn(BaseModel):
+    friend_id: int
+    book_id: int | None = None
+
+
+class RecommendationIn(BaseModel):
+    friend_id: int
+    book_id: int
+    message: str | None = Field(default=None, max_length=280)

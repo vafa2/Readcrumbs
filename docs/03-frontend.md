@@ -10,37 +10,49 @@ El frontend vive en `frontend/`. Son archivos que el navegador descarga y muestr
 
 ```
 frontend/
-├── index.html          ← portada pública (la que ve Google)
+├── index.html          ← Inicio: lo más valorado ahora (pública, la que ve Google)
+├── para-ti.html        ← Para ti: recomendaciones
+├── amigos.html         ← Amigos: rachas, actividad y perfiles
+├── biblioteca.html     ← tu biblioteca con estanterías, reto y colecciones
+├── diario.html         ← el diario de lectura y el calendario de migas
 ├── entrar.html         ← entrar y crear cuenta
-├── biblioteca.html     ← tu biblioteca (solo con sesión)
-├── privacidad.html     ← qué datos se guardan
+├── privacidad.html     ← qué datos se guardan y quién ve qué
 ├── 404.html            ← página para direcciones que no existen
 └── assets/
     ├── site.webmanifest  ← datos para "instalar" la web en el móvil
     ├── css/
-    │   ├── base.css        ← colores, letras y piezas comunes (empieza por aquí)
-    │   ├── portada.css     ← portada, privacidad y 404
-    │   ├── entrar.css
-    │   └── biblioteca.css
+    │   ├── base.css        ← colores, letras, botones, migas y portadas (empieza por aquí)
+    │   ├── app.css         ← lo común de la aplicación: cabecera, barra del móvil, baldas, ficha, diálogos
+    │   ├── inicio.css, para-ti.css, amigos.css, biblioteca.css, diario.css
+    │   └── entrar.css      ← entrar, privacidad y 404
     ├── js/
     │   ├── api.js          ← todas las llamadas al backend
-    │   ├── entrar.js
-    │   └── biblioteca.js
+    │   ├── ui.js           ← piezas pequeñas: h(), portadas, migas, avatares, fechas en español
+    │   ├── marco.js        ← la cabecera, la barra del móvil, el menú de tu cuenta y la sesión
+    │   ├── tema.js         ← modo claro u oscuro (se carga antes de pintar)
+    │   ├── ficha.js        ← el panel con la ficha de un libro
+    │   ├── anadir.js       ← la hoja "Añadir libro" del botón + (buscar y escanear)
+    │   ├── dialogos.js     ← ventanas reutilizables: confirmar, actualizar página, anotar...
+    │   ├── acciones.js     ← "Quiero leer", baldas y otras piezas que usan varias pestañas
+    │   ├── openlibrary.js  ← búsquedas en Open Library
+    │   └── inicio.js, para-ti.js, amigos.js, biblioteca.js, diario.js, entrar.js
     ├── fonts/              ← las tipografías, dentro del proyecto
     └── img/                ← favicon, iconos e imagen para compartir
 ```
 
-El backend (`backend/app/routes/site.py`) sirve cada página en una dirección limpia: `/` → `index.html`, `/entrar` → `entrar.html`, etc. Antes de enviarla cambia el texto `%SITE_URL%` por el dominio real. Todo lo de `assets/` se sirve tal cual en `/assets/...`.
+El backend (`backend/app/routes/site.py`) sirve cada página en una dirección limpia: `/` → `index.html`, `/para-ti` → `para-ti.html`, etc. Antes de enviarla cambia el texto `%SITE_URL%` por el dominio real. Todo lo de `assets/` se sirve tal cual en `/assets/...`.
+
+> **Ojo al cambiar un `.html`:** `site.py` lee las páginas una sola vez, al arrancar. Si cambias un HTML con el servidor en marcha, guarda también cualquier `.py` (o para y arranca el servidor) para que `--reload` lo vuelva a leer. Los `.css` y `.js` se ven al recargar la página.
 
 ## La identidad visual
 
 *Readcrumbs* une *read* (leer) y *breadcrumbs* (migas de pan): las migas que vas dejando por el camino para saber volver. Cada libro que lees deja una, y todo el diseño sale de esa idea.
 
-- **La miga.** Es la pieza que se repite en todo el sitio. En el logo hay un rastro de migas que van menguando. Hay migas caídas bajo la balda de la portada, una en cada fila de la biblioteca con el color de su estante, y las notas del 1 al 5 también son migas. Cada una es un cuadrado recortado con `clip-path` en un polígono irregular (`.miga` en `base.css`). Hay tres formas (`.miga`, `.miga--2` y `.miga--3`) para que, puestas en fila, no parezcan todas iguales.
-- **Los colores** salen del pan y del papel, todos apagados: fondo de papel gris verdoso (no crema), tinta verde casi negra y *corteza*, el color de la corteza del pan, para las migas. Cada estante tiene su color: *pizarra* (azul grisáceo) para "Quiero leer", *corteza* para "Leyendo" y *musgo* (verde) para "Leído". La corteza clara no tiene contraste suficiente para leerse como texto sobre el papel, así que para texto se usa `--corteza-texto`, una versión más oscura.
-- **Las letras.** *Literata* es una tipografía con serifa diseñada para leer libros en pantalla, y se usa en el logo, los títulos, las reseñas y todo lo que "es del libro". *Instrument Sans*, sin serifa, se usa en botones, formularios y todo lo que "es de la aplicación". El nombre se escribe en minúsculas en el logo (`readcrumbs`) y con mayúscula en los textos (Readcrumbs).
-- **Composición de libro, no de aplicación.** La portada se organiza como un libro: un índice con números romanos y puntos guía, una ficha de biblioteca de cartulina y un colofón en el pie. La biblioteca es un registro de filas, no una cuadrícula de portadas. Las notas se dibujan como migas, no como estrellas.
-- **Modo oscuro automático.** Si tu sistema está en modo oscuro, la web también. Solo cambian los valores de las variables de color (ver más abajo).
+- **La miga.** Es la pieza que se repite en todo el sitio: en el logo, en las notas (de media en media miga), en la barra de progreso de lo que estás leyendo, en el reto del año, en el calendario del diario y en la semana de cada racha. Cada una es un cuadrado recortado con `clip-path` en un polígono irregular (`.miga` en `base.css`). Hay tres formas (`.miga`, `.miga--2` y `.miga--3`) para que, puestas en fila, no parezcan todas iguales.
+- **Los colores.** Fondo casi blanco con un toque verde (`--papel`), tarjetas blancas, texto verde muy oscuro (`--tinta`) y paneles de verde hondo (`--verde-hondo`) para lo destacado, como el número 1 del ranking o la racha principal. El acento es *corteza*, el color de la corteza del pan. Cada estado tiene su color: *pizarra* (azul) para "Quiero leer", *corteza* para "Leyendo", *musgo* (verde) para "Leído" y gris para "Abandonado". Sin degradados grisáceos ni velos: los colores van limpios.
+- **Las letras.** *Bricolage Grotesque* para titulares, números grandes y títulos de libros; *Hanken Grotesk* para todo lo demás. Las dos son de palo seco (sin serifa). El nombre se escribe en minúsculas en el logo (`readcrumbs`) y con mayúscula en los textos (Readcrumbs).
+- **Las estanterías.** En la biblioteca los libros están de pie sobre baldas con profundidad: beige en modo claro y verde oscuro en modo oscuro, con la misma forma en los dos. Cada libro proyecta una sombra suave sobre la balda.
+- **Modo claro y oscuro.** Por defecto sigue al sistema, y desde el menú de tu cuenta puedes fijar uno.
 
 ## CSS: las ideas que hay que conocer
 
@@ -50,14 +62,16 @@ Al principio de `base.css` está el bloque `:root { ... }` con todas las decisio
 
 ```css
 :root {
-  --papel: #eef0eb;
-  --tinta: #22302b;
-  --corteza: #c27a3e;
+  --papel:    light-dark(#f5f7f3, #101715);
+  --tinta:    light-dark(#1c2b25, #eef2ee);
+  --corteza:  light-dark(#c8783a, #e89a5c);
   ...
 }
 ```
 
-Después se usan así: `color: var(--tinta);`. Si cambias `--corteza`, cambian todas las migas de la web. El modo oscuro es solo otro bloque que da otros valores a las mismas variables dentro de `@media (prefers-color-scheme: dark)`.
+Después se usan así: `color: var(--tinta);`. Si cambias `--corteza`, cambian todas las migas de la web.
+
+`light-dark(claro, oscuro)` guarda los dos colores juntos y el navegador elige según el modo. ¿Qué modo? El que diga `color-scheme`: por defecto el del sistema, pero si eliges uno en el menú de tu cuenta, `tema.js` pone `data-tema="claro"` u `"oscuro"` en `<html>` y ese manda. Lo guarda en `localStorage`, un pequeño almacén del navegador, para recordarlo la próxima vez.
 
 ### Nombres de clase
 
@@ -65,12 +79,17 @@ Las clases siguen un patrón llamado **BEM**: `bloque__parte--variante`. Por eje
 
 ### Rejilla (`grid`) y `flex`
 
-- `display: grid` coloca los elementos en filas y columnas. La portada usa 12 columnas (`grid-template-columns: repeat(12, ...)`) y el texto ocupa 7 (`grid-column: 1 / span 7`).
-- `display: flex` coloca los elementos en una sola línea, como los botones de la cabecera.
+- `display: grid` coloca los elementos en filas y columnas. La biblioteca, por ejemplo, tiene dos columnas: las estanterías y, a la derecha, el reto y las colecciones (`grid-template-columns: minmax(0, 1fr) 340px`).
+- `display: flex` coloca los elementos en una sola línea, como los libros de una balda o los botones de la cabecera.
+- `minmax(0, 1fr)` y `min-width: 0` evitan un fallo típico: sin ellos, una balda muy larga ensancha toda la página en el móvil en vez de desplazarse de lado.
 
 ### Responsive
 
-`@media (max-width: 40rem) { ... }` aplica reglas solo en pantallas estrechas (móviles). Además, los tamaños de letra usan `clamp(mínimo, ideal, máximo)` para crecer poco a poco con la pantalla.
+`@media (max-width: 760px) { ... }` aplica reglas solo en pantallas estrechas (móviles): ahí desaparece la cápsula de arriba y aparece la barra flotante de abajo con el botón +. Los tamaños de letra usan `clamp(mínimo, ideal, máximo)` para crecer poco a poco con la pantalla.
+
+### Portadas dibujadas y *container queries*
+
+Si un libro no tiene portada (o no carga), `ui.js` dibuja una con su título, su autor y un color que sale del título, así que el mismo libro siempre tiene el mismo color. Como la misma portada puede salir pequeña en una lista o grande en la ficha, la letra se mide en unidades `cqi` (un porcentaje del ancho de la portada) gracias a `container-type: inline-size`. Es como un `@media`, pero mirando el tamaño de la caja en vez del de la pantalla.
 
 ## JavaScript: cómo habla con el backend
 
@@ -98,41 +117,59 @@ const persona = await cuenta.yo();   // espera a que responda /api/auth/me
 
 ### Pintar sin riesgos (XSS)
 
-Un ataque XSS consiste en colar código en la página, por ejemplo con un libro titulado `<img src=x onerror=...>`. Para que eso no pase, el texto que escribe la persona se mete **siempre** con `textContent`, que lo trata como texto, y **nunca** con `innerHTML`, que lo interpretaría como HTML. Las filas de la biblioteca se crean copiando una `<template>` del HTML y rellenando sus huecos con `textContent`.
+Un ataque XSS consiste en colar código en la página, por ejemplo con un libro titulado `<img src=x onerror=...>`. Para que eso no pase, el texto que escribe la persona se mete **siempre** con `textContent`, que lo trata como texto, y **nunca** con `innerHTML`, que lo interpretaría como HTML.
+
+Para no escribir `document.createElement` cien veces, `ui.js` tiene una función pequeña, `h()`:
+
+```js
+h("button", { class: "boton", on: { click: guardar } }, "Guardar")
+// crea <button class="boton">Guardar</button> y le pone el clic
+```
+
+Por dentro usa `textContent` para los textos, así que todo lo que se pinta con `h()` está a salvo. Cuando hace falta un color o una medida que depende de los datos (la altura de una miga, el color de una portada), se pasa como variable CSS con `style.setProperty`, que la CSP sí permite.
 
 La CSP del backend añade una segunda capa: aunque alguien lograra colar un `<script>`, el navegador no lo ejecutaría. Por eso no hay código JavaScript ni `style=""` dentro de los HTML.
 
-### La biblioteca, paso a paso
+### Avisar a las demás partes de la página
 
-`biblioteca.js` está ordenado por secciones numeradas:
+Cuando cambias algo en la ficha de un libro (lo terminas, le pones nota), la pantalla de detrás tiene que enterarse. `ui.js` lanza un evento propio, `readcrumbs:cambio`, con `anunciarCambio()`, y cada página lo escucha para volver a pintar lo que haga falta. Así la ficha no necesita saber en qué pestaña está.
 
-1. **Estado**: un objeto `estado` con los libros y los filtros elegidos.
-2. **Arranque**: pide `/api/auth/me`. Si responde 401, te manda a `/entrar`. Si no, carga los libros con `/api/books`.
-3. **Pintar**: filtra y ordena los libros en el navegador (sin volver a llamar al servidor), crea las filas y escribe la frase de resumen.
-4. **Añadir libro**: busca en [Open Library](https://openlibrary.org), un catálogo abierto y gratuito, y rellena el formulario con el resultado. La búsqueda espera 350 ms a que dejes de escribir y cancela la anterior con `AbortController`.
-5. **Ficha**: al guardar, compara con lo que había y envía solo lo que ha cambiado (`PATCH /api/books/{id}`). La reseña va aparte (`PUT /api/books/{id}/review`).
-6. **Cuenta**: menú, salir, descargar tus datos y borrar la cuenta (pide otra vez la contraseña, por si alguien encuentra tu sesión abierta).
+### Cada pestaña, en pocas líneas
+
+Todas empiezan igual: `iniciar({ pagina: "..." })` de `marco.js` comprueba la sesión, pinta la cabecera y la barra del móvil, y devuelve quién eres. Si la página es privada y no hay sesión, te manda a `/entrar?volver=/la-pagina` y, al entrar, vuelves a donde estabas.
+
+- **Inicio** (`inicio.js`): pide el ranking del periodo elegido (semana, mes, año o siempre) y del género. El número 1 va en un panel verde y del 2 al 7 en una lista con flechas de subida y bajada. Debajo, lo que leen tus amigos, "Porque te gustó..." y los libros según el ánimo.
+- **Para ti** (`para-ti.js`): la apuesta del día con su porcentaje de afinidad y los motivos, libros según cómo te sientes, lo que te recomiendan tus amigos, libros cortos para el reto y más de autores que te gustan. "No me interesa" lo quita para siempre.
+- **Amigos** (`amigos.js`): arriba, quién está leyendo; después la racha principal con la semana en migas y "Te toca a ti" si hoy aún no has leído; la actividad con "me gusta", "Quiero leer" y "Leerlo juntos"; y con quién coincides más.
+- **Biblioteca** (`biblioteca.js`): los filtros (Todo, Leyendo, Quiero leer, Leídos, Abandonados), lo que estás leyendo con su progreso en migas y las estanterías. A la derecha, el reto del año en un círculo de migas, tus cifras, "Tu año en migas" y las colecciones.
+- **Diario** (`diario.js`): los días del mes con lo que leíste, las notas y las citas; el calendario de migas y tus cifras del mes. Las notas y citas son solo tuyas.
+
+Las piezas que salen en varias pestañas no se repiten:
+
+- **La ficha** (`ficha.js`) se abre como panel lateral en el ordenador y a pantalla completa en el móvil. Ahí cambias el estado, la nota (pulsando entre dos migas pones media), los ánimos, la reseña (con la casilla de spoilers) y la página por la que vas.
+- **Añadir libro** (`anadir.js`) es la hoja que sale del botón +. Busca en [Open Library](https://openlibrary.org), un catálogo abierto y gratuito, mientras escribes (espera 350 ms a que pares y cancela la búsqueda anterior con `AbortController`). El botón de escanear usa `BarcodeDetector`, que lee el código de barras con la cámara. Hoy solo lo traen Chrome en Android y en Mac; en el resto aparece un aviso para escribir el ISBN.
+- **Las ventanas** (`dialogos.js`) usan `<dialog>`, el elemento nativo del navegador para ventanas emergentes.
 
 ## Accesibilidad
 
 Que la web la pueda usar cualquiera, también con teclado o con un lector de pantalla:
 
-- Todo funciona con el teclado. `Tab` avanza y el elemento activo siempre se ve (`:focus-visible`). En las pestañas, las flechas cambian de pestaña.
+- Todo funciona con el teclado. `Tab` avanza y el elemento activo siempre se ve (`:focus-visible`).
 - Las ventanas emergentes usan `<dialog>`, que es nativo: mantiene el foco dentro y se cierra con `Escape`.
-- Los atributos `aria-*` dan información extra a los lectores de pantalla. Por ejemplo, `aria-selected` dice qué pestaña está activa y `aria-live` lee en voz alta los mensajes que aparecen.
+- Los atributos `aria-*` dan información extra a los lectores de pantalla. Por ejemplo, `aria-current` dice en qué pestaña estás, `aria-pressed` qué filtro está activo y `aria-live` lee en voz alta los mensajes que aparecen. Las migas de una nota llevan un texto como "4,5 de 5" para quien no las ve.
 - Las imágenes decorativas llevan `aria-hidden="true"` o `alt=""` para que no se lean.
 - Los colores de texto cumplen el contraste mínimo, y si pides al sistema menos animaciones, se desactivan (`prefers-reduced-motion`).
 
 ## SEO: que Google la encuentre
 
-Solo la portada y la página de privacidad deben aparecer en Google. En `index.html`:
+Solo Inicio y la página de privacidad deben aparecer en Google. En `index.html`:
 
 - `<title>` y `<meta name="description">` son el título y el texto del resultado de búsqueda.
 - `<link rel="canonical">` es la dirección "oficial" de la página.
 - Las etiquetas `og:*` y `twitter:*` controlan la tarjeta que aparece al compartir el enlace, con `assets/img/og-image.png` (1200×630).
 - El bloque `<script type="application/ld+json">` no es código: son datos estructurados que le explican a Google qué es la web.
 
-`entrar.html`, `biblioteca.html` y `404.html` llevan `<meta name="robots" content="noindex">` para que Google no las muestre.
+Las demás (`entrar`, `para-ti`, `amigos`, `biblioteca`, `diario` y `404`) llevan `<meta name="robots" content="noindex">` para que Google no las muestre: son privadas y sin sesión solo enseñarían la puerta de entrada.
 
 ## Tipografías propias
 
@@ -140,6 +177,6 @@ Las fuentes están en `assets/fonts/` en vez de cargarse desde Google Fonts. As�
 
 ## Para practicar
 
-- Cambia `--corteza` en `base.css` por otro color y mira cómo cambia toda la web.
-- Añade un orden nuevo en el selector "Orden" (por ejemplo, por año): una `<option>` en `biblioteca.html` y una entrada en el objeto `ordenes` de `biblioteca.js`.
-- Usa `GET /api/stats` para mostrar la nota media en el resumen de la biblioteca.
+- Cambia `--corteza` en `base.css` por otro color y mira cómo cambia toda la web, en claro y en oscuro.
+- Añade un orden nuevo en el selector "Orden" de la biblioteca (por ejemplo, por año): una `<option>` en `biblioteca.html` y un `if` más en la función `ordenar` de `biblioteca.js`.
+- Añade un periodo nuevo al ranking ("hoy"): en `PERIOD_DAYS` de `catalog.py` y en los botones de `index.html`.

@@ -1,130 +1,61 @@
 /* =========================================================================
    Readcrumbs · entrar y crear cuenta (entrar.html)
-   Dos columnas como un libro abierto: a la izquierda una lámina con una
-   cita, a la derecha la hoja con el formulario. En móvil, solo la hoja.
+   A la izquierda, el panel verde con el rastro de migas; a la derecha, el
+   formulario. En el móvil, solo el formulario.
    ========================================================================= */
 
-.acceso {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  min-height: 100dvh;
-}
+.acceso { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 100dvh; }
 
-/* Lámina izquierda ---------------------------------------------------------- */
+/* Panel izquierdo ---------------------------------------------------------- */
 .acceso__lamina {
-  /* sticky: la lámina se queda quieta ocupando la pantalla aunque el
-     formulario sea más largo y haya que bajar. */
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: var(--e-5) var(--e-6) var(--e-6);
-  background: var(--papel-hondo);
-  border-right: 1px solid var(--hilo);
-  overflow: hidden;
+  /* sticky: se queda quieto ocupando la pantalla aunque el formulario sea
+     más largo y haya que bajar. */
+  position: sticky; top: 0; height: 100dvh;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 40px 56px 56px; margin: 14px 0 14px 14px; height: calc(100dvh - 28px);
+  background: var(--verde-hondo); color: #fff; border-radius: var(--radio-l); overflow: hidden;
 }
+.marca--clara { color: #fff; }
 
-/* Un rastro de migas grande que cruza la lámina en diagonal. */
-.acceso__rastro {
-  position: absolute;
-  left: 14%;
-  top: 46%;
-  translate: 0 -50%;
-  width: 66%;
-  height: auto;
-  fill: var(--corteza);
-  opacity: .85;
-  pointer-events: none;
-}
+/* Un rastro de migas grande que cruza el panel en diagonal. */
+.acceso__rastro { position: absolute; left: 18%; top: 40%; translate: 0 -50%; width: 66%; height: auto; fill: var(--acento-claro); opacity: .9; pointer-events: none; }
 
-.acceso__cita { position: relative; margin: 0; max-width: 24rem; }
-.acceso__cita blockquote { margin: 0 0 var(--e-4); }
-.acceso__cita p {
-  font-family: var(--letra-libro);
-  font-style: italic;
-  font-size: var(--t-4);
-  line-height: 1.25;
-  font-weight: 350;
-}
-.acceso__cita p::before { content: "«"; }
-.acceso__cita p::after { content: "»"; }
-.acceso__cita cite { font-style: normal; }
-.acceso__cita figcaption { color: var(--tinta-2); }
+.acceso__texto { position: relative; max-width: 26rem; }
+.acceso__lema { font-family: var(--display); font-size: 34px; font-weight: 600; line-height: 1.1; letter-spacing: -.03em; }
+.acceso__lista { display: grid; gap: 10px; margin-top: 22px; }
+.acceso__lista li { position: relative; padding-left: 22px; opacity: .85; }
+.acceso__lista li::before { content: ""; position: absolute; left: 0; top: .45em; width: 9px; height: 9px; background: var(--acento-claro);
+  clip-path: polygon(18% 30%, 52% 6%, 90% 22%, 96% 62%, 64% 94%, 20% 86%, 4% 58%); }
 
-/* Hoja derecha -------------------------------------------------------------- */
-.acceso__hoja {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  width: 100%;
-  max-width: 30rem;
-  margin-inline: auto;
-  padding: var(--e-7) var(--e-5);
-}
+/* Formulario ------------------------------------------------------------- */
+.acceso__hoja { display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 30rem; margin-inline: auto; padding: 56px 24px; }
 .acceso__marca-movil { display: none; }
 
-/* Pestañas: dos palabras subrayadas; la activa lleva una línea color corteza. */
-.pestanas {
-  display: flex;
-  gap: var(--e-5);
-  margin-bottom: var(--e-6);
-  border-bottom: 1px solid var(--hilo);
-}
-.pestanas__boton {
-  position: relative;
-  padding: var(--e-2) 0 var(--e-3);
-  border: 0;
-  background: none;
-  color: var(--tinta-3);
-  font: 500 var(--t-1) / 1.2 var(--letra-ui);
-  letter-spacing: 0.01em;
-  cursor: pointer;
-}
-.pestanas__boton:hover { color: var(--tinta); }
-.pestanas__boton[aria-selected="true"] { color: var(--tinta); }
-.pestanas__boton[aria-selected="true"]::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--corteza);
-}
+/* Pestañas: dos palabras; la activa con una línea color corteza debajo. */
+.pestanas { display: flex; gap: 28px; margin-bottom: 34px; border-bottom: 1px solid var(--linea); }
+.pestanas__boton { position: relative; padding: 8px 0 12px; color: var(--gris); font-weight: 600; font-size: 16px; }
+.pestanas__boton:hover, .pestanas__boton[aria-selected="true"] { color: var(--tinta); }
+.pestanas__boton[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--corteza); }
 
-.panel__titulo { font-size: var(--t-4); }
-.panel__entrada { margin-top: var(--e-2); color: var(--tinta-2); }
+.panel__titulo { font-size: 38px; letter-spacing: -.035em; line-height: 1.05; }
+.panel__entrada { margin-top: 10px; color: var(--gris); }
 
-.formulario { display: grid; gap: var(--e-5); margin-top: var(--e-6); }
-.formulario__enviar { width: 100%; margin-top: var(--e-2); }
-.formulario__legal { font-size: var(--t-0); color: var(--tinta-3); }
-.opcional { font-weight: 400; color: var(--tinta-3); }
+.formulario { display: grid; gap: 20px; margin-top: 30px; }
+.formulario__enviar { width: 100%; margin-top: 6px; min-height: 50px; }
+.formulario__legal { font-size: 14px; color: var(--gris); }
+.opcional { font-weight: 400; color: var(--gris); }
 
-/* Campo de contraseña con botón "Mostrar" dentro. */
+/* Campo de contraseña con el botón "Mostrar" dentro. */
 .clave { position: relative; }
 .clave .entrada { padding-right: 5.5rem; }
-.clave__ver {
-  position: absolute;
-  top: 50%;
-  right: var(--e-2);
-  translate: 0 -50%;
-  min-height: 2.25rem;
-  padding: 0 var(--e-3);
-  border: 0;
-  border-radius: var(--radio);
-  background: none;
-  color: var(--tinta-2);
-  font: 500 var(--t-0) / 1 var(--letra-ui);
-  cursor: pointer;
-}
-.clave__ver:hover { color: var(--tinta); background: var(--papel-hondo); }
+.clave__ver { position: absolute; top: 50%; right: 8px; translate: 0 -50%; min-height: 34px; padding: 0 12px; border-radius: 10px; color: var(--gris); font-weight: 600; font-size: 14px; }
+.clave__ver:hover { color: var(--tinta); background: var(--papel-2); }
 
-/* Móvil y tableta vertical: se esconde la lámina. */
-@media (max-width: 52rem) {
+/* Móvil y tableta en vertical: sin panel. */
+@media (max-width: 860px) {
   .acceso { grid-template-columns: 1fr; }
   .acceso__lamina { display: none; }
-  .acceso__hoja { justify-content: flex-start; padding-top: var(--e-5); }
-  .acceso__marca-movil { display: inline-flex; align-self: flex-start; margin-bottom: var(--e-7); }
+  .acceso__hoja { justify-content: flex-start; padding-top: 24px; }
+  .acceso__marca-movil { display: inline-flex; align-self: flex-start; margin-bottom: 44px; }
+  .panel__titulo { font-size: 32px; }
 }
