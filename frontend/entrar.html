@@ -25,13 +25,14 @@
   <!-- type="module" permite usar import/export entre archivos JS y hace
        que el script espere a que el HTML esté cargado. -->
   <script type="module" src="/assets/js/entrar.js"></script>
+  <script type="module" src="/assets/js/pie.js"></script>
 </head>
 <body class="acceso">
-  <a class="saltar" href="#contenido">Saltar al formulario</a>
+  <a data-t class="saltar" href="#contenido">Saltar al formulario</a>
 
   <!-- Columna izquierda: el panel verde con el rastro de migas y una cita. -->
   <aside class="acceso__lamina" aria-label="Readcrumbs">
-    <a class="marca marca--clara" href="/" aria-label="Readcrumbs, inicio">
+    <a data-t-attr="aria-label" class="marca marca--clara" href="/" aria-label="Readcrumbs, inicio">
       <svg class="marca__migas" viewBox="0 0 100 90" aria-hidden="true"><polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/><polygon points="38,52 47,46 55,51 53,60 43,62"/><polygon points="62,36 69,32 75,37 72,44 64,43"/><polygon points="82,22 87,19 92,24 88,29 82,27"/></svg>
       <span class="marca__nombre">readcrumbs</span>
     </a>
@@ -45,47 +46,47 @@
       <polygon points="382,46 390,42 396,50 390,56"/>
     </svg>
     <div class="acceso__texto">
-      <p class="acceso__lema">Lo que lees, día a día. Y lo que leen tus amigos.</p>
+      <p data-t class="acceso__lema">Lo que lees, día a día. Y lo que leen tus amigos.</p>
       <ul class="acceso__lista">
-        <li>Tu biblioteca en baldas, con tu progreso hecho de migas.</li>
-        <li>Rachas de lectura con tus amigos.</li>
-        <li>Recomendaciones que te dicen por qué.</li>
+        <li data-t>Tu biblioteca en estanterías, con tu progreso hecho de migas.</li>
+        <li data-t>Rachas de lectura con tus amigos.</li>
+        <li data-t>Recomendaciones que te dicen por qué.</li>
       </ul>
     </div>
   </aside>
 
   <main id="contenido" class="acceso__hoja">
-    <a class="marca acceso__marca-movil" href="/" aria-label="Readcrumbs, inicio">
+    <a data-t-attr="aria-label" class="marca acceso__marca-movil" href="/" aria-label="Readcrumbs, inicio">
       <svg class="marca__migas" viewBox="0 0 100 90" aria-hidden="true"><polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/><polygon points="38,52 47,46 55,51 53,60 43,62"/><polygon points="62,36 69,32 75,37 72,44 64,43"/><polygon points="82,22 87,19 92,24 88,29 82,27"/></svg>
       <span class="marca__nombre">readcrumbs</span>
     </a>
 
     <!-- Pestañas. role="tablist", role="tab" y aria-selected le dicen a los
          lectores de pantalla que son pestañas y cuál está activa. -->
-    <div class="pestanas" role="tablist" aria-label="Entrar o crear cuenta">
-      <button type="button" class="pestanas__boton" role="tab" id="tab-entrar" aria-controls="panel-entrar" aria-selected="true">Entrar</button>
-      <button type="button" class="pestanas__boton" role="tab" id="tab-crear" aria-controls="panel-crear" aria-selected="false" tabindex="-1">Crear cuenta</button>
+    <div data-t-attr="aria-label" class="pestanas" role="tablist" aria-label="Entrar o crear cuenta">
+      <button data-t type="button" class="pestanas__boton" role="tab" id="tab-entrar" aria-controls="panel-entrar" aria-selected="true">Entrar</button>
+      <button data-t type="button" class="pestanas__boton" role="tab" id="tab-crear" aria-controls="panel-crear" aria-selected="false" tabindex="-1">Crear cuenta</button>
     </div>
 
     <!-- Formulario: entrar ---------------------------------------------- -->
     <section id="panel-entrar" class="panel" role="tabpanel" aria-labelledby="tab-entrar">
-      <h1 class="panel__titulo">Hola otra vez.</h1>
-      <p class="panel__entrada">Tu cuaderno está donde lo dejaste.</p>
+      <h1 data-t class="panel__titulo">Hola otra vez.</h1>
+      <p data-t class="panel__entrada">Tu cuaderno está donde lo dejaste.</p>
 
       <!-- novalidate: las comprobaciones las hace nuestro JavaScript para
            mostrar mensajes en español y con el mismo estilo. -->
       <form id="form-entrar" class="formulario" novalidate>
         <div class="campo">
-          <label for="entrar-usuario">Email o nombre de usuario</label>
+          <label data-t for="entrar-usuario">Email o nombre de usuario</label>
           <input class="entrada" id="entrar-usuario" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="entrar-usuario-error">
           <p class="error-campo" id="entrar-usuario-error"></p>
         </div>
 
         <div class="campo">
-          <label for="entrar-clave">Contraseña</label>
+          <label data-t for="entrar-clave">Contraseña</label>
           <div class="clave">
             <input class="entrada" id="entrar-clave" name="password" type="password" autocomplete="current-password" required aria-describedby="entrar-clave-error">
-            <button type="button" class="clave__ver" aria-controls="entrar-clave" aria-pressed="false">Mostrar</button>
+            <button data-t type="button" class="clave__ver" aria-controls="entrar-clave" aria-pressed="false">Mostrar</button>
           </div>
           <p class="error-campo" id="entrar-clave-error"></p>
         </div>
@@ -93,53 +94,56 @@
         <!-- role="alert": el lector de pantalla lee el mensaje en cuanto aparece. -->
         <p class="aviso" role="alert"></p>
 
-        <button class="boton formulario__enviar" type="submit">Entrar</button>
+        <button data-t class="boton formulario__enviar" type="submit">Entrar</button>
       </form>
     </section>
 
     <!-- Formulario: crear cuenta ----------------------------------------- -->
     <section id="panel-crear" class="panel" role="tabpanel" aria-labelledby="tab-crear" hidden>
-      <h1 class="panel__titulo">Empieza tu cuaderno.</h1>
-      <p class="panel__entrada">Solo necesitas un email. Tus notas y citas del diario son solo tuyas; tus amigos ven qué lees y tus reseñas.</p>
+      <h1 data-t class="panel__titulo">Empieza tu cuaderno.</h1>
+      <p data-t class="panel__entrada">Solo necesitas un email. Tus notas y citas del diario son solo tuyas; tus amigos ven qué lees y tus reseñas.</p>
 
       <form id="form-crear" class="formulario" novalidate>
         <div class="campo">
-          <label for="crear-nombre">Cómo te llamas <span class="opcional">(opcional)</span></label>
+          <label data-t for="crear-nombre">Cómo te llamas <span data-t class="opcional">(opcional)</span></label>
           <input class="entrada" id="crear-nombre" name="display_name" autocomplete="name" maxlength="60">
         </div>
 
         <div class="campo">
-          <label for="crear-usuario">Nombre de usuario</label>
+          <label data-t for="crear-usuario">Nombre de usuario</label>
           <input class="entrada" id="crear-usuario" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="30" pattern="[a-zA-Z0-9_.]{3,30}" required aria-describedby="crear-usuario-ayuda crear-usuario-error">
-          <p class="campo__ayuda" id="crear-usuario-ayuda">De 3 a 30 caracteres: letras sin tilde, números, punto o guion bajo.</p>
+          <p data-t class="campo__ayuda" id="crear-usuario-ayuda">De 3 a 30 caracteres: letras sin tilde, números, punto o guion bajo.</p>
           <p class="error-campo" id="crear-usuario-error"></p>
         </div>
 
         <div class="campo">
-          <label for="crear-email">Email</label>
+          <label data-t for="crear-email">Email</label>
           <input class="entrada" id="crear-email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required aria-describedby="crear-email-error">
           <p class="error-campo" id="crear-email-error"></p>
         </div>
 
         <div class="campo">
-          <label for="crear-clave">Contraseña</label>
+          <label data-t for="crear-clave">Contraseña</label>
           <div class="clave">
             <input class="entrada" id="crear-clave" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="crear-clave-ayuda crear-clave-error">
-            <button type="button" class="clave__ver" aria-controls="crear-clave" aria-pressed="false">Mostrar</button>
+            <button data-t type="button" class="clave__ver" aria-controls="crear-clave" aria-pressed="false">Mostrar</button>
           </div>
-          <p class="campo__ayuda" id="crear-clave-ayuda">Al menos 8 caracteres. Una frase que recuerdes es mejor que una palabra rara.</p>
+          <p data-t class="campo__ayuda" id="crear-clave-ayuda">Al menos 8 caracteres. Una frase que recuerdes es mejor que una palabra rara.</p>
           <p class="error-campo" id="crear-clave-error"></p>
         </div>
 
         <p class="aviso" role="alert"></p>
 
-        <button class="boton formulario__enviar" type="submit">Crear cuenta</button>
-        <p class="formulario__legal">
+        <button data-t class="boton formulario__enviar" type="submit">Crear cuenta</button>
+        <p data-t class="formulario__legal">
           Al crear la cuenta aceptas cómo se tratan tus datos, explicado en
-          <a class="enlace" href="/privacidad">privacidad</a>.
+          <a data-t class="enlace" href="/privacidad">privacidad</a>.
         </p>
       </form>
     </section>
+
+    <!-- Idioma de la página (lo rellena pie.js). -->
+    <p class="pie__idioma acceso__idioma"><select class="pie__selector" id="pie-idioma"></select></p>
   </main>
 </body>
 </html>

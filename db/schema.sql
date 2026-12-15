@@ -89,7 +89,7 @@ CREATE TABLE books (
     isbn           TEXT,
     published_year INTEGER CHECK (published_year BETWEEN 0 AND 2100),
     pages          INTEGER CHECK (pages > 0),   -- CHECK: una regla que cada fila debe cumplir
-    cover_url      TEXT,                        -- portada (si la encontramos en Open Library)
+    cover_url      TEXT,                        -- portada: /portadas/123-M.jpg (ver migración 004)
     created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 

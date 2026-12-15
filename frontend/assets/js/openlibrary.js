@@ -3,12 +3,15 @@
 // ----------------------------------------------------------------------------
 // Open Library (openlibrary.org) es un catálogo abierto y gratuito de
 // libros. Lo consulta TU navegador directamente (no nuestro servidor): por
-// eso la Content-Security-Policy permite conectar con openlibrary.org y
-// cargar imágenes de covers.openlibrary.org.
+// eso la Content-Security-Policy permite conectar con openlibrary.org.
+// Las portadas, en cambio, las sirve nuestro servidor desde /portadas/
+// (las guarda la primera vez que alguien las ve: ver backend/app/covers.py).
 //
 // Todas las funciones devuelven libros con la misma forma que usa nuestra
 // API: { title, authors, published_year, pages, isbn, cover_url, ol_key, genre }.
 // ============================================================================
+
+import { idioma } from "./i18n.js";
 
 const CAMPOS = "key,title,author_name,first_publish_year,number_of_pages_median,cover_i,isbn,subject";
 
@@ -23,13 +26,13 @@ async function buscarDocs(parametros, signal) {
 }
 
 // Buscar por título, autor o ambas cosas.
-export const buscar = (texto, signal) => buscarDocs({ q: texto, limit: "10", lang: "es" }, signal);
+export const buscar = (texto, signal) => buscarDocs({ q: texto, limit: "10", lang: idioma }, signal);
 
 // Buscar por ISBN (el número del código de barras).
 export const porIsbn = (isbn, signal) => buscarDocs({ isbn, limit: "3" }, signal);
 
 // Las obras mejor valoradas de un autor.
-export const porAutor = (nombre, signal) => buscarDocs({ author: nombre, sort: "rating", limit: "12", lang: "es" }, signal);
+export const porAutor = (nombre, signal) => buscarDocs({ author: nombre, sort: "rating", limit: "12", lang: idioma }, signal);
 
 // La sinopsis de una obra (si Open Library la tiene). Unas veces llega
 // como texto y otras como { value: "texto" }.
@@ -63,7 +66,7 @@ function aLibro(doc) {
     published_year: doc.first_publish_year || null,
     pages: doc.number_of_pages_median || null,
     isbn: elegirIsbn(doc.isbn || []),
-    cover_url: doc.cover_i ? `https://covers.openlibrary.org/b/id/${encodeURIComponent(doc.cover_i)}-M.jpg` : null,
+    cover_url: Number.isInteger(doc.cover_i) && doc.cover_i > 0 ? `/portadas/${doc.cover_i}-M.jpg` : null,
     ol_key: /^\/works\/OL\d+W$/.test(doc.key || "") ? doc.key : null,
     genre: generoDesdeTemas(doc.subject || []),
   };

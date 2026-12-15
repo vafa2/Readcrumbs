@@ -3,13 +3,15 @@
 // ----------------------------------------------------------------------------
 // Aquí están las funciones que "fabrican" elementos de la página: una
 // portada, unas migas de nota, un avatar... y unos cuantos formateadores
-// (números, fechas) en español.
+// (números, fechas) en el idioma de la app (ver i18n.js).
 //
 // Regla de seguridad de todo el proyecto: el texto que viene del servidor
 // (títulos, reseñas, nombres) se mete SIEMPRE con textContent, nunca con
 // innerHTML. Así, si alguien escribe "<script>" en una reseña, se ve como
 // texto y no se ejecuta.
 // ============================================================================
+
+import { LOCALE, enIngles, t } from "./i18n.js";
 
 export const $ = (selector, dentro = document) => dentro.querySelector(selector);
 export const $$ = (selector, dentro = document) => [...dentro.querySelectorAll(selector)];
@@ -81,15 +83,22 @@ const ICONOS = {
   luna: ["M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"],
   salir: ["M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4", "M10 16l4-4-4-4", "M14 12H4"],
   descargar: ["M12 4v11", "M7.5 10.5 12 15l4.5-4.5", "M5 20h14"],
+  ajustes: ["M4 7h9", "M17 7h3", "M4 17h3", "M11 17h9", "M15 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", "M9 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"],
+  ordenador: ["M4 5.5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z", "M9 20h6", "M12 16.5V20"],
+  candado: ["M6.5 11h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z", "M8.5 11V8a3.5 3.5 0 0 1 7 0v3"],
+  globo: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M3 12h18", "M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"],
+  persona: ["M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M4.5 20.5c1-3.8 3.9-6 7.5-6s6.5 2.2 7.5 6"],
+  contraste: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 3v18a9 9 0 0 0 0-18z"],
+  ojo: ["M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z", "M12 14.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z"],
 };
 
 
 // ---------------------------------------------------------------------------
-// Formatos en español
+// Formatos (español o inglés)
 // ---------------------------------------------------------------------------
 // useGrouping "always": que 5401 salga "5.401" (en español, por defecto, los
-// números de 4 cifras no llevan punto).
-const formatoNumero = new Intl.NumberFormat("es-ES", { useGrouping: "always" });
+// números de 4 cifras no llevan punto). En inglés sale "5,401".
+const formatoNumero = new Intl.NumberFormat(LOCALE, { useGrouping: "always" });
 // ¿Se está viendo con el formato del móvil? Es la misma condición que el
 // @media "solo móvil" de los CSS: táctil y estrecho, o cualquier ventana
 // de 600 px o menos (ver el comentario del principio de app.css).
@@ -98,9 +107,11 @@ export const esMovil = () => matchMedia("(max-width: 600px), (pointer: coarse) a
 export const numero = (n) => formatoNumero.format(n ?? 0);
 
 // 4.5 → "4,5"; 4 → "4,0" (las notas siempre con un decimal, como en las maquetas).
-export const nota = (n) => (n === null || n === undefined ? "–" : Number(n).toFixed(1).replace(".", ","));
+// En inglés el decimal va con punto: "4.5".
+export const nota = (n) => (n === null || n === undefined ? "–" : enIngles ? Number(n).toFixed(1) : Number(n).toFixed(1).replace(".", ","));
 
-export const plural = (n, uno, varios) => `${numero(n)} ${n === 1 ? uno : varios}`;
+// plural(3, "libro", "libros") → "3 libros" (o "3 books": se traducen los dos).
+export const plural = (n, uno, varios) => `${numero(n)} ${n === 1 ? t(uno) : t(varios)}`;
 
 // Las fechas llegan del servidor como texto "2026-12-15". new Date("2026-12-15")
 // la interpretaría en UTC y a veces saldría el día anterior; por eso la
@@ -116,14 +127,22 @@ export function hoyISO() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-export const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-export const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-export const DIAS_CORTOS = ["L", "M", "X", "J", "V", "S", "D"];   // empezando en lunes
+export const MESES = enIngles
+  ? ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+  : ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+export const DIAS = enIngles
+  ? ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+  : ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+export const DIAS_CORTOS = enIngles ? ["M", "T", "W", "T", "F", "S", "S"] : ["L", "M", "X", "J", "V", "S", "D"];   // empezando en lunes
 
+// "15 de diciembre de 2026" / "15 December 2026".
 export const fechaLarga = (iso) => {
   const d = leerFecha(iso);
-  return d ? `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}` : "";
+  if (!d) return "";
+  return enIngles ? `${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}` : `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
 };
+// "15 de diciembre" / "15 December".
+export const diaYMes = (d) => (enIngles ? `${d.getDate()} ${MESES[d.getMonth()]}` : `${d.getDate()} de ${MESES[d.getMonth()]}`);
 export const mesYAnio = (iso) => {
   const d = leerFecha(iso);
   return d ? `${MESES[d.getMonth()][0].toUpperCase()}${MESES[d.getMonth()].slice(1)} ${d.getFullYear()}` : "";
@@ -133,14 +152,13 @@ export const capitalizar = (texto) => texto ? texto[0].toUpperCase() + texto.sli
 // "hace 5 min", "hace 3 h", "ayer", "hace 4 días", "12 de marzo".
 export function hace(fechaHora) {
   const segundos = (Date.now() - new Date(fechaHora).getTime()) / 1000;
-  if (segundos < 60) return "ahora";
-  if (segundos < 3600) return `hace ${Math.floor(segundos / 60)} min`;
-  if (segundos < 86400) return `hace ${Math.floor(segundos / 3600)} h`;
+  if (segundos < 60) return t("ahora");
+  if (segundos < 3600) return t("hace {n} min", { n: Math.floor(segundos / 60) });
+  if (segundos < 86400) return t("hace {n} h", { n: Math.floor(segundos / 3600) });
   const dias = Math.floor(segundos / 86400);
-  if (dias === 1) return "ayer";
-  if (dias < 7) return `hace ${dias} días`;
-  const d = new Date(fechaHora);
-  return `${d.getDate()} de ${MESES[d.getMonth()]}`;
+  if (dias === 1) return t("ayer");
+  if (dias < 7) return t("hace {n} días", { n: dias });
+  return diaYMes(new Date(fechaHora));
 }
 
 
@@ -148,10 +166,10 @@ export function hace(fechaHora) {
 // Estados de lectura
 // ---------------------------------------------------------------------------
 export const ESTADOS = {
-  quiero_leer: { nombre: "Quiero leer", plural: "Quiero leer", clase: "quiero" },
-  leyendo:     { nombre: "Leyendo", plural: "Leyendo", clase: "leyendo" },
-  leido:       { nombre: "Leído", plural: "Leídos", clase: "leido" },
-  abandonado:  { nombre: "Abandonado", plural: "Abandonados", clase: "abandonado" },
+  quiero_leer: { nombre: t("Quiero leer"), plural: t("Quiero leer"), clase: "quiero" },
+  leyendo:     { nombre: t("Leyendo"), plural: t("Leyendo"), clase: "leyendo" },
+  leido:       { nombre: t("Leído"), plural: t("Leídos"), clase: "leido" },
+  abandonado:  { nombre: t("Abandonado"), plural: t("Abandonados"), clase: "abandonado" },
 };
 
 export function migaEstado(estado, tamano) {
@@ -166,7 +184,7 @@ export function migas(valor, { tamano, vacia } = {}) {
   const contenedor = h("span", {
     class: "migas",
     role: "img",
-    "aria-label": valor ? `${nota(valor)} de 5` : "Sin nota",
+    "aria-label": valor ? t("{nota} de 5", { nota: nota(valor) }) : t("Sin nota"),
     vars: { ...(tamano ? { "--t": tamano } : {}), ...(vacia ? { "--v": vacia } : {}) },
   });
   for (let i = 1; i <= 5; i++) {
@@ -212,16 +230,42 @@ export function hash(texto) {
 
 // Devuelve <span class="portada">. `libro` necesita title y, si los hay,
 // authors y cover_url. Si la imagen no carga, se dibuja la portada.
-export function portada(libro, { clase = "" } = {}) {
+// Las imágenes vienen de nuestro servidor (/portadas/123-M.jpg), que las
+// tiene guardadas: ver backend/app/covers.py.
+// `cargar`: "lazy" (por defecto) espera a que la portada esté cerca de
+// la pantalla para pedirla; "eager" la pide ya. Para listas que ya se
+// han precargado (ver precargarPortadas) usamos "eager".
+export function portada(libro, { clase = "", cargar = "lazy" } = {}) {
   const caja = h("span", { class: `portada ${clase}`.trim() });
   if (libro.cover_url) {
-    const img = h("img", { src: libro.cover_url, alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" });
+    const img = h("img", { src: libro.cover_url, alt: "", loading: cargar, decoding: "async" });
     img.addEventListener("error", () => dibujarPortada(caja, libro), { once: true });
+    caja.classList.add("portada--imagen");
     caja.append(img);
   } else {
     dibujarPortada(caja, libro);
   }
   return caja;
+}
+
+// Descarga las portadas ANTES de pintar una lista, para que la lista
+// salga entera de golpe, ya con sus portadas, en vez de ir rellenando
+// huecos. img.decode() espera a que la imagen esté descargada y lista
+// para pintarse; luego, el <img> que crea portada() con la misma
+// dirección la saca de la memoria del navegador al instante.
+// Espera como mucho `maxMs`: si una portada tarda más, la lista se pinta
+// igual y esa portada aparece en cuanto llegue.
+const precargadas = new Map();      // dirección → promesa (cada portada se precarga una vez)
+export function precargarPortadas(direcciones, maxMs = 1500) {
+  const promesas = [...new Set(direcciones.filter(Boolean))].map((src) => {
+    if (!precargadas.has(src)) {
+      const img = new Image();
+      img.src = src;
+      precargadas.set(src, img.decode().catch(() => {}));
+    }
+    return precargadas.get(src);
+  });
+  return Promise.race([Promise.all(promesas), new Promise((listo) => setTimeout(listo, maxMs))]);
 }
 
 function dibujarPortada(caja, libro) {
@@ -235,6 +279,7 @@ function dibujarPortada(caja, libro) {
   caja.style.setProperty("--p-fondo", fondo);
   caja.style.setProperty("--p-texto", texto);
   caja.style.setProperty("--p-adorno", adorno);
+  caja.classList.remove("portada--imagen");
   caja.classList.add("portada--dibujada");
 }
 
@@ -296,7 +341,7 @@ export function tratarError(error) {
     return;
   }
   console.error(error);
-  avisar(error?.message || "Algo ha fallado. Inténtalo otra vez.");
+  avisar(error?.message || t("Algo ha fallado. Inténtalo otra vez."));
 }
 
 // Lanza un evento para que las demás partes de la página se enteren de

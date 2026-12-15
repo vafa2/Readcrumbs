@@ -18,7 +18,12 @@ Las rutas están repartidas en la carpeta routes/:
   - routes/collections.py → colecciones
   - routes/friends.py     → amigos, rachas, actividad y recomendaciones
   - routes/foryou.py      → Para ti
+  - routes/trending.py    → lo más leído y las etiquetas (datos de Open Library)
+  - routes/covers.py      → las portadas guardadas, en /portadas/123-M.jpg
   - routes/site.py        → páginas HTML, robots.txt y sitemap.xml
+
+Los textos que escribe el servidor (errores, motivos de Para ti) salen en
+español o en inglés según el idioma de cada persona: ver i18n.py.
 
 Para arrancar el servidor (desde la carpeta raíz del proyecto):
     uvicorn backend.app.main:app --reload
@@ -34,19 +39,24 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .config import COOKIE_SECURE, CSRF_COOKIE, CSRF_HEADER, SESSION_COOKIE
 from .db import ensure_schema
-from .routes import auth, books, catalog, collections, foryou, friends, journal, site, stats, trending
+from .i18n import LANGUAGE_COOKIE, language_from, set_language, t
+from .openlibrary import start_preparing
+from .routes import auth, books, catalog, collections, covers, foryou, friends, journal, site, stats, trending
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Código que se ejecuta UNA vez al arrancar el servidor (antes del yield)."""
     ensure_schema()
+    # Un hilo que tiene preparadas las listas de Inicio y sus portadas
+    # (ver "El preparador" en openlibrary.py).
+    start_preparing()
     yield
 
 
 app = FastAPI(title="Readcrumbs", version="0.3.0", lifespan=lifespan)
 
-for module in (auth, books, catalog, trending, journal, stats, collections, friends, foryou, site):
+for module in (auth, books, catalog, trending, covers, journal, stats, collections, friends, foryou, site):
     app.include_router(module.router)
 
 # Los ficheros estáticos (CSS, JavaScript, imágenes, fuentes) se sirven tal cual.
@@ -65,9 +75,9 @@ app.mount("/assets", StaticFiles(directory=site.FRONTEND_DIR / "assets"), name="
 CSP = "; ".join(
     [
         "default-src 'self'",
-        # Las portadas de Open Library a veces redirigen a archive.org (sin
-        # subdominio) y a veces a iaXXX.us.archive.org: hacen falta los dos.
-        "img-src 'self' data: https://covers.openlibrary.org https://archive.org https://*.archive.org",
+        # Las portadas las servimos nosotros (/portadas/..., ver covers.py),
+        # así que las imágenes solo pueden venir de nuestra propia web.
+        "img-src 'self' data:",
         "connect-src 'self' https://openlibrary.org",
         "style-src 'self'",
         "font-src 'self'",
@@ -146,7 +156,18 @@ async def csrf_protect(request: Request, call_next):
         cookie = request.cookies.get(CSRF_COOKIE)
         header = request.headers.get(CSRF_HEADER)
         if not cookie or not header or not secrets.compare_digest(cookie, header):
-            return JSONResponse({"detail": "Falta el token CSRF o no coincide"}, status_code=403)
+            return JSONResponse({"detail": t("Falta el token CSRF o no coincide")}, status_code=403)
+    return await call_next(request)
+
+
+# ---------------------------------------------------------------------------
+# Idioma de cada petición (ver i18n.py)
+# ---------------------------------------------------------------------------
+# Va definido el último para que sea el primero en ejecutarse: así el
+# idioma ya está decidido cuando los otros middlewares escriben errores.
+@app.middleware("http")
+async def language(request: Request, call_next):
+    set_language(language_from(request.headers.get("X-Idioma"), request.cookies.get(LANGUAGE_COOKIE)))
     return await call_next(request)
 
 

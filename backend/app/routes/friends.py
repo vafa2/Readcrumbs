@@ -15,6 +15,8 @@ from ..common import (
     are_friends,
     book_cards,
     friend_ids,
+    reading_visible_ids,
+    sharing_friend_ids,
     pair_streak,
     reading_days,
     require_book,
@@ -24,6 +26,7 @@ from ..common import (
 from ..db import get_conn
 from ..schemas import FriendRequestIn, RecommendationIn, StreakIn
 from ..security import current_user
+from ..i18n import t
 
 router = APIRouter(prefix="/api", tags=["amigos"])
 
@@ -41,6 +44,8 @@ def friends_page(user: dict = Depends(current_user), conn: Connection = Depends(
     me = user["id"]
     today = today_for(conn, user)
     ids = friend_ids(conn, me)
+    sharing = sharing_friend_ids(conn, me)      # sin quien eligió "Solo yo" en Ajustes
+    showing = reading_visible_ids(conn, me)     # y sin quien no enseña lo que lee
     people = conn.execute(
         "SELECT id, username, display_name FROM users WHERE id = ANY(%s) ORDER BY display_name",
         [ids],
@@ -51,7 +56,7 @@ def friends_page(user: dict = Depends(current_user), conn: Connection = Depends(
         """SELECT DISTINCT ON (user_id) user_id, book_id, current_page
            FROM user_books WHERE user_id = ANY(%s) AND status = 'leyendo'
            ORDER BY user_id, updated_at DESC""",
-        [ids],
+        [showing],
     ).fetchall()
     # DISTINCT ON (user_id) se queda con la PRIMERA fila de cada usuario
     # según el ORDER BY: aquí, la más reciente. Es un truco muy de Postgres.
@@ -74,7 +79,7 @@ def friends_page(user: dict = Depends(current_user), conn: Connection = Depends(
              AND updated_at > now() - interval '120 days'
            GROUP BY book_id HAVING count(DISTINCT user_id) >= 1
            ORDER BY friends DESC, max(updated_at) DESC LIMIT 4""",
-        [ids],
+        [sharing],
     ).fetchall()
 
     pending_in = conn.execute(
@@ -132,6 +137,7 @@ def search_users(q: str = Query(min_length=2, max_length=60), user: dict = Depen
            LEFT JOIN friendships f ON (f.requester_id = %(me)s AND f.addressee_id = u.id)
                                    OR (f.addressee_id = %(me)s AND f.requester_id = u.id)
            WHERE u.id <> %(me)s
+             AND (u.discoverable OR f.status IS NOT NULL)   -- quien se esconde en Ajustes no sale
              AND (lower(u.username) LIKE %(p)s OR lower(u.display_name) LIKE %(p)s
                   OR lower(u.display_name) LIKE %(p2)s)
            ORDER BY (lower(u.username) = %(t)s) DESC, u.display_name
@@ -147,12 +153,21 @@ def send_request(data: FriendRequestIn, user: dict = Depends(current_user), conn
     Envía una solicitud. Si esa persona ya te había enviado una a ti, en
     vez de crear otra se acepta la suya: queríais lo mismo.
     """
-    other = conn.execute("SELECT id, username, display_name FROM users WHERE lower(username) = %s",
+    other = conn.execute("SELECT id, username, display_name, discoverable FROM users WHERE lower(username) = %s",
                          [data.username.strip().lstrip("@").lower()]).fetchone()
+    # Si esa persona ha pedido en Ajustes que no la encuentren, respondemos
+    # igual que si no existiera (salvo que ella ya te hubiera escrito).
+    if other is not None and not other.pop("discoverable"):
+        asked_me = conn.execute(
+            "SELECT 1 FROM friendships WHERE requester_id = %s AND addressee_id = %s",
+            [other["id"], user["id"]],
+        ).fetchone()
+        if asked_me is None:
+            other = None
     if other is None:
-        raise HTTPException(404, detail="No hay nadie con ese nombre de usuario")
+        raise HTTPException(404, detail=t("No hay nadie con ese nombre de usuario"))
     if other["id"] == user["id"]:
-        raise HTTPException(422, detail="Esa eres tú")
+        raise HTTPException(422, detail=t("Esa eres tú"))
     existing = conn.execute(
         """SELECT requester_id, status FROM friendships
            WHERE (requester_id = %s AND addressee_id = %s) OR (requester_id = %s AND addressee_id = %s)""",
@@ -199,18 +214,24 @@ def remove_friend(other_id: int, user: dict = Depends(current_user), conn: Conne
 @router.get("/friends/{username}")
 def friend_profile(username: str, user: dict = Depends(current_user), conn: Connection = Depends(get_conn)):
     """El perfil de un amigo: lo que lee, lo último que ha terminado y vuestra afinidad."""
-    other = conn.execute("SELECT id, username, display_name, created_at FROM users WHERE lower(username) = %s",
+    other = conn.execute("""SELECT id, username, display_name, created_at, library_visibility, show_reading
+                            FROM users WHERE lower(username) = %s""",
                          [username.lower()]).fetchone()
     if other is None or not are_friends(conn, user["id"], other["id"]):
-        raise HTTPException(404, detail="No encontramos a esa persona entre tus amigos")
+        raise HTTPException(404, detail=t("No encontramos a esa persona entre tus amigos"))
     today = today_for(conn, user)
     shelves = conn.execute(
-        """SELECT book_id, title, authors, cover_url, pages, published_year, genre, ol_key,
+        """SELECT book_id, title, title_en, authors, cover_url, pages, published_year, genre, ol_key,
                   status, rating::float AS rating, current_page, finished_at
            FROM library WHERE user_id = %s ORDER BY updated_at DESC""",
         [other["id"]],
     ).fetchall()
     shelves = [{**s, "id": s["book_id"]} for s in shelves]
+    # Lo que esa persona ha elegido en Ajustes → Privacidad.
+    private = other.pop("library_visibility") == "yo"
+    show_reading = other.pop("show_reading")
+    if private:
+        shelves = []
     read_year = sum(1 for s in shelves if s["status"] == "leido" and s["finished_at"]
                     and s["finished_at"].year == today.year)
     aff = affinities(conn, user["id"]).get(other["id"], {})
@@ -218,7 +239,8 @@ def friend_profile(username: str, user: dict = Depends(current_user), conn: Conn
         "user": other,
         "affinity": aff.get("affinity"),
         "common": aff.get("common", 0),
-        "reading": [s for s in shelves if s["status"] == "leyendo"],
+        "private": private,
+        "reading": [s for s in shelves if s["status"] == "leyendo"] if show_reading else [],
         "read": [s for s in shelves if s["status"] == "leido"][:18],
         "want": [s for s in shelves if s["status"] == "quiero_leer"][:18],
         "read_this_year": read_year,
@@ -237,7 +259,7 @@ def start_streak(data: StreakIn, user: dict = Depends(current_user), conn: Conne
     """
     me = user["id"]
     if not are_friends(conn, me, data.friend_id):
-        raise HTTPException(404, detail="Solo puedes hacer rachas con tus amigos")
+        raise HTTPException(404, detail=t("Solo puedes hacer rachas con tus amigos"))
     if data.book_id is not None:
         require_book(conn, data.book_id)
     a, b = min(me, data.friend_id), max(me, data.friend_id)
@@ -269,7 +291,8 @@ def activity(limit: int = Query(30, ge=1, le=100), user: dict = Depends(current_
     hecho a ti, mezclado y ordenado por fecha.
     """
     me = user["id"]
-    ids = friend_ids(conn, me)
+    ids = sharing_friend_ids(conn, me)      # sin quien eligió "Solo yo"
+    hidden_reading = set(ids) - set(reading_visible_ids(conn, me))
     events = conn.execute(
         """SELECT a.id, a.kind, a.book_id, a.rating::float AS rating, a.detail, a.created_at,
                   u.id AS user_id, u.username, u.display_name,
@@ -277,8 +300,10 @@ def activity(limit: int = Query(30, ge=1, le=100), user: dict = Depends(current_
                   EXISTS (SELECT 1 FROM activity_likes l WHERE l.activity_id = a.id AND l.user_id = %s) AS liked
            FROM activity a JOIN users u ON u.id = a.user_id
            WHERE a.user_id = ANY(%s)
+             -- "empieza" y "relee" dicen qué estás leyendo: fuera si lo escondes
+             AND NOT (a.user_id = ANY(%s) AND a.kind IN ('empieza', 'relee'))
            ORDER BY a.created_at DESC LIMIT %s""",
-        [me, ids, limit],
+        [me, ids, list(hidden_reading), limit],
     ).fetchall()
     recs = conn.execute(
         """SELECT r.id, 'recomienda' AS kind, r.book_id, NULL::float AS rating, r.message AS detail,
@@ -286,7 +311,7 @@ def activity(limit: int = Query(30, ge=1, le=100), user: dict = Depends(current_
            FROM recommendations r JOIN users u ON u.id = r.from_user
            WHERE r.to_user = %s AND NOT r.dismissed AND r.from_user = ANY(%s)
            ORDER BY r.created_at DESC LIMIT %s""",
-        [me, ids, limit],
+        [me, friend_ids(conn, me), limit],
     ).fetchall()
     merged = sorted([*events, *recs], key=lambda e: e["created_at"], reverse=True)[:limit]
     cards = book_cards(conn, [e["book_id"] for e in merged if e["book_id"]])
@@ -307,7 +332,7 @@ def like(activity_id: int, user: dict = Depends(current_user), conn: Connection 
     """Me gusta. Solo en la actividad de tus amigos."""
     row = conn.execute("SELECT user_id FROM activity WHERE id = %s", [activity_id]).fetchone()
     if row is None or not are_friends(conn, user["id"], row["user_id"]):
-        raise HTTPException(404, detail="No encontramos eso")
+        raise HTTPException(404, detail=t("No encontramos eso"))
     conn.execute("INSERT INTO activity_likes (activity_id, user_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
                  [activity_id, user["id"]])
 
@@ -324,7 +349,7 @@ def unlike(activity_id: int, user: dict = Depends(current_user), conn: Connectio
 def recommend(data: RecommendationIn, user: dict = Depends(current_user), conn: Connection = Depends(get_conn)):
     """Recomienda un libro a un amigo, con un mensaje corto si quieres."""
     if not are_friends(conn, user["id"], data.friend_id):
-        raise HTTPException(404, detail="Solo puedes recomendar libros a tus amigos")
+        raise HTTPException(404, detail=t("Solo puedes recomendar libros a tus amigos"))
     require_book(conn, data.book_id)
     message = (data.message or "").strip() or None
     conn.execute(

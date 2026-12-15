@@ -27,13 +27,13 @@
        que el script espere a que el HTML esté cargado. -->
   <script type="module" src="/assets/js/para-ti.js"></script>
 </head><body>
-  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <a data-t class="saltar" href="#contenido">Saltar al contenido</a>
 
-  <!-- La cabecera: el logo está aquí; la cápsula de secciones, Buscar, el
-       botón + y tu menú los añade marco.js según tengas sesión o no. -->
+  <!-- La cabecera: el logo está aquí; la cápsula de secciones, "Buscar
+       libro" y tu menú los añade marco.js. -->
   <header class="cab">
     <div class="cab__fila">
-      <a class="marca" href="/" aria-label="Readcrumbs, inicio">
+      <a data-t-attr="aria-label" class="marca" href="/" aria-label="Readcrumbs, inicio">
         <svg class="marca__migas" viewBox="0 0 100 90" aria-hidden="true"><polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/><polygon points="38,52 47,46 55,51 53,60 43,62"/><polygon points="62,36 69,32 75,37 72,44 64,43"/><polygon points="82,22 87,19 92,24 88,29 82,27"/></svg>
         <span class="marca__nombre">readcrumbs</span>
       </a>
@@ -41,8 +41,8 @@
   </header>
 
   <main id="contenido" class="pagina para-ti">
-    <p class="antetitulo" id="saludo">Elegido para ti · se actualiza cada día</p>
-    <h1 class="titular">Tu próxima lectura</h1>
+    <p data-t class="antetitulo" id="saludo">Elegido para ti · se actualiza cada día</p>
+    <h1 data-t class="titular">Tu próxima lectura</h1>
 
     <div class="para-ti__arriba">
       <!-- La apuesta del día: un libro, cuánto encaja contigo y por qué. -->
@@ -52,38 +52,38 @@
 
       <!-- Según tu ánimo: eliges cómo te sientes y salen tres libros. -->
       <section class="panel-verde segun-animo" aria-labelledby="animo-titulo">
-        <p class="segun-animo__antes">Según tu ánimo</p>
-        <h2 id="animo-titulo">¿Qué te apetece hoy?</h2>
-        <div class="chips" role="group" aria-label="Ánimo" id="animo-chips"></div>
+        <p data-t class="segun-animo__antes">Según tu ánimo</p>
+        <h2 data-t id="animo-titulo">¿Qué te apetece hoy?</h2>
+        <div data-t-attr="aria-label" class="chips" role="group" aria-label="Ánimo" id="animo-chips"></div>
         <ul class="segun-animo__lista" id="animo-libros" aria-live="polite"></ul>
       </section>
     </div>
 
     <section class="seccion" id="de-amigos" hidden>
-      <div class="seccion__cab"><h2>Te lo recomiendan tus amigos</h2><a class="ver" href="/amigos">Ver amigos</a></div>
+      <div class="seccion__cab"><h2 data-t>Te lo recomiendan tus amigos</h2><a data-t class="ver" href="/amigos">Ver amigos</a></div>
       <div class="de-amigos" id="de-amigos-lista"></div>
     </section>
 
     <section class="seccion" id="reto" hidden>
-      <div class="seccion__cab"><h2 id="reto-titulo">Para cerrar tu reto</h2><a class="ver" href="/biblioteca#reto" id="reto-faltan"></a></div>
+      <div class="seccion__cab"><h2 data-t id="reto-titulo">Para cerrar tu reto</h2><a class="ver" href="/biblioteca#reto" id="reto-faltan"></a></div>
       <div class="fila-libros" id="reto-lista"></div>
     </section>
 
     <section class="seccion" id="autores" hidden>
-      <div class="seccion__cab"><h2>Más de autores que te gustan</h2></div>
+      <div class="seccion__cab"><h2 data-t>Más de autores que te gustan</h2></div>
       <div class="fila-libros" id="autores-lista"></div>
     </section>
 
     <section class="seccion" id="mas" hidden>
-      <div class="seccion__cab"><h2>También te pueden gustar</h2></div>
+      <div class="seccion__cab"><h2 data-t>También te pueden gustar</h2></div>
       <div class="fila-libros" id="mas-lista"></div>
     </section>
   </main>
 
   <footer class="pie">
     <div class="contenedor">
-      <p>Readcrumbs · gratis, sin anuncios. Los datos de los libros vienen de <a href="https://openlibrary.org" rel="noopener">Open Library</a>.</p>
-      <p><a href="/privacidad">Privacidad</a> · <a href="/descargar">App para Windows</a></p>
+      <p data-t>Readcrumbs · gratis, sin anuncios. Los datos de los libros vienen de <a href="https://openlibrary.org" rel="noopener">Open Library</a>.</p>
+      <p><a data-t href="/sobre">Sobre Readcrumbs</a> · <a data-t href="/privacidad">Privacidad</a> · <a data-t href="/descargar">App para Windows</a></p>
     </div>
   </footer>
 </body>

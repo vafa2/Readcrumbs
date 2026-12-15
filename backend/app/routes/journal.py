@@ -17,6 +17,7 @@ from ..common import book_cards, reading_days, streak_length, today_for
 from ..db import get_conn
 from ..schemas import JournalIn
 from ..security import current_user
+from ..i18n import t
 
 router = APIRouter(prefix="/api/journal", tags=["diario"])
 
@@ -39,7 +40,7 @@ def month(
     if month:
         year, mon = (int(x) for x in month.split("-"))
         if not 1 <= mon <= 12:
-            raise HTTPException(422, detail="Mes no válido")
+            raise HTTPException(422, detail=t("Mes no válido"))
     else:
         year, mon = today.year, today.month
     first = date(year, mon, 1)
@@ -148,11 +149,11 @@ def add_entry(entry: JournalIn, user: dict = Depends(current_user), conn: Connec
         mine = conn.execute("SELECT 1 FROM user_books WHERE user_id = %s AND book_id = %s",
                             [user["id"], entry.book_id]).fetchone()
         if not mine:
-            raise HTTPException(404, detail="Ese libro no está en tu biblioteca")
+            raise HTTPException(404, detail=t("Ese libro no está en tu biblioteca"))
     today = today_for(conn, user)
     day = entry.day or today
     if day > today:
-        raise HTTPException(422, detail="No puedes escribir en el diario de un día que aún no ha llegado")
+        raise HTTPException(422, detail=t("No puedes escribir en el diario de un día que aún no ha llegado"))
     return conn.execute(
         """INSERT INTO journal_entries (user_id, book_id, kind, body, page, day)
            VALUES (%s, %s, %s, %s, %s, %s) RETURNING id, book_id, kind, body, page, day""",

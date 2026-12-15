@@ -15,6 +15,7 @@ from ..common import book_cards, longest_streak, reading_days, streak_length, to
 from ..db import get_conn
 from ..schemas import GoalIn
 from ..security import current_user
+from ..i18n import current_language, genre_name, mood_name, t
 
 router = APIRouter(prefix="/api", tags=["cifras"])
 
@@ -79,13 +80,13 @@ def summary(user: dict = Depends(current_user), conn: Connection = Depends(get_c
 def _favourite_genre(conn: Connection, user_id: int) -> str | None:
     """El género del que más libros has leído (y, si empatan, el mejor valorado)."""
     row = conn.execute(
-        """SELECT g.name FROM user_books ub
+        """SELECT g.slug, g.name FROM user_books ub
            JOIN books b ON b.id = ub.book_id JOIN genres g ON g.slug = b.genre
            WHERE ub.user_id = %s AND ub.status = 'leido'
-           GROUP BY g.name ORDER BY count(*) DESC, avg(ub.rating) DESC NULLS LAST LIMIT 1""",
+           GROUP BY g.slug, g.name ORDER BY count(*) DESC, avg(ub.rating) DESC NULLS LAST LIMIT 1""",
         [user_id],
     ).fetchone()
-    return row["name"] if row else None
+    return genre_name(row["slug"], row["name"]) if row else None
 
 
 @router.put("/goal")
@@ -103,7 +104,7 @@ def set_goal(data: GoalIn, user: dict = Depends(current_user), conn: Connection 
 def year_in_crumbs(year: int, user: dict = Depends(current_user), conn: Connection = Depends(get_conn)):
     """"Tu año en migas": todo lo que leíste en un año, resumido."""
     if not 2000 <= year <= 2100:
-        raise HTTPException(422, detail="Año no válido")
+        raise HTTPException(422, detail=t("Año no válido"))
     params = {"u": user["id"], "y": year}
     finished = conn.execute(
         """SELECT ub.book_id, ub.rating::float AS rating, ub.finished_at, ub.started_at, b.pages, b.genre
@@ -130,17 +131,17 @@ def year_in_crumbs(year: int, user: dict = Depends(current_user), conn: Connecti
         params,
     ).fetchone()
     moods = conn.execute(
-        """SELECT m.name, count(*) AS n FROM user_book_moods ubm
+        """SELECT m.slug, m.name, count(*) AS n FROM user_book_moods ubm
            JOIN moods m ON m.slug = ubm.mood JOIN user_books ub USING (user_id, book_id)
            WHERE ubm.user_id = %(u)s AND date_part('year', ub.finished_at) = %(y)s
-           GROUP BY m.name ORDER BY n DESC LIMIT 3""",
+           GROUP BY m.slug, m.name ORDER BY n DESC LIMIT 3""",
         params,
     ).fetchall()
     genres = conn.execute(
-        """SELECT g.name, count(*) AS n FROM user_books ub
+        """SELECT g.slug, g.name, count(*) AS n FROM user_books ub
            JOIN books b ON b.id = ub.book_id JOIN genres g ON g.slug = b.genre
            WHERE ub.user_id = %(u)s AND ub.status = 'leido' AND date_part('year', ub.finished_at) = %(y)s
-           GROUP BY g.name ORDER BY n DESC LIMIT 3""",
+           GROUP BY g.slug, g.name ORDER BY n DESC LIMIT 3""",
         params,
     ).fetchall()
     quotes = conn.execute(
@@ -149,8 +150,13 @@ def year_in_crumbs(year: int, user: dict = Depends(current_user), conn: Connecti
         params,
     ).fetchone()["n"]
 
+    moods = [{**m, "name": mood_name(m["slug"], m["name"])} for m in moods]
+    genres = [{**g, "name": genre_name(g["slug"], g["name"])} for g in genres]
     months = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
               "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+    if current_language() == "en":
+        months = ["January", "February", "March", "April", "May", "June", "July",
+                  "August", "September", "October", "November", "December"]
     best_month = max(range(12), key=lambda i: by_month[i]) if finished else None
     return {
         "year": year,

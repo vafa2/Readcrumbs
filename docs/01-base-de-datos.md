@@ -95,7 +95,16 @@ Al arrancar, `db.py`:
 
 Además usa un **candado** (`pg_advisory_xact_lock`) para que, si arrancan dos servidores a la vez, no apliquen la misma migración dos veces. En Render esto ocurre solo en cada despliegue: no tienes que hacer nada en Neon.
 
-Para añadir un cambio en el futuro: crea `db/migraciones/003_lo_que_sea.sql` (el siguiente número libre) y arranca el servidor. Nunca cambies una migración que ya se ha aplicado en internet; haz otra nueva.
+Las migraciones que hay ahora:
+
+| Fichero | Qué añade |
+|---|---|
+| `001_readcrumbs_social.sql` | Diario, amigos, rachas, colecciones, ánimos, reto y actividad. |
+| `002_copia_open_library.sql` | La copia de las respuestas de Open Library. |
+| `003_ajustes_e_idioma.sql` | Los ajustes de cada cuenta (`language`, `library_visibility`, `show_reading`, `discoverable`), el título en inglés de cada libro (`books.title_en`) y el idioma de cada reseña (`reviews.language`). |
+| `004_portadas.sql` | La tabla `covers`, con las portadas que el servidor descarga de Open Library (la imagen va en una columna `BYTEA`, que guarda bytes), y cambia `books.cover_url` de `https://covers.openlibrary.org/b/id/123-M.jpg` a `/portadas/123-M.jpg`. |
+
+Para añadir un cambio en el futuro: crea `db/migraciones/005_lo_que_sea.sql` (el siguiente número libre) y arranca el servidor. Nunca cambies una migración que ya se ha aplicado en internet; haz otra nueva.
 
 ## Datos de ejemplo
 

@@ -3,6 +3,7 @@
 // ============================================================================
 
 import { cuenta, ErrorApi } from "./api.js";
+import { t } from "./i18n.js";
 
 // Después de entrar vamos a donde estabas (/entrar?volver=/amigos) o, si
 // no venías de ningún sitio, a tu biblioteca. Solo aceptamos rutas de esta
@@ -32,7 +33,7 @@ function activarPestana(pestana, { enfocar = false } = {}) {
   if (enfocar) pestana.focus();
   // Guardamos la pestaña en la dirección (#crear) para poder enlazarla.
   history.replaceState(null, "", location.pathname + location.search + (pestana.id === "tab-crear" ? "#crear" : ""));
-  document.title = pestana.id === "tab-crear" ? "Crear cuenta · Readcrumbs" : "Entrar · Readcrumbs";
+  document.title = pestana.id === "tab-crear" ? t("Crear cuenta · Readcrumbs") : t("Entrar · Readcrumbs");
 }
 
 for (const pestana of pestanas) {
@@ -59,7 +60,7 @@ for (const boton of document.querySelectorAll(".clave__ver")) {
   boton.addEventListener("click", () => {
     const mostrar = campo.type === "password";
     campo.type = mostrar ? "text" : "password";
-    boton.textContent = mostrar ? "Ocultar" : "Mostrar";
+    boton.textContent = mostrar ? t("Ocultar") : t("Mostrar");
     boton.setAttribute("aria-pressed", String(mostrar));
   });
 }
@@ -87,10 +88,10 @@ function validar(formulario) {
     campo.value = campo.type === "password" ? campo.value : campo.value.trim();
     const v = campo.validity;
     let mensaje = "";
-    if (v.valueMissing) mensaje = "Este campo es obligatorio.";
-    else if (v.typeMismatch) mensaje = "Escribe un email válido, por ejemplo nombre@correo.com.";
-    else if (v.tooShort) mensaje = `Tiene que tener al menos ${campo.minLength} caracteres.`;
-    else if (v.patternMismatch) mensaje = "Solo letras sin tilde, números, punto o guion bajo (de 3 a 30).";
+    if (v.valueMissing) mensaje = t("Este campo es obligatorio.");
+    else if (v.typeMismatch) mensaje = t("Escribe un email válido, por ejemplo nombre@correo.com.");
+    else if (v.tooShort) mensaje = t("Tiene que tener al menos {n} caracteres.", { n: campo.minLength });
+    else if (v.patternMismatch) mensaje = t("Solo letras sin tilde, números, punto o guion bajo (de 3 a 30).");
     marcarCampo(campo, mensaje);
     if (mensaje && !primeroMal) primeroMal = campo;
   }
@@ -116,7 +117,7 @@ function mostrarError(formulario, error) {
       if (campo) marcarCampo(campo, mensaje);
     }
   }
-  aviso.textContent = error.message || "No se ha podido completar la acción.";
+  aviso.textContent = error.message || t("No se ha podido completar la acción.");
 }
 
 
@@ -128,12 +129,12 @@ formEntrar.addEventListener("submit", async (evento) => {
   limpiar(formEntrar);
   if (!validar(formEntrar)) return;
 
-  ocupado(formEntrar, true, "Entrando…");
+  ocupado(formEntrar, true, t("Entrando…"));
   try {
     await cuenta.entrar(formEntrar.elements.email.value, formEntrar.elements.password.value);
     location.assign(DESTINO);
   } catch (error) {
-    if (error.estado === 401) error.message = "El email, el usuario o la contraseña no coinciden.";
+    if (error.estado === 401) error.message = t("El email, el usuario o la contraseña no coinciden.");
     mostrarError(formEntrar, error);
     ocupado(formEntrar, false);
     formEntrar.elements.password.select();
@@ -157,7 +158,7 @@ formCrear.addEventListener("submit", async (evento) => {
   };
   if (e.display_name.value) datos.display_name = e.display_name.value;
 
-  ocupado(formCrear, true, "Creando tu cuaderno…");
+  ocupado(formCrear, true, t("Creando tu cuaderno…"));
   try {
     await cuenta.crear(datos);
     // El servidor deja la sesión abierta al registrarse; si no lo hiciera,
@@ -187,7 +188,7 @@ if (EN_ESCRITORIO) {
   enlace.href = "/entrar#crear";
   enlace.target = "_blank";
   enlace.rel = "noopener";
-  enlace.textContent = "Créala en la web";
-  nota.append("¿Aún no tienes cuenta? ", enlace, " y vuelve aquí para entrar.");
+  enlace.textContent = t("Créala en la web");
+  nota.append(t("¿Aún no tienes cuenta?") + " ", enlace, " " + t("y vuelve aquí para entrar."));
   formEntrar.append(nota);
 }

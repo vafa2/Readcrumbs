@@ -10,10 +10,12 @@ user_id, para que cada persona vea y toque SOLO sus propios libros.
 from fastapi import APIRouter, Depends, HTTPException
 from psycopg import Connection, sql
 
+from .. import covers
 from ..common import record_activity, today_for
 from ..db import get_conn
 from ..schemas import BookCreate, LibraryEntry, LibraryUpdate, ProgressIn, ReadingStatus, ReviewIn
 from ..security import current_user
+from ..i18n import t
 
 router = APIRouter(prefix="/api", tags=["biblioteca"])
 
@@ -65,7 +67,7 @@ def _fetch_entry(conn: Connection, user_id: int, book_id: int) -> dict:
     ).fetchone()
     if row is None:
         # 404 = "no encontrado". FastAPI lo convierte en una respuesta JSON.
-        raise HTTPException(status_code=404, detail="Ese libro no está en tu biblioteca")
+        raise HTTPException(status_code=404, detail=t("Ese libro no está en tu biblioteca"))
     return row
 
 
@@ -82,7 +84,9 @@ def create_book(book: BookCreate, user: dict = Depends(current_user), conn: Conn
     su clave de Open Library o por su ISBN) y solo si no, lo creamos. Así
     todas las notas de "Kokoro" cuentan para el mismo libro en el ranking.
     """
-    cover = book.cover_url if (book.cover_url or "").startswith("https://") else None
+    # Las portadas de Open Library se guardan con nuestra dirección
+    # (/portadas/123-M.jpg): así salen al momento (ver covers.py).
+    cover = covers.normalize_url(book.cover_url)
     genre = _valid_genre(conn, book.genre)
     book_id = _find_existing(conn, book.ol_key, book.isbn)
 
@@ -113,7 +117,7 @@ def create_book(book: BookCreate, user: dict = Depends(current_user), conn: Conn
         ).fetchone()
         if mine:
             # 409 = "conflicto": ya lo tienes.
-            raise HTTPException(409, detail="Ese libro ya está en tu biblioteca")
+            raise HTTPException(409, detail=t("Ese libro ya está en tu biblioteca"))
 
     # Si ya lo estás leyendo (o lo has terminado), apuntamos la fecha de hoy.
     today = today_for(conn, user)
@@ -149,7 +153,7 @@ def _valid_genre(conn: Connection, genre: str | None) -> str | None:
         return None
     row = conn.execute("SELECT slug FROM genres WHERE slug = %s", [genre]).fetchone()
     if row is None:
-        raise HTTPException(422, detail="Ese género no existe")
+        raise HTTPException(422, detail=t("Ese género no existe"))
     return row["slug"]
 
 
@@ -196,7 +200,7 @@ def _set_moods(conn: Connection, user_id: int, book_id: int, moods: list[str]) -
     moods = list(dict.fromkeys(moods))[:3]   # quita repetidas manteniendo el orden
     valid = conn.execute("SELECT slug FROM moods WHERE slug = ANY(%s)", [moods]).fetchall()
     if len(valid) != len(moods):
-        raise HTTPException(422, detail="Alguna etiqueta de ánimo no existe")
+        raise HTTPException(422, detail=t("Alguna etiqueta de ánimo no existe"))
     conn.execute("DELETE FROM user_book_moods WHERE user_id = %s AND book_id = %s", [user_id, book_id])
     for mood in moods:
         conn.execute(
@@ -310,7 +314,7 @@ def update_progress(
     entry = _fetch_entry(conn, user["id"], book_id)
     today = today_for(conn, user)
     if entry["pages"] and progress.page > entry["pages"]:
-        raise HTTPException(422, detail=f"Este libro tiene {entry['pages']} páginas")
+        raise HTTPException(422, detail=t("Este libro tiene {paginas} páginas", paginas=entry['pages']))
 
     previous = entry["current_page"] or 0
     read_now = max(0, progress.page - previous)
@@ -357,7 +361,7 @@ def reread(book_id: int, user: dict = Depends(current_user), conn: Connection = 
     """
     entry = _fetch_entry(conn, user["id"], book_id)
     if entry["status"] not in (ReadingStatus.leido, ReadingStatus.abandonado):
-        raise HTTPException(409, detail="Solo puedes releer un libro que ya has terminado o dejado")
+        raise HTTPException(409, detail=t("Solo puedes releer un libro que ya has terminado o dejado"))
     conn.execute(
         """INSERT INTO past_readings (user_id, book_id, started_at, finished_at, rating)
            VALUES (%s, %s, %s, %s, %s)""",
@@ -401,10 +405,12 @@ def save_review(
     body = review.body.strip()
     if body:
         conn.execute(
-            """INSERT INTO reviews (user_id, book_id, body, spoiler) VALUES (%s, %s, %s, %s)
+            """INSERT INTO reviews (user_id, book_id, body, spoiler, language) VALUES (%s, %s, %s, %s, %s)
                ON CONFLICT (user_id, book_id)
-               DO UPDATE SET body = EXCLUDED.body, spoiler = EXCLUDED.spoiler, updated_at = now()""",
-            [user["id"], book_id, body, review.spoiler],
+               DO UPDATE SET body = EXCLUDED.body, spoiler = EXCLUDED.spoiler,
+                             language = EXCLUDED.language, updated_at = now()""",
+            # La reseña queda marcada con tu idioma (ver la ficha en catalog.py).
+            [user["id"], book_id, body, review.spoiler, user["language"]],
         )
         # A tus amigos les llega un trocito (nunca si tiene spoilers).
         snippet = None if review.spoiler else (body[:160] + ("…" if len(body) > 160 else ""))

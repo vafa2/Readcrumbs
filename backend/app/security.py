@@ -36,6 +36,7 @@ from psycopg import Connection
 
 from .config import COOKIE_SECURE, CSRF_COOKIE, SESSION_COOKIE, SESSION_DAYS
 from .db import get_conn
+from .i18n import t
 
 # Parámetros de Argon2: 2 pasadas, 19 MiB de memoria y 1 hilo. Son los
 # mínimos que recomienda OWASP. Los valores por defecto usan 64 MiB por
@@ -117,6 +118,15 @@ def start_session(conn: Connection, response: Response, user_id: int) -> None:
     )
 
 
+def end_other_sessions(conn: Connection, user_id: int, token: str | None) -> None:
+    """
+    Cierra todas tus sesiones menos la de este navegador. Se usa al cambiar
+    la contraseña: si alguien la sabía y había entrado, se queda fuera.
+    """
+    conn.execute("DELETE FROM sessions WHERE user_id = %s AND token_hash <> %s",
+                 [user_id, _hash_token(token or "")])
+
+
 def end_session(conn: Connection, response: Response, token: str | None) -> None:
     """Borra la sesión de la base de datos y la cookie del navegador."""
     if token:
@@ -126,6 +136,11 @@ def end_session(conn: Connection, response: Response, token: str | None) -> None
     # sin secure=COOKIE_SECURE la de sesión se quedaría puesta tras salir.
     response.delete_cookie(SESSION_COOKIE, path="/", secure=COOKIE_SECURE, httponly=True, samesite="lax")
     response.delete_cookie(CSRF_COOKIE, path="/", secure=COOKIE_SECURE, samesite="lax")
+
+
+# Las columnas de users que devolvemos de una persona (nunca password_hash).
+USER_COLUMNS = ("u.id, u.email, u.username, u.display_name, u.time_zone, u.created_at, "
+                "u.language, u.library_visibility, u.show_reading, u.discoverable")
 
 
 def session_token(request: Request) -> str | None:
@@ -140,7 +155,7 @@ def current_user(request: Request, conn: Connection = Depends(get_conn)) -> dict
     """
     user = _user_from_session(request, conn)
     if user is None:
-        raise HTTPException(status_code=401, detail="Necesitas iniciar sesión")
+        raise HTTPException(status_code=401, detail=t("Necesitas iniciar sesión"))
     return user
 
 
@@ -158,7 +173,7 @@ def _user_from_session(request: Request, conn: Connection) -> dict | None:
     if not token:
         return None
     return conn.execute(
-        """SELECT u.id, u.email, u.username, u.display_name, u.time_zone, u.created_at
+        f"""SELECT {USER_COLUMNS}
            FROM sessions s JOIN users u ON u.id = s.user_id
            WHERE s.token_hash = %s AND s.expires_at > now()""",
         [_hash_token(token)],

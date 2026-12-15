@@ -2,7 +2,6 @@
    Readcrumbs · Inicio
    ===================================================================== */
 
-.inicio__presentacion { max-width: 640px; margin-top: 18px; font-size: 17.5px; color: var(--gris); }
 /* De dónde salen los datos, en pequeño debajo de los periodos. */
 .inicio__fuente { max-width: 640px; margin-top: 14px; font-size: 14px; color: var(--gris); }
 
@@ -72,10 +71,6 @@
 /* ---------------------------------------------------------------------
    Bienvenida (sin cuenta)
    --------------------------------------------------------------------- */
-.bienvenida__lista { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.bienvenida__lista h3 { font-size: 20px; margin-bottom: 8px; }
-.bienvenida__lista p { color: var(--gris); }
-.bienvenida__acciones { display: flex; align-items: center; gap: 22px; margin-top: 26px; flex-wrap: wrap; }
 
 
 /* ---------------------------------------------------------------------
@@ -87,7 +82,6 @@
 }
 
 @media (max-width: 600px), (pointer: coarse) and (max-width: 700px) {
-  .inicio__presentacion { font-size: 16px; }
   .ranking { margin-top: 18px; gap: 16px; }
   .ranking__esqueleto-uno { min-height: 180px; }
   /* En el móvil el n.º 1 es una tarjeta compacta: portada + datos. */
@@ -122,5 +116,4 @@
   .etiquetas::-webkit-scrollbar { display: none; }
   .etiquetas .chip { flex: none; }
   .etiquetas__libros { min-height: 250px; margin-top: 18px; }
-  .bienvenida__lista { grid-template-columns: 1fr; }
 }

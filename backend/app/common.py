@@ -12,6 +12,8 @@ from datetime import date, timedelta
 from fastapi import HTTPException
 from psycopg import Connection
 
+from .i18n import t
+
 
 # ---------------------------------------------------------------------------
 # Fechas
@@ -43,7 +45,7 @@ def valid_time_zone(conn: Connection, name: str | None) -> str | None:
 # ---------------------------------------------------------------------------
 # Las columnas que el frontend necesita para pintar un libro en cualquier
 # sitio (portada, título, autores...). Salen de la vista book_cards.
-CARD_COLUMNS = "bc.id, bc.title, bc.authors, bc.cover_url, bc.pages, bc.published_year, bc.genre, bc.ol_key"
+CARD_COLUMNS = "bc.id, bc.title, bc.authors, bc.cover_url, bc.pages, bc.published_year, bc.genre, bc.ol_key, bc.title_en"
 
 
 def book_cards(conn: Connection, ids: list[int]) -> dict[int, dict]:
@@ -60,7 +62,7 @@ def book_cards(conn: Connection, ids: list[int]) -> dict[int, dict]:
 def require_book(conn: Connection, book_id: int) -> dict:
     row = conn.execute(f"SELECT {CARD_COLUMNS} FROM book_cards bc WHERE bc.id = %s", [book_id]).fetchone()
     if row is None:
-        raise HTTPException(404, detail="Ese libro no existe")
+        raise HTTPException(404, detail=t("Ese libro no existe"))
     return row
 
 
@@ -100,6 +102,29 @@ def record_activity(
 # ---------------------------------------------------------------------------
 def friend_ids(conn: Connection, user_id: int) -> list[int]:
     rows = conn.execute("SELECT friend_id FROM friends WHERE user_id = %s", [user_id]).fetchall()
+    return [r["friend_id"] for r in rows]
+
+
+def sharing_friend_ids(conn: Connection, user_id: int) -> list[int]:
+    """
+    Tus amigos que comparten su biblioteca contigo. Quien elige en Ajustes
+    "Solo yo" sigue siendo tu amigo, pero no ves sus libros, notas ni reseñas.
+    """
+    rows = conn.execute(
+        """SELECT f.friend_id FROM friends f JOIN users u ON u.id = f.friend_id
+           WHERE f.user_id = %s AND u.library_visibility = 'amigos'""",
+        [user_id],
+    ).fetchall()
+    return [r["friend_id"] for r in rows]
+
+
+def reading_visible_ids(conn: Connection, user_id: int) -> list[int]:
+    """Tus amigos que, además, enseñan lo que están leyendo ahora."""
+    rows = conn.execute(
+        """SELECT f.friend_id FROM friends f JOIN users u ON u.id = f.friend_id
+           WHERE f.user_id = %s AND u.library_visibility = 'amigos' AND u.show_reading""",
+        [user_id],
+    ).fetchall()
     return [r["friend_id"] for r in rows]
 
 

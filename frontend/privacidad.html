@@ -20,60 +20,64 @@
   <!-- tema.js va sin "defer": decide claro u oscuro antes de pintar nada. -->
   <script src="/assets/js/tema.js"></script>
   <link rel="stylesheet" href="/assets/css/base.css">
+  <!-- pie.js monta el selector de idioma y, de paso, trae i18n.js, que traduce la página. -->
+  <script type="module" src="/assets/js/pie.js"></script>
 </head>
 <body>
-  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <a data-t class="saltar" href="#contenido">Saltar al contenido</a>
 
   <header class="contenedor cabecera-simple">
-    <a class="marca" href="/" aria-label="Readcrumbs, inicio">
+    <a data-t-attr="aria-label" class="marca" href="/" aria-label="Readcrumbs, inicio">
         <svg class="marca__migas" viewBox="0 0 100 90" aria-hidden="true"><polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/><polygon points="38,52 47,46 55,51 53,60 43,62"/><polygon points="62,36 69,32 75,37 72,44 64,43"/><polygon points="82,22 87,19 92,24 88,29 82,27"/></svg>
         <span class="marca__nombre">readcrumbs</span>
       </a>
-    <nav aria-label="Cuenta"><a class="boton boton--suave boton--pequeno" href="/entrar">Entrar</a></nav>
+    <nav data-t-attr="aria-label" aria-label="Cuenta"><a data-t class="boton boton--suave boton--pequeno" href="/entrar">Entrar</a></nav>
   </header>
 
   <main id="contenido" class="contenedor">
     <article class="prosa">
-      <p class="antetitulo">Sobre tus datos</p>
-      <h1>Privacidad</h1>
-      <p class="prosa__entrada">Readcrumbs guarda lo justo para funcionar. No hay publicidad, no se venden datos y no hay cookies de seguimiento.</p>
+      <p data-t class="antetitulo">Sobre tus datos</p>
+      <h1 data-t>Privacidad</h1>
+      <p data-t class="prosa__entrada">Readcrumbs guarda lo justo para funcionar. No hay publicidad, no se venden datos y no hay cookies de seguimiento.</p>
 
-      <h2>Qué se guarda</h2>
+      <h2 data-t>Qué se guarda</h2>
       <ul>
-        <li>Tu email, tu nombre de usuario y, si lo escribes, cómo te llamas.</li>
-        <li>Tu contraseña, pero nunca tal cual: solo una huella cifrada (un <i>hash</i>) de la que no se puede sacar la contraseña original.</li>
-        <li>Tu biblioteca: los libros que añades, su estado (quiero leer, leyendo, leído, abandonado), tus notas en migas, reseñas, etiquetas de ánimo y colecciones.</li>
-        <li>Tu diario: por qué página vas cada día, los minutos que apuntes, tus notas y tus citas.</li>
-        <li>Tus amigos, vuestras rachas, los "me gusta" y los libros que os recomendáis.</li>
-        <li>Tu zona horaria, para saber cuándo empieza y acaba "hoy" en tus rachas.</li>
+        <li data-t>Tu email, tu nombre de usuario y, si lo escribes, cómo te llamas.</li>
+        <li data-t>Tu contraseña, pero nunca tal cual: solo una huella cifrada (un <i data-t>hash</i>) de la que no se puede sacar la contraseña original.</li>
+        <li data-t>Tu biblioteca: los libros que añades, su estado (quiero leer, leyendo, leído, abandonado), tus notas en migas, reseñas, etiquetas de ánimo y colecciones.</li>
+        <li data-t>Tu diario: por qué página vas cada día, los minutos que apuntes, tus notas y tus citas.</li>
+        <li data-t>Tus amigos, vuestras rachas, los "me gusta" y los libros que os recomendáis.</li>
+        <li data-t>Tu zona horaria, para saber cuándo empieza y acaba "hoy" en tus rachas.</li>
+        <li data-t>Tus ajustes: el idioma que eliges y lo que decides en Privacidad.</li>
       </ul>
 
-      <h2>Quién ve qué</h2>
+      <h2 data-t>Quién ve qué</h2>
       <ul>
-        <li><b>Solo tú</b>: tu email, tu diario (notas, citas, páginas y minutos) y los libros de tus colecciones (tus amigos solo ven el nombre de una colección cuando la creas).</li>
-        <li><b>Tus amigos</b> (las personas cuya solicitud has aceptado): qué lees, qué terminas y con qué nota, tus reseñas (las que marques con spoilers salen tapadas) y tu actividad.</li>
-        <li><b>Cualquiera</b>: la nota media de cada libro, que junta las notas de todo el mundo, sin nombres. Nadie puede ver tus notas una a una si no es tu amigo.</li>
-        <li>Para encontrarte, otras personas pueden buscar tu nombre de usuario. Nunca se enseña tu email.</li>
+        <li data-t><b data-t>Solo tú</b>: tu email, tu diario (notas, citas, páginas y minutos) y los libros de tus colecciones (tus amigos solo ven el nombre de una colección cuando la creas).</li>
+        <li data-t><b data-t>Tus amigos</b> (las personas cuya solicitud has aceptado): qué lees, qué terminas y con qué nota, tus reseñas (las que marques con spoilers salen tapadas) y tu actividad. En Ajustes puedes dejar tu biblioteca en "Solo yo" y esconder lo que estás leyendo.</li>
+        <li data-t><b data-t>Cualquiera</b>: la nota media de cada libro, que junta las notas de todo el mundo, sin nombres. Nadie puede ver tus notas una a una si no es tu amigo.</li>
+        <li data-t>Para encontrarte, otras personas pueden buscar tu nombre de usuario (si no quieres, se apaga en Ajustes). Nunca se enseña tu email.</li>
       </ul>
 
-      <h2>Cookies</h2>
-      <p>Dos, y las dos son imprescindibles: una mantiene tu sesión abierta y la otra protege los formularios para que ninguna otra web pueda actuar en tu nombre. Caducan a los 30 días o al salir de tu cuenta. Además, si eliges modo claro u oscuro, tu navegador lo recuerda (sin cookie, en su propio almacenamiento).</p>
+      <h2 data-t>Cookies</h2>
+      <p data-t>Tres, y ninguna es de seguimiento. Una mantiene tu sesión abierta y otra protege los formularios para que ninguna otra web pueda actuar en tu nombre; las dos caducan a los 30 días o al salir de tu cuenta. La tercera recuerda en qué idioma quieres ver Readcrumbs y dura un año. Además, si eliges modo claro u oscuro, tu navegador lo recuerda (sin cookie, en su propio almacenamiento).</p>
 
-      <h2>Búsqueda de libros y portadas</h2>
-      <p>Cuando buscas un libro para añadirlo, tu navegador consulta el catálogo abierto de <a class="enlace" href="https://openlibrary.org" rel="noopener">Open Library</a>, y de ahí vienen también las portadas y las sinopsis. Open Library recibe solo el texto que buscas, no tu cuenta. Las listas de Inicio (lo más leído y las etiquetas) también salen de Open Library, pero las pide nuestro servidor, sin ningún dato tuyo.</p>
+      <h2 data-t>Búsqueda de libros y portadas</h2>
+      <p data-t>Cuando buscas un libro para añadirlo, tu navegador consulta el catálogo abierto de <a class="enlace" href="https://openlibrary.org" rel="noopener">Open Library</a>, y de ahí vienen también las portadas y las sinopsis. Open Library recibe solo el texto que buscas, no tu cuenta. Las listas de Inicio (lo más leído y las etiquetas) también salen de Open Library, pero las pide nuestro servidor, sin ningún dato tuyo.</p>
 
-      <h2>App para Windows</h2>
-      <p>La app de escritorio abre esta misma web en su propia ventana y guarda en tu ordenador las mismas dos cookies. Además, al abrirse y cada pocas horas, pregunta a GitHub, donde se publican las versiones, si hay una nueva. GitHub recibe esa consulta como recibe cualquier visita a una web, pero no sabe nada de tu cuenta ni de tus libros.</p>
+      <h2 data-t>App para Windows</h2>
+      <p data-t>La app de escritorio abre esta misma web en su propia ventana y guarda en tu ordenador las mismas cookies. Además, al abrirse y cada pocas horas, pregunta a GitHub, donde se publican las versiones, si hay una nueva. GitHub recibe esa consulta como recibe cualquier visita a una web, pero no sabe nada de tu cuenta ni de tus libros.</p>
 
-      <h2>Descargar o borrar tus datos</h2>
-      <p>En el menú de tu cuenta (tu inicial, arriba a la derecha) puedes descargar todo lo que has guardado en un archivo, o borrar tu cuenta. Al borrarla se elimina todo lo tuyo al momento y para siempre: biblioteca, diario, rachas y amistades. Las medias de los rankings se recalculan sin tus notas.</p>
+      <h2 data-t>Descargar o borrar tus datos</h2>
+      <p data-t>En Ajustes (pulsa tu inicial, arriba a la derecha) puedes descargar todo lo que has guardado en un archivo, o borrar tu cuenta. Al borrarla se elimina todo lo tuyo al momento y para siempre: biblioteca, diario, rachas y amistades. Las medias de los rankings se recalculan sin tus notas.</p>
     </article>
   </main>
 
   <footer class="pie">
     <div class="contenedor">
-      <p>Readcrumbs · gratis, sin anuncios. Los datos de los libros vienen de <a href="https://openlibrary.org" rel="noopener">Open Library</a>.</p>
-      <p><a href="/">Inicio</a> · <a href="/entrar">Entrar</a></p>
+      <p data-t>Readcrumbs · gratis, sin anuncios. Los datos de los libros vienen de <a href="https://openlibrary.org" rel="noopener">Open Library</a>.</p>
+      <p><a data-t href="/">Inicio</a> · <a data-t href="/entrar">Entrar</a> · <a data-t href="/privacidad">Privacidad</a></p>
+      <p class="pie__idioma"><select class="pie__selector" id="pie-idioma"></select></p>
     </div>
   </footer>
 </body>

@@ -124,6 +124,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 90px; }
+/* Mientras i18n.js traduce la página al inglés, no se enseña (ver tema.js). */
+html[data-traduciendo] body { visibility: hidden; }
+
 body {
   min-height: 100vh;
   background: var(--papel);
@@ -260,6 +263,13 @@ select.entrada { appearance: none; padding-right: 38px; background-image: linear
 .aviso--bien { color: var(--musgo); }
 .error-campo { font-size: 13px; color: #b23b2a; font-weight: 500; }
 
+/* Campo de contraseña con el botón "Mostrar" dentro (Entrar y Ajustes). */
+.clave { position: relative; }
+.clave .entrada { padding-right: 5.5rem; }
+.clave__ver { position: absolute; top: 50%; right: 8px; translate: 0 -50%; min-height: 34px; padding: 0 12px; border-radius: 10px; color: var(--gris); font-weight: 600; font-size: 14px; }
+.clave__ver:hover { color: var(--tinta); background: var(--papel-2); }
+
+
 
 /* ---------------------------------------------------------------------
    Migas: el motivo de Readcrumbs
@@ -286,7 +296,8 @@ select.entrada { appearance: none; padding-right: 38px; background-image: linear
 /* ---------------------------------------------------------------------
    Portadas
    ---------------------------------------------------------------------
-   Si el libro tiene portada en Open Library, es una <img>. Si no, se
+   Si el libro tiene portada en Open Library, es una <img> (servida
+   por nosotros desde /portadas/, ver backend/app/covers.py). Si no, se
    "dibuja" una con el título y un adorno, con colores que salen del
    propio título (ver portada() en ui.js): así el mismo libro tiene
    siempre la misma portada. */
@@ -300,6 +311,10 @@ select.entrada { appearance: none; padding-right: 38px; background-image: linear
   container-type: inline-size;   /* el texto se adapta al ancho de la portada (unidades cqi) */
 }
 .portada img { width: 100%; height: 100%; object-fit: cover; }
+/* Mientras llega la imagen (casi nunca se nota: salen de nuestro propio
+   servidor y se precargan), la caja tiene el color del papel y no un
+   color fuerte. */
+.portada--imagen { background: var(--papel-2); }
 /* El lomo: una sombra fina a la izquierda que da sensación de libro. */
 .portada::before {
   content: ""; position: absolute; inset: 0 auto 0 0; width: 5%; z-index: 2;
@@ -384,6 +399,15 @@ select.entrada { appearance: none; padding-right: 38px; background-image: linear
 .pie { border-top: 1px solid var(--linea); padding: 26px 0 40px; color: var(--gris); font-size: 14px; }
 .pie .contenedor { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .pie a:hover { color: var(--tinta); }
+/* Selector de idioma del pie (portada, entrar, privacidad...): pequeño y discreto. */
+.pie__idioma { margin: 0; }
+.pie__selector {
+  appearance: none; border: 1px solid var(--linea); border-radius: 999px; background-color: transparent;
+  padding: 5px 30px 5px 14px; font-size: 14px; color: var(--tinta); cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--gris) 50%), linear-gradient(135deg, var(--gris) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%; background-size: 5px 5px; background-repeat: no-repeat;
+}
+.pie__selector:hover { border-color: var(--gris); }
 .perdida { padding: 70px 0 120px; max-width: 620px; }
 .perdida__numero { font-family: var(--display); font-weight: 800; font-size: 120px; letter-spacing: -.06em; line-height: 1; color: var(--corteza); }
 .perdida h1 { font-size: 42px; letter-spacing: -.03em; margin: 12px 0; }

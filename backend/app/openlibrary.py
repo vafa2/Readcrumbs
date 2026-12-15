@@ -16,6 +16,10 @@ que lo puntúa...) en las últimas horas, días, semanas...
   2. Cada libro que llega se guarda en nuestro catálogo (tabla books),
      con lo que tiene un id nuestro: la ficha y "+ Quiero leer" funcionan
      igual que con cualquier otro libro.
+  3. Las listas se preparan POR ADELANTADO (ver "El preparador", abajo):
+     un hilo del servidor las renueva cada hora, con sus portadas, sin
+     que nadie espere. Open Library a veces tarda 15 segundos en darnos
+     la lista del año; así, a ti te llega al momento la que ya teníamos.
 
 Normas de Open Library que cumplimos: nos identificamos en la cabecera
 User-Agent con el nombre de la app y su web, hacemos pocas peticiones
@@ -35,11 +39,13 @@ import urllib.request
 import psycopg
 from psycopg.types.json import Jsonb
 
+from . import covers
 from .config import DATABASE_URL, SITE_URL
 
 BASE = "https://openlibrary.org"
 USER_AGENT = f"Readcrumbs/1.0 ({SITE_URL})"
-TIMEOUT_SECONDS = 8
+TIMEOUT_SECONDS = 20             # si alguien está esperando (solo pasa si no hay ninguna copia)
+BACKGROUND_TIMEOUT_SECONDS = 60  # en segundo plano no espera nadie: podemos ser pacientes
 CACHE_SECONDS = 60 * 60          # una hora
 
 log = logging.getLogger("readcrumbs.openlibrary")
@@ -53,7 +59,11 @@ class OpenLibraryError(Exception):
 # Periodos y etiquetas
 # ---------------------------------------------------------------------------
 # Nuestros periodos → los de la API de "trending" de Open Library.
-PERIODS = {"hoy": "daily", "semana": "weekly", "mes": "monthly", "ano": "yearly", "siempre": "forever"}
+# "Siempre" no usa trending/forever.json, que en Open Library falla a
+# menudo (contesta "500 Internal Server Error"). En su lugar pedimos los
+# libros que más gente ha marcado como leídos ("already_read"), que es
+# justo "lo más leído de siempre" y Open Library lo contesta en un segundo.
+PERIODS = {"hoy": "daily", "semana": "weekly", "mes": "monthly", "ano": "yearly", "siempre": None}
 
 # Las etiquetas de Inicio. Son "temas" (subjects) reales de Open Library:
 # los ponen bibliotecarios y lectores al catalogar cada libro. El tercer
@@ -96,22 +106,63 @@ FIELDS = ",".join([
 # ---------------------------------------------------------------------------
 # Lo que se usa desde las rutas
 # ---------------------------------------------------------------------------
-def trending(period: str, limit: int = 20) -> list[dict]:
-    """Lo más leído en Open Library en ese periodo, ya en nuestro formato."""
-    data = _get_json(f"/trending/{PERIODS[period]}.json", {"limit": limit, "lang": "es", "fields": FIELDS})
-    return _clean_works(data.get("works", []))
+# El idioma de la app → el código de idioma de Open Library.
+OL_LANGUAGES = {"es": "spa", "en": "eng"}
+
+# Pedimos siempre 20 libros más unos cuantos de sobra (luego quitamos los
+# que no tienen portada). Que la consulta sea siempre la misma, pidas los
+# que pidas, es lo que permite tenerla preparada de antemano.
+LIST_SIZE = 20
+SPARE = 6
 
 
-def tag_books(slug: str, order: str, limit: int = 12) -> list[dict]:
+def trending(period: str, limit: int = LIST_SIZE, lang: str = "es") -> list[dict]:
+    """
+    Lo más leído en Open Library en ese periodo, ya en nuestro formato.
+    `lang` ("es" o "en") decide de qué idioma buscamos el título.
+    """
+    path, params, key = _trending_query(period, lang)
+    return _clean_works(_get_json(path, params).get(key, []), lang)[:limit]
+
+
+def tag_books(slug: str, order: str, limit: int = 12, lang: str = "es") -> list[dict]:
     """Los libros de una etiqueta, los más leídos o los mejor valorados."""
-    _name, query, genre = TAGS_BY_SLUG[slug]
-    sort, extra = ORDERS[order]
-    data = _get_json("/search.json", {"q": query + extra, "sort": sort, "limit": limit + 6, "lang": "es", "fields": FIELDS})
-    # Pedimos unos cuantos de más porque luego quitamos los que no tienen portada.
-    works = _clean_works(data.get("docs", []))[:limit]
+    path, params, key = _tag_query(slug, order, lang)
+    works = _clean_works(_get_json(path, params).get(key, []), lang)[:limit]
+    genre = TAGS_BY_SLUG[slug][2]
     for work in works:
         work["genre"] = genre
     return works
+
+
+# Cada lista es una consulta a Open Library: (dirección, parámetros, y en
+# qué clave del JSON vienen los libros: "works" en trending, "docs" en search).
+def _trending_query(period: str, lang: str = "es") -> tuple[str, dict, str]:
+    common = {"limit": LIST_SIZE + SPARE, "lang": lang, "fields": FIELDS}
+    if PERIODS[period] is None:          # "siempre": ver la explicación de PERIODS
+        return "/search.json", {"q": "already_read_count:[200 TO *]", "sort": "already_read", **common}, "docs"
+    return f"/trending/{PERIODS[period]}.json", common, "works"
+
+
+def _tag_query(slug: str, order: str, lang: str = "es") -> tuple[str, dict, str]:
+    _name, query, _genre = TAGS_BY_SLUG[slug]
+    sort, extra = ORDERS[order]
+    return "/search.json", {"q": query + extra, "sort": sort, "limit": LIST_SIZE + SPARE, "lang": lang, "fields": FIELDS}, "docs"
+
+
+def _all_queries() -> list[tuple[str, dict, str, str]]:
+    """
+    Todas las listas de Inicio, en los dos idiomas: 5 periodos + 12
+    etiquetas × 2 órdenes = 29 listas por idioma. Cada una lleva al final
+    su idioma, que hace falta para elegir el título (y con él, la portada).
+    """
+    queries = []
+    for lang in OL_LANGUAGES:
+        # Primero lo que se ve nada más entrar en Inicio: esta semana y la primera etiqueta.
+        first = [_trending_query("semana", lang), _tag_query(TAGS[0][0], "leidos", lang)]
+        rest = [_trending_query(p, lang) for p in PERIODS] + [_tag_query(s, o, lang) for s in TAGS_BY_SLUG for o in ORDERS]
+        queries += [(*q, lang) for q in first + [q for q in rest if q not in first]]
+    return queries
 
 
 # ---------------------------------------------------------------------------
@@ -127,6 +178,8 @@ def tag_books(slug: str, order: str, limit: int = 12) -> list[dict]:
 #      en segundo plano pedimos una nueva a Open Library para la próxima
 #      visita. Esto se llama "stale-while-revalidate".
 #   3. Si no hay ninguna copia → no queda otra que esperar a Open Library.
+#      Con el preparador (abajo) esto solo pasa la primerísima vez que
+#      arranca el servidor con una base de datos vacía.
 _memory: dict[str, tuple[float, dict]] = {}     # {dirección: (cuándo la pedimos, datos)}
 _locks: dict[str, threading.Lock] = {}
 _locks_guard = threading.Lock()
@@ -144,19 +197,30 @@ def _get_json(path: str, params: dict) -> dict:
             _refresh_in_background(url)
         return data
 
-    # Un "candado" por dirección: si llegan diez visitas a la vez sin
-    # ninguna copia, solo la primera pregunta a Open Library; las demás
-    # esperan y usan su respuesta.
+    return _fetch_once(url, TIMEOUT_SECONDS)
+
+
+def _fetch_once(url: str, timeout: float, older_than: float | None = None) -> dict:
+    """
+    Pide la dirección a Open Library, pero solo una vez aunque la pidan
+    varios a la vez. Es un "candado" por dirección: si llegan diez visitas
+    sin ninguna copia (o el preparador ya la está pidiendo), solo una
+    pregunta a Open Library; las demás esperan y usan su respuesta.
+
+    `older_than`: si mientras esperábamos el candado alguien ha traído una
+    copia más nueva que esa hora, usamos esa y no volvemos a preguntar.
+    """
     with _locks_guard:
         lock = _locks.setdefault(url, threading.Lock())
     with lock:
-        if url in _memory:
-            return _memory[url][1]
-        return _fetch_and_save(url)
+        saved = _memory.get(url)
+        if saved and (older_than is None or saved[0] > older_than):
+            return saved[1]
+        return _fetch_and_save(url, timeout)
 
 
-def _fetch_and_save(url: str) -> dict:
-    data = _download(url)
+def _fetch_and_save(url: str, timeout: float) -> dict:
+    data = _download(url, timeout)
     _memory[url] = (time.time(), data)
     try:
         with psycopg.connect(DATABASE_URL) as conn:
@@ -190,7 +254,7 @@ def _refresh_in_background(url: str) -> None:
 
     def refresh():
         try:
-            _fetch_and_save(url)
+            _fetch_once(url, BACKGROUND_TIMEOUT_SECONDS, older_than=time.time() - CACHE_SECONDS)
         except OpenLibraryError:
             log.warning("Open Library no responde; seguimos con la copia anterior")
         finally:
@@ -199,17 +263,103 @@ def _refresh_in_background(url: str) -> None:
     threading.Thread(target=refresh, daemon=True).start()
 
 
-def _download(url: str) -> dict:
+def _download(url: str, timeout: float) -> dict:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
     last_error = None
-    for attempt in range(3):              # hasta tres intentos: a veces la conexión se corta
+    for attempt in range(2):              # dos intentos: a veces la conexión se corta
         try:
-            with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
                 return json.loads(response.read().decode("utf-8"))
         except (OSError, ValueError) as error:   # sin red, tiempo agotado, JSON roto...
             last_error = error
-            time.sleep(0.5)
+            time.sleep(1)
     raise OpenLibraryError(str(last_error))
+
+
+# ---------------------------------------------------------------------------
+# El preparador: las listas y sus portadas, listas antes de que las pidas
+# ---------------------------------------------------------------------------
+# Al arrancar el servidor, start_preparing() lanza un hilo (thread) que da
+# vueltas sin fin. En cada vuelta:
+#   1. Renueva las listas de Inicio que tengan más de una hora, con
+#      paciencia (hasta 60 s por lista: Open Library a veces va lento).
+#   2. Descarga las portadas de esas listas que aún no tengamos
+#      (covers.prefetch) y las deja en memoria.
+#   3. Hace lo mismo con las portadas de los libros de vuestras bibliotecas.
+#   4. Una vez al día, borra las portadas que ya nadie ve.
+# Luego duerme 10 minutos y vuelta a empezar.
+#
+# En Render gratis el servidor "se duerme" si nadie entra en 15 minutos,
+# y el hilo se duerme con él. Al despertar, la primera visita ya tiene las
+# listas en la base de datos (open_library_cache) y el hilo se pone al día.
+PREPARE_EVERY_SECONDS = 10 * 60
+_preparing = threading.Event()
+
+
+def start_preparing() -> None:
+    """Arranca el preparador (una sola vez, aunque se llame dos)."""
+    if _preparing.is_set():
+        return
+    _preparing.set()
+    threading.Thread(target=_prepare_forever, name="preparador-open-library", daemon=True).start()
+
+
+def _prepare_forever() -> None:
+    last_cleanup = 0.0
+    time.sleep(3)                         # dejamos que el servidor termine de arrancar
+    while True:
+        try:
+            prepare_once()
+            covers.prefetch_library()
+            covers.flush_used()
+            if time.time() - last_cleanup > 24 * 60 * 60:
+                deleted = covers.cleanup()
+                if deleted:
+                    log.info("Borradas %s portadas que nadie veía", deleted)
+                _forget_old_lists()
+                last_cleanup = time.time()
+        except Exception:                 # pase lo que pase, el hilo no se muere
+            log.exception("El preparador de Open Library ha fallado en esta vuelta")
+        time.sleep(PREPARE_EVERY_SECONDS)
+
+
+def _forget_old_lists() -> None:
+    """
+    Borra de open_library_cache las consultas que llevan un mes sin
+    renovarse: son de listas que ya no usamos (por ejemplo, si cambiamos
+    los parámetros de una consulta, la dirección vieja se queda huérfana).
+    """
+    try:
+        with psycopg.connect(DATABASE_URL) as conn:
+            conn.execute("DELETE FROM open_library_cache WHERE fetched_at < now() - interval '30 days'")
+    except psycopg.Error:
+        log.exception("No se pudieron borrar las listas viejas")
+
+
+def prepare_once() -> dict:
+    """Una vuelta del preparador. Devuelve un pequeño resumen (para pruebas)."""
+    summary = {"lists": 0, "renewed": 0, "failed": 0, "covers": 0}
+    for path, params, key, lang in _all_queries():
+        url = f"{BASE}{path}?{urllib.parse.urlencode(params)}"
+        saved = _memory.get(url) or _read_saved(url)
+        data = saved[1] if saved else None
+        if saved:
+            _memory[url] = saved
+        if not saved or time.time() - saved[0] > CACHE_SECONDS:
+            try:
+                data = _fetch_once(url, BACKGROUND_TIMEOUT_SECONDS, older_than=time.time() - CACHE_SECONDS)
+                summary["renewed"] += 1
+            except OpenLibraryError:
+                summary["failed"] += 1    # seguimos con la copia anterior, si la hay
+            time.sleep(1)                 # sin prisa: no queremos cargar a Open Library
+        if data is None:
+            continue
+        summary["lists"] += 1
+        works = _clean_works(data.get(key, []), lang)[:LIST_SIZE]
+        summary["covers"] += covers.prefetch([(w["cover_id"], "M") for w in works])
+    if summary["renewed"] or summary["failed"] or summary["covers"]:
+        log.info("Open Library preparado: %s", summary)
+    return summary
 
 
 # ---------------------------------------------------------------------------
@@ -222,13 +372,13 @@ WORK_KEY = re.compile(r"^/works/OL\d+W$")
 NOT_THE_BOOK = re.compile(r"\b(gu[ií]a|resumen|an[aá]lisis|cuaderno|summary|workbook|study)\b", re.IGNORECASE)
 
 
-def _clean_works(works: list[dict]) -> list[dict]:
+def _clean_works(works: list[dict], lang: str = "es") -> list[dict]:
     result = []
     for work in works:
         key = work.get("key") or ""
         if not WORK_KEY.match(key) or not work.get("title"):
             continue
-        title, cover_id = _spanish_title_and_cover(work)
+        title, cover_id = _title_and_cover(work, lang)
         if not cover_id:
             continue                       # sin portada queda feo en Inicio
         if not re.search(r"[A-Za-zÀ-ÿ]", title):
@@ -239,7 +389,8 @@ def _clean_works(works: list[dict]) -> list[dict]:
             "authors": [a for a in (work.get("author_name") or [])[:3] if a],
             "published_year": _year(work.get("first_publish_year")),
             "pages": _pages(work.get("number_of_pages_median")),
-            "cover_url": f"https://covers.openlibrary.org/b/id/{int(cover_id)}-M.jpg",
+            "cover_id": int(cover_id),
+            "cover_url": covers.local_url(cover_id),     # /portadas/123-M.jpg (ver covers.py)
             "genre": genre_from_subjects(work.get("subject") or []),
             # Lo que dicen los lectores de Open Library:
             "rating": round(work["ratings_average"], 2) if work.get("ratings_average") else None,
@@ -251,10 +402,11 @@ def _clean_works(works: list[dict]) -> list[dict]:
     return result
 
 
-def _spanish_title_and_cover(work: dict) -> tuple[str, int | None]:
+def _title_and_cover(work: dict, lang: str = "es") -> tuple[str, int | None]:
     """
-    El título en español (y su portada) si Open Library tiene una edición
-    en español que parezca el mismo libro; si no, el título original.
+    El título en el idioma de la app (y su portada) si Open Library tiene
+    una edición en ese idioma que parezca el mismo libro; si no, el título
+    original. Con lang="es" busca una edición en español; con "en", en inglés.
 
     "Parecer el mismo libro" es una comprobación sencilla, porque los
     datos de Open Library los mete gente y a veces hay errores:
@@ -267,12 +419,12 @@ def _spanish_title_and_cover(work: dict) -> tuple[str, int | None]:
     original = work["title"]
     editions = (work.get("editions") or {}).get("docs") or []
     edition = editions[0] if editions else {}
-    spanish = (edition.get("title") or "").strip()
-    if (spanish and "spa" in (edition.get("language") or [])
-            and not NOT_THE_BOOK.search(spanish)
-            and 0.5 <= len(spanish) / len(original) <= 2
-            and re.findall(r"\d+", spanish) == re.findall(r"\d+", original)):
-        return spanish, edition.get("cover_i") or work.get("cover_i")
+    translated = (edition.get("title") or "").strip()
+    if (translated and OL_LANGUAGES.get(lang, "spa") in (edition.get("language") or [])
+            and not NOT_THE_BOOK.search(translated)
+            and 0.5 <= len(translated) / len(original) <= 2
+            and re.findall(r"\d+", translated) == re.findall(r"\d+", original)):
+        return translated, edition.get("cover_i") or work.get("cover_i")
     return original, work.get("cover_i")
 
 

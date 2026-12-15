@@ -16,6 +16,8 @@ frontend/
 ├── biblioteca.html     ← tu biblioteca con estanterías, reto y colecciones
 ├── diario.html         ← el diario de lectura y el calendario de migas
 ├── entrar.html         ← entrar y crear cuenta
+├── portada.html        ← la portada para quien no ha entrado (y "Sobre Readcrumbs" con sesión)
+├── ajustes.html        ← Ajustes: cuenta, contraseña, privacidad, idioma, tema y tus datos
 ├── privacidad.html     ← qué datos se guardan y quién ve qué
 ├── 404.html            ← página para direcciones que no existen
 └── assets/
@@ -24,20 +26,26 @@ frontend/
     │   ├── base.css        ← colores, letras, botones, migas y portadas (empieza por aquí)
     │   ├── app.css         ← lo común de la aplicación: cabecera, barra del móvil, baldas, ficha, diálogos
     │   ├── inicio.css, para-ti.css, amigos.css, biblioteca.css, diario.css
-    │   └── entrar.css      ← entrar, privacidad y 404
+    │   ├── entrar.css      ← entrar, privacidad y 404
+    │   ├── ajustes.css     ← la página de Ajustes
+    │   └── portada.css     ← la portada pública
     ├── js/
     │   ├── api.js          ← todas las llamadas al backend
     │   ├── ui.js           ← piezas pequeñas: h(), portadas, migas, avatares, fechas en español
     │   ├── marco.js        ← la cabecera, la barra del móvil, el menú de tu cuenta y la sesión
     │   ├── tema.js         ← modo claro u oscuro (se carga antes de pintar)
     │   ├── ficha.js        ← el panel con la ficha de un libro
-    │   ├── anadir.js       ← la hoja "Añadir libro" del botón + (buscador)
+    │   ├── anadir.js       ← la hoja "Buscar libro" (botón de la cabecera en el ordenador, + en el móvil)
+    │   ├── i18n.js         ← t(): traduce los textos al inglés si hace falta
+    │   ├── en.js           ← el diccionario español → inglés
+    │   ├── pie.js          ← el selector de idioma del pie (páginas sin sesión)
+    │   ├── ajustes.js, portada.js
     │   ├── dialogos.js     ← ventanas reutilizables: confirmar, actualizar página, anotar...
     │   ├── acciones.js     ← "Quiero leer", baldas y otras piezas que usan varias pestañas
     │   ├── openlibrary.js  ← búsquedas en Open Library
     │   └── inicio.js, para-ti.js, amigos.js, biblioteca.js, diario.js, entrar.js
     ├── fonts/              ← las tipografías, dentro del proyecto
-    └── img/                ← favicon, iconos e imagen para compartir
+    └── img/                ← favicon, iconos, imagen para compartir y portada/ (capturas de la portada)
 ```
 
 El backend (`backend/app/routes/site.py`) sirve cada página en una dirección limpia: `/` → `index.html`, `/para-ti` → `para-ti.html`, etc. Antes de enviarla cambia el texto `%SITE_URL%` por el dominio real. Todo lo de `assets/` se sirve tal cual en `/assets/...`.
@@ -105,6 +113,8 @@ En los CSS se escribe así (la coma de un `@media` significa "o"):
 Cuando el JavaScript necesita saberlo (por ejemplo, para calcular cuántos libros caben en una balda) usa `esMovil()` de `ui.js`, que pregunta lo mismo con `matchMedia`. Los tamaños de letra usan `clamp(mínimo, ideal, máximo)` para crecer poco a poco con la pantalla.
 
 ### Portadas dibujadas y *container queries*
+
+Las portadas llegan de nuestro servidor (`/portadas/123-M.jpg`, ver [2. El backend](02-backend.md)). En Inicio y en la portada para visitantes, `precargarPortadas()` las descarga antes de pintar cada lista, así la lista sale entera de golpe, ya con sus portadas, en vez de ir rellenando huecos. Inicio también guarda lo que ya ha pedido y, cuando el navegador está libre (`requestIdleCallback`), prepara los otros periodos; las etiquetas se piden en cuanto pasas el ratón por encima.
 
 Si un libro no tiene portada (o no carga), `ui.js` dibuja una con su título, su autor y un color que sale del título, así que el mismo libro siempre tiene el mismo color. Como la misma portada puede salir pequeña en una lista o grande en la ficha, la letra se mide en unidades `cqi` (un porcentaje del ancho de la portada) gracias a `container-type: inline-size`. Es como un `@media`, pero mirando el tamaño de la caja en vez del de la pantalla.
 
@@ -197,3 +207,16 @@ Las fuentes están en `assets/fonts/` en vez de cargarse desde Google Fonts. As�
 - Cambia `--corteza` en `base.css` por otro color y mira cómo cambia toda la web, en claro y en oscuro.
 - Añade un orden nuevo en el selector "Orden" de la biblioteca (por ejemplo, por año): una `<option>` en `biblioteca.html` y un `if` más en la función `ordenar` de `biblioteca.js`.
 - Añade un periodo nuevo al ranking ("hoy"): en `PERIOD_DAYS` de `catalog.py` y en los botones de `index.html`.
+
+## Dos idiomas: español e inglés
+
+- Los textos se escriben en español. En JavaScript van dentro de `t("Tu biblioteca")`; en HTML llevan `data-t` (y `data-t-attr="placeholder,aria-label"` para atributos). `i18n.js` busca la frase en `en.js` y, si la app está en inglés, la cambia. Para frases con datos: `t("{n} libros", { n: 3 })`.
+- **Si añades un texto nuevo**, añade también su versión inglesa a `en.js`. Si se te olvida, sale en español: no se rompe nada.
+- `tema.js` decide el idioma antes de pintar (lo elegido en Ajustes, si no la cookie, si no el idioma del navegador) y oculta la página un instante mientras se traduce, para que no "parpadee" en español.
+- `api.js` avisa al backend del idioma (cabecera `X-Idioma`) y, en inglés, usa el título inglés del libro (`title_en`) si lo hay.
+- Las reseñas no se traducen solas: primero salen las de tu idioma y las otras llevan la etiqueta "Escrita en inglés/español".
+
+## Buscar libro y buscar amigos
+
+En el ordenador la cabecera tiene un solo botón, **Buscar libro**, que abre la hoja de `anadir.js` (antes había además un + que hacía lo mismo). En el móvil ese botón es el + de la barra de abajo. Buscar personas solo está en la pestaña Amigos.
+

@@ -12,24 +12,32 @@ Rutas de las páginas web (HTML) y de los ficheros que lee Google.
   Google no llegaría a leer ese noindex).
 - sitemap.xml les da la lista de páginas públicas que queremos que indexen.
 - /descargar lleva al instalador de la app de escritorio.
+- "/" es la portada para quien no ha entrado e Inicio para quien sí.
 """
 
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
+from psycopg import Connection
+
 from ..config import DESKTOP_DOWNLOAD_URL, GOOGLE_VERIFICATION_FILE, SITE_URL
+from ..db import get_conn
+from ..security import optional_user
 
 FRONTEND_DIR = Path(__file__).resolve().parents[3] / "frontend"
 
 router = APIRouter(include_in_schema=False)  # no aparecen en /docs
 
-# Páginas públicas (las que queremos que salgan en Google).
-PUBLIC_PAGES = {"/": "index.html", "/privacidad": "privacidad.html"}
+# Páginas públicas (las que queremos que salgan en Google). La "/" es
+# especial: ver portada_o_inicio() más abajo.
+PUBLIC_PAGES = {"/": "portada.html", "/privacidad": "privacidad.html"}
 # Páginas de la app (no tienen sentido en Google).
 APP_PAGES = {
+    "/sobre": "portada.html",          # la misma portada, para quien ya ha entrado (enlace del pie)
+    "/ajustes": "ajustes.html",
     "/entrar": "entrar.html",
     "/para-ti": "para-ti.html",
     "/amigos": "amigos.html",
@@ -53,8 +61,24 @@ def _page_route(path: str, filename: str) -> None:
     router.add_api_route(path, handler, methods=["GET"], name=filename)
 
 
+@router.get("/")
+def portada_o_inicio(request: Request, conn: Connection = Depends(get_conn)) -> HTMLResponse:
+    """
+    La dirección principal enseña una cosa u otra según quién llega:
+      - sin sesión (visitantes y Google) → la portada, que presenta
+        Readcrumbs y tiene las descargas;
+      - con sesión → Inicio, lo más leído ahora (la app de siempre).
+    Con la sesión iniciada, la portada sigue en /sobre ("Sobre Readcrumbs"
+    en el pie de la app).
+    """
+    if optional_user(request, conn):
+        return HTMLResponse(render_page("index.html"))
+    return HTMLResponse(render_page("portada.html"))
+
+
 for _path, _file in {**PUBLIC_PAGES, **APP_PAGES}.items():
-    _page_route(_path, _file)
+    if _path != "/":
+        _page_route(_path, _file)
 
 
 @router.get("/robots.txt", response_class=PlainTextResponse)
@@ -62,6 +86,9 @@ def robots() -> str:
     return (
         "User-agent: *\n"
         "Disallow: /api/\n"
+        # Las portadas son de Open Library y sus autores: que no salgan
+        # en Google Imágenes como si fueran nuestras.
+        "Disallow: /portadas/\n"
         f"Sitemap: {SITE_URL}/sitemap.xml\n"
     )
 

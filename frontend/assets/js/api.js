@@ -16,6 +16,8 @@
 //     ("double submit cookie").
 // ============================================================================
 
+import { enIngles, idioma, t } from "./i18n.js";
+
 // Error con el código HTTP (401, 404...) y el mensaje que envía el servidor.
 export class ErrorApi extends Error {
   constructor(estado, mensaje, campos = {}) {
@@ -41,7 +43,7 @@ function erroresDeValidacion(detalle) {
   const campos = {};
   for (const error of detalle) {
     const campo = Array.isArray(error.loc) ? error.loc[error.loc.length - 1] : "general";
-    campos[campo] = error.msg || "Valor no válido.";
+    campos[campo] = enIngles ? (error.msg || "Invalid value.") : t("Valor no válido.");
   }
   return campos;
 }
@@ -50,7 +52,8 @@ const METODOS_QUE_CAMBIAN = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 // Hace una petición y devuelve el JSON de la respuesta (o null si no hay).
 export async function pedir(ruta, { metodo = "GET", datos } = {}) {
-  const cabeceras = { Accept: "application/json" };
+  // X-Idioma: el servidor escribe sus mensajes en tu idioma (ver backend/app/i18n.py).
+  const cabeceras = { Accept: "application/json", "X-Idioma": idioma };
   const opciones = { method: metodo, headers: cabeceras, credentials: "same-origin" };
 
   if (datos !== undefined) {
@@ -66,7 +69,7 @@ export async function pedir(ruta, { metodo = "GET", datos } = {}) {
   try {
     respuesta = await fetch(ruta, opciones);
   } catch {
-    throw new ErrorApi(0, "No hay conexión con Readcrumbs. Revisa tu internet e inténtalo de nuevo.");
+    throw new ErrorApi(0, t("No hay conexión con Readcrumbs. Revisa tu internet e inténtalo de nuevo."));
   }
 
   // 204 = "todo bien, pero no hay contenido que devolver".
@@ -82,20 +85,33 @@ export async function pedir(ruta, { metodo = "GET", datos } = {}) {
     const detalle = cuerpo && cuerpo.detail;
     if (Array.isArray(detalle)) {
       const campos = erroresDeValidacion(detalle);
-      throw new ErrorApi(respuesta.status, "Revisa los campos marcados.", campos);
+      throw new ErrorApi(respuesta.status, t("Revisa los campos marcados."), campos);
     }
     throw new ErrorApi(respuesta.status, typeof detalle === "string" ? detalle : mensajePorDefecto(respuesta.status));
   }
+  if (enIngles) tituloEnIngles(cuerpo);
   return cuerpo;
 }
 
+// Con la app en inglés, cada libro que trae title_en (su título en una
+// edición inglesa) lo enseña en vez del español. Recorremos la respuesta
+// entera una vez, aquí, y así ninguna pantalla tiene que acordarse.
+function tituloEnIngles(valor) {
+  if (Array.isArray(valor)) {
+    valor.forEach(tituloEnIngles);
+  } else if (valor && typeof valor === "object") {
+    if (typeof valor.title_en === "string" && valor.title_en) valor.title = valor.title_en;
+    Object.values(valor).forEach(tituloEnIngles);
+  }
+}
+
 function mensajePorDefecto(estado) {
-  if (estado === 401) return "Tu sesión ha caducado. Vuelve a entrar.";
-  if (estado === 403) return "No tienes permiso para hacer eso.";
-  if (estado === 404) return "No se ha encontrado.";
-  if (estado === 429) return "Demasiados intentos seguidos. Espera unos minutos.";
-  if (estado >= 500) return "Algo ha fallado en el servidor. Inténtalo dentro de un rato.";
-  return "No se ha podido completar la acción.";
+  if (estado === 401) return t("Tu sesión ha caducado. Vuelve a entrar.");
+  if (estado === 403) return t("No tienes permiso para hacer eso.");
+  if (estado === 404) return t("No se ha encontrado.");
+  if (estado === 429) return t("Demasiados intentos seguidos. Espera unos minutos.");
+  if (estado >= 500) return t("Algo ha fallado en el servidor. Inténtalo dentro de un rato.");
+  return t("No se ha podido completar la acción.");
 }
 
 // Atajos con nombre para cada operación de la API. --------------------------
@@ -119,6 +135,8 @@ export const cuenta = {
   crear: (datos) => pedir("/api/auth/signup", { metodo: "POST", datos: { ...datos, time_zone: zona } }),
   salir: () => pedir("/api/auth/logout", { metodo: "POST" }),
   cambiar: (datos) => pedir("/api/auth/me", { metodo: "PATCH", datos }),
+  usuarioLibre: (usuario) => pedir("/api/auth/username-available" + consulta({ username: usuario })),
+  cambiarContrasena: (actual, nueva) => pedir("/api/auth/password", { metodo: "POST", datos: { current_password: actual, new_password: nueva } }),
   borrar: (password) => pedir("/api/auth/me", { metodo: "DELETE", datos: { password } }),
   zona,
 };
@@ -135,7 +153,7 @@ export const libros = {
 
 export const catalogo = {
   // Lo más leído y las etiquetas: datos de Open Library (ver backend/app/openlibrary.py).
-  loMasLeido: (periodo) => pedir("/api/trending" + consulta({ period: periodo, limit: 7 })),
+  loMasLeido: (periodo, cuantos = 7) => pedir("/api/trending" + consulta({ period: periodo, limit: cuantos })),
   etiquetas: () => pedir("/api/subjects"),
   librosDeEtiqueta: (slug, orden) => pedir(`/api/subjects/${e(slug)}/books` + consulta({ order: orden })),
   // El ranking con las notas de Readcrumbs (para cuando haya muchas cuentas).

@@ -17,6 +17,8 @@ Ideas para seguir aprendiendo, más o menos de menos a más difícil. Cada una t
 ## Producto
 - [ ] Perfil público opcional (`/@usuario`) con los libros leídos. Además ayudaría al SEO, porque serían páginas nuevas que Google puede indexar.
 - [ ] Una página pública por libro (`/libro/kokoro`) con su media, sus ánimos y sus reseñas sin spoilers: más páginas para Google.
+- [ ] Traducir las reseñas escritas en otro idioma con un botón "Traducir". Necesita un servicio de traducción (DeepL, Google Translate...), con su clave y su coste, y guardar la traducción para no pagarla dos veces.
+- [ ] Más idiomas: basta con otro diccionario como `en.js` y otra opción en Ajustes.
 - [ ] Transiciones y pequeñas animaciones entre pestañas (la API *View Transitions* del navegador).
 
 ## Publicación

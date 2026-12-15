@@ -16,18 +16,19 @@ import { abrirAnadir } from "./anadir.js";
 import { abrirFicha } from "./ficha.js";
 import { iniciar } from "./marco.js";
 import { porAutor } from "./openlibrary.js";
+import { t } from "./i18n.js";
 import { $, $$, avatar, avisar, conNegritas, h, icono, plural, portada, tratarError, vacio } from "./ui.js";
 
 // Los ánimos que se pueden elegir arriba a la derecha. "corto" no es un
 // ánimo de verdad: el servidor lo entiende como "libros de pocas páginas".
 const ANIMOS = [
-  ["ligero", "Algo ligero"],
-  ["pensar", "Que me deje pensando"],
-  ["engancha", "Engancharme"],
-  ["divertido", "Reírme"],
-  ["corto", "Corto"],
-  ["llorar", "Llorar un poco"],
-  ["reconfortante", "Algo que abrace"],
+  ["ligero", t("Algo ligero")],
+  ["pensar", t("Que me deje pensando")],
+  ["engancha", t("Engancharme")],
+  ["divertido", t("Reírme")],
+  ["corto", t("Corto")],
+  ["llorar", t("Llorar un poco")],
+  ["reconfortante", t("Algo que abrace")],
 ];
 
 let yo = null;
@@ -38,7 +39,7 @@ arrancar();
 async function arrancar() {
   yo = await iniciar({ pagina: "parati" });
   if (!yo) return;
-  $("#saludo").textContent = `Elegido para ti, ${yo.display_name} · se actualiza cada día`;
+  $("#saludo").textContent = t("Elegido para ti, {nombre} · se actualiza cada día", { nombre: yo.display_name });
   try {
     generos = new Map((await catalogo.generos()).map((g) => [g.slug, g.name]));
   } catch { /* sin nombres de género no pasa nada */ }
@@ -61,7 +62,7 @@ async function pintarTodo() {
   pintarReto(datos.challenge);
   pintarAutores(datos.by_author, datos.favourite_authors);
   const mas = datos.more.filter((m) => !datos.by_author.some((a) => a.book.id === m.book.id));
-  pintarFila("#mas", "#mas-lista", mas.map((m) => libroEnFila(m.book, `${m.affinity} % de afinidad`, { color: "musgo" })));
+  pintarFila("#mas", "#mas-lista", mas.map((m) => libroEnFila(m.book, t("{n} % de afinidad", { n: m.affinity }), { color: "musgo" })));
 }
 
 
@@ -74,8 +75,8 @@ function pintarApuesta(apuesta) {
   if (!apuesta) {
     caja.classList.add("apuesta--vacia");
     caja.replaceChildren(vacio(
-      "Todavía no sabemos qué te gusta. **Ponle nota a unos cuantos libros que hayas leído** y aquí aparecerá tu próxima lectura, con el porqué.",
-      h("button", { type: "button", class: "boton", text: "Añadir libros que he leído", on: { click: () => abrirAnadir() } }),
+      t("Todavía no sabemos qué te gusta. **Ponle nota a unos cuantos libros que hayas leído** y aquí aparecerá tu próxima lectura, con el porqué."),
+      h("button", { type: "button", class: "boton", text: t("Añadir libros que he leído"), on: { click: () => abrirAnadir() } }),
     ));
     return;
   }
@@ -85,31 +86,31 @@ function pintarApuesta(apuesta) {
 
   caja.classList.remove("apuesta--vacia");
   caja.replaceChildren(
-    h("button", { type: "button", class: "apuesta__portada", data: { libro: libro.id }, "aria-label": `Ficha de ${libro.title}` }, portada(libro)),
+    h("button", { type: "button", class: "apuesta__portada", data: { libro: libro.id }, "aria-label": t("Ficha de {titulo}", { titulo: libro.title }) }, portada(libro)),
     h("div", { class: "apuesta__datos" },
-      h("p", { class: "apuesta__antes", text: "Nuestra apuesta de hoy" }),
+      h("p", { class: "apuesta__antes", text: t("Nuestra apuesta de hoy") }),
       h("h2", { class: "apuesta__titulo" }, h("button", { type: "button", data: { libro: libro.id }, text: libro.title })),
       h("p", { class: "apuesta__autor", text: libro.authors }),
       meta && h("p", { class: "apuesta__meta", text: meta }),
       h("p", { class: "afinidad" },
         h("b", { text: `${apuesta.affinity} %` }),
-        h("span", { text: "de afinidad con lo que te gusta" }),
+        h("span", { text: t("de afinidad con lo que te gusta") }),
       ),
       apuesta.reasons.length ? h("ul", { class: "motivos" }, apuesta.reasons.map((motivo, i) =>
         h("li", { class: `motivos__${colores[i % 3]}` }, ...conNegritas(motivo)))) : null,
       h("div", { class: "apuesta__botones" },
         botonQuieroLeer(libro),
-        h("button", { type: "button", class: "boton boton--suave", text: "Ya lo he leído", on: { click: async (ev) => {
+        h("button", { type: "button", class: "boton boton--suave", text: t("Ya lo he leído"), on: { click: async (ev) => {
           ev.currentTarget.disabled = true;
           // Lo guardamos como leído y abrimos la ficha para que le pongas nota.
           const entrada = await guardarLibro(libro, "leido");
           if (entrada) abrirFicha(libro.id);
         } } }),
-        h("button", { type: "button", class: "boton boton--suave", text: "No me interesa", on: { click: async (ev) => {
+        h("button", { type: "button", class: "boton boton--suave", text: t("No me interesa"), on: { click: async (ev) => {
           ev.currentTarget.disabled = true;
           try {
             await paraTi.noMeInteresa(libro.id);
-            avisar("Vale, no te lo volveremos a proponer.");
+            avisar(t("Vale, no te lo volveremos a proponer."));
             pintarTodo();
           } catch (error) { tratarError(error); }
         } } }),
@@ -148,10 +149,10 @@ async function cargarAnimo(slug) {
         portada(book),
         h("span", {},
           h("b", { class: "animo-libro__titulo", text: book.title }),
-          h("span", { class: "animo-libro__meta", text: [(book.authors || "").split(",")[0], book.pages ? `${book.pages} p.` : null, `${affinity} %`].filter(Boolean).join(" · ") }),
+          h("span", { class: "animo-libro__meta", text: [(book.authors || "").split(",")[0], book.pages ? t("{n} p.", { n: book.pages }) : null, `${affinity} %`].filter(Boolean).join(" · ") }),
         ),
       ),
-    )) : [h("li", { class: "segun-animo__nada", text: "Aún no hay libros con esta etiqueta que no tengas ya. Prueba con otra." })]));
+    )) : [h("li", { class: "segun-animo__nada", text: t("Aún no hay libros con esta etiqueta que no tengas ya. Prueba con otra.") })]));
   } catch (error) {
     tratarError(error);
   } finally {
@@ -166,7 +167,7 @@ async function cargarAnimo(slug) {
 function pintarAmigos(recomendaciones, juntos) {
   const tarjetas = [
     ...recomendaciones.map((r) => tarjetaAmigo(r.book, r.user, {
-      quien: `${r.user.display_name} te lo recomienda`,
+      quien: t("{nombre} te lo recomienda", { nombre: r.user.display_name }),
       texto: r.message ? `«${r.message}»` : null,
       // La × quita la recomendación de esta lista.
       quitar: async (tarjeta) => {
@@ -177,16 +178,16 @@ function pintarAmigos(recomendaciones, juntos) {
       },
     })),
     ...juntos.map((j) => tarjetaAmigo(j.book, j.user, {
-      quien: `${j.user.display_name} también lo quiere leer`,
-      texto: "Lo tenéis los dos en «Quiero leer».",
+      quien: t("{nombre} también lo quiere leer", { nombre: j.user.display_name }),
+      texto: t("Lo tenéis los dos en «Quiero leer»."),
       // "Leerlo juntos" empieza una racha con ese amigo y ese libro.
-      accion: h("button", { type: "button", class: "boton boton--pequeno", text: "Leerlo juntos", on: { click: async (ev) => {
+      accion: h("button", { type: "button", class: "boton boton--pequeno", text: t("Leerlo juntos"), on: { click: async (ev) => {
         const boton = ev.currentTarget;
         boton.disabled = true;
         try {
           await amigos.empezarRacha(j.user.id, j.book.id);
-          boton.textContent = "Racha empezada";
-          avisar(`Racha empezada con ${j.user.display_name}. Cada día que leáis los dos, una miga más.`);
+          boton.textContent = t("Racha empezada");
+          avisar(t("Racha empezada con {nombre}. Cada día que leáis los dos, una miga más.", { nombre: j.user.display_name }));
         } catch (error) {
           boton.disabled = false;
           tratarError(error);
@@ -199,7 +200,7 @@ function pintarAmigos(recomendaciones, juntos) {
 
 function tarjetaAmigo(libro, persona, { quien, texto, accion, quitar }) {
   const tarjeta = h("article", { class: "tarjeta de-amigo" },
-    h("button", { type: "button", class: "de-amigo__portada", data: { libro: libro.id }, "aria-label": `Ficha de ${libro.title}` }, portada(libro)),
+    h("button", { type: "button", class: "de-amigo__portada", data: { libro: libro.id }, "aria-label": t("Ficha de {titulo}", { titulo: libro.title }) }, portada(libro)),
     h("div", { class: "de-amigo__textos" },
       h("p", { class: "de-amigo__quien" }, avatar(persona, "24px"), quien),
       h("h3", {}, h("button", { type: "button", data: { libro: libro.id }, text: libro.title })),
@@ -208,7 +209,7 @@ function tarjetaAmigo(libro, persona, { quien, texto, accion, quitar }) {
     ),
   );
   if (quitar) {
-    tarjeta.append(h("button", { type: "button", class: "de-amigo__quitar", "aria-label": "Quitar esta recomendación",
+    tarjeta.append(h("button", { type: "button", class: "de-amigo__quitar", "aria-label": t("Quitar esta recomendación"),
       on: { click: () => quitar(tarjeta) } }, icono("cerrar")));
   }
   return tarjeta;
@@ -221,11 +222,11 @@ function tarjetaAmigo(libro, persona, { quien, texto, accion, quitar }) {
 function pintarReto(reto) {
   if (!reto.goal || !reto.missing) return pintarFila("#reto", "#reto-lista", []);
   const anio = new Date().getFullYear();
-  $("#reto-titulo").textContent = `Para cerrar tu reto ${anio}`;
-  $("#reto-faltan").textContent = `Te ${reto.missing === 1 ? "falta" : "faltan"} ${plural(reto.missing, "libro", "libros")} en ${plural(reto.days_left, "día", "días")}`;
+  $("#reto-titulo").textContent = t("Para cerrar tu reto {anio}", { anio });
+  $("#reto-faltan").textContent = t(reto.missing === 1 ? "Te falta {libros} en {dias}" : "Te faltan {libros} en {dias}", { libros: plural(reto.missing, "libro", "libros"), dias: plural(reto.days_left, "día", "días") });
   const libros = [
-    ...reto.mine.map(({ book }) => libroEnFila(book, `${book.pages} p. · ya lo tienes`, { color: "musgo" })),
-    ...reto.suggested.map(({ book }) => libroEnFila(book, `${book.pages} p. · ${tiempoLectura(book.pages)}`, { color: "musgo" })),
+    ...reto.mine.map(({ book }) => libroEnFila(book, `${t("{n} p.", { n: book.pages })} · ${t("ya lo tienes")}`, { color: "musgo" })),
+    ...reto.suggested.map(({ book }) => libroEnFila(book, `${t("{n} p.", { n: book.pages })} · ${tiempoLectura(book.pages)}`, { color: "musgo" })),
   ];
   pintarFila("#reto", "#reto-lista", libros.slice(0, 10));
 }
@@ -238,7 +239,7 @@ function pintarReto(reto) {
 // más en Open Library. Esos aún no están en Readcrumbs, así que al
 // pulsarlos se abre "Añadir libro" con la búsqueda hecha.
 async function pintarAutores(deAutores, favoritos) {
-  const piezas = deAutores.map(({ book }) => libroEnFila(book, `De ${(book.authors || "").split(",")[0]}`));
+  const piezas = deAutores.map(({ book }) => libroEnFila(book, t("De {autor}", { autor: (book.authors || "").split(",")[0] })));
   pintarFila("#autores", "#autores-lista", piezas);
   if (piezas.length >= 6 || !favoritos.length) return;
 
@@ -252,7 +253,7 @@ async function pintarAutores(deAutores, favoritos) {
         portada({ ...libro, authors: libro.authors.join(", ") }),
         h("span", { class: "libro-fila__titulo", text: libro.title }),
         h("span", { class: "libro-fila__autor", text: libro.authors[0] || "" }),
-        h("span", { class: "libro-fila__extra", text: "Nuevo en Readcrumbs" }),
+        h("span", { class: "libro-fila__extra", text: t("Nuevo en Readcrumbs") }),
       ));
     }
     pintarFila("#autores", "#autores-lista", piezas);

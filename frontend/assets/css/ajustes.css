@@ -1,0 +1,118 @@
+/* ==========================================================================
+   Readcrumbs · Ajustes
+   --------------------------------------------------------------------------
+   Un índice a la izquierda y las secciones en tarjetas blancas a la
+   derecha. En el móvil el índice pasa a ser una fila que se desliza.
+   ========================================================================== */
+
+.ajustes__titular { margin: 14px 0 34px; }
+
+.ajustes__rejilla { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 48px; align-items: start; }
+
+/* Índice: se queda quieto al bajar (sticky). */
+.ajustes__indice { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 2px; }
+.ajustes__indice a {
+  display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 14px;
+  font-weight: 500; color: var(--gris); text-decoration: none;
+}
+.ajustes__indice a:hover { color: var(--tinta); }
+.ajustes__indice a .icono { width: 19px; height: 19px; flex: none; }
+.ajustes__indice a[aria-current="true"] { background: var(--tarjeta); color: var(--tinta); font-weight: 600; box-shadow: var(--sombra-tarjeta); }
+
+.ajustes__secciones { display: flex; flex-direction: column; gap: 22px; }
+
+/* Cada sección es una tarjeta. scroll-margin deja aire al saltar desde el índice. */
+.ajuste { background: var(--tarjeta); border-radius: 26px; padding: 34px 36px; box-shadow: var(--sombra-tarjeta); scroll-margin-top: 24px; }
+.ajuste h2 { font-size: 28px; letter-spacing: -.025em; }
+.ajuste h3 { font-size: 19px; font-weight: 650; letter-spacing: -.01em; }
+.ajuste__ayuda { color: var(--gris); margin-top: 4px; }
+.ajuste__bloque { margin-top: 26px; padding-top: 26px; border-top: 1px solid var(--linea); }
+.ajuste > .ajuste__bloque:first-of-type { border-top: 0; padding-top: 0; }
+.ajuste > .campo__ayuda { margin-top: 18px; }
+
+/* Tu foto (las iniciales) con el nombre y el correo. */
+.ajustes__quien { display: flex; align-items: center; gap: 16px; }
+.ajustes__quien b { display: block; font-family: var(--display); font-size: 20px; font-weight: 650; letter-spacing: -.01em; }
+
+.ajustes__fila { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 20px; align-items: start; }
+.ajustes__fila .campo { align-content: start; }
+.ajustes__fila--tres { grid-template-columns: repeat(3, 1fr); }
+
+/* Usuario: la @ delante y "Libre" / "Cogido" dentro del campo. */
+.ajustes__usuario { position: relative; }
+.ajustes__usuario .entrada { padding-left: 34px; padding-right: 6.5rem; }
+.ajustes__arroba { position: absolute; left: 16px; top: 50%; translate: 0 -50%; color: var(--gris-2); pointer-events: none; }
+.ajustes__libre { position: absolute; right: 14px; top: 50%; translate: 0 -50%; font-size: 13px; font-weight: 650; pointer-events: none; }
+.ajustes__libre[data-estado="libre"] { color: var(--musgo); }
+.ajustes__libre[data-estado="cogido"] { color: #b23b2a; }
+.ajustes__libre[data-estado="mirando"] { color: var(--gris); }
+
+.ajustes__acciones { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 20px; }
+.ajuste .aviso { margin-top: 14px; }
+
+.ajustes__segmentos { display: inline-flex; margin-top: 14px; }
+.ajustes__segmentos button { flex: none; padding: 9px 20px; font-size: 15px; }
+#visibilidad-ayuda { margin-top: 10px; }
+
+/* Opciones con interruptor: texto a la izquierda, interruptor a la derecha. */
+.opcion { display: flex; justify-content: space-between; align-items: center; gap: 30px; padding: 16px 0; border-bottom: 1px solid var(--linea); cursor: pointer; }
+.opcion:first-child { padding-top: 0; }
+.opcion:last-child { border-bottom: 0; padding-bottom: 0; }
+.opcion b { display: block; font-weight: 600; }
+.opcion small { display: block; color: var(--gris); font-size: 14.5px; }
+
+/* El interruptor es un checkbox normal con otro aspecto: así funciona con
+   el teclado y con lectores de pantalla sin código extra. */
+.interruptor {
+  appearance: none; flex: none; position: relative; width: 46px; height: 28px; border-radius: 999px;
+  background: var(--vacia); cursor: pointer; transition: background .15s;
+}
+.interruptor::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); transition: left .15s;
+}
+.interruptor:checked { background: var(--musgo); }
+.interruptor:checked::after { left: 21px; }
+.interruptor:focus-visible { outline: 2px solid var(--corteza); outline-offset: 3px; }
+.interruptor:disabled { opacity: .5; cursor: default; }
+
+.ajustes__idioma { max-width: 340px; }
+
+/* Ejemplos de lo que cambia con el idioma. */
+.ajustes__ejemplos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+.ajustes__ejemplos div { background: var(--papel); border-radius: 16px; padding: 16px 18px; font-size: 14.5px; }
+.ajustes__ejemplos b { display: block; font-family: var(--display); font-size: 14px; font-weight: 650; color: var(--gris); margin-bottom: 6px; }
+
+/* Zona de peligro: borrar la cuenta. */
+.ajustes__peligro {
+  display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-top: 22px;
+  padding: 20px 22px; border-radius: 18px; background: light-dark(rgba(178, 59, 42, .06), rgba(230, 110, 90, .1));
+}
+.ajustes__peligro b { display: block; color: light-dark(#b23b2a, #f08a76); }
+.ajustes__peligro small { display: block; color: var(--gris); font-size: 14.5px; }
+.ajustes__borrar { color: light-dark(#b23b2a, #f08a76); flex: none; }
+
+/* Ventanas medianas: la contraseña en una columna. */
+@media (max-width: 1000px) {
+  .ajustes__rejilla { grid-template-columns: 190px minmax(0, 1fr); gap: 28px; }
+  .ajustes__fila--tres { grid-template-columns: 1fr; }
+  .ajustes__ejemplos { grid-template-columns: 1fr; }
+}
+
+/* Móvil y tableta: el índice es una fila arriba y todo va en una columna. */
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1400px) {
+  .ajustes__titular { margin-bottom: 18px; }
+  .ajustes__rejilla { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .ajustes__indice {
+    position: static; flex-direction: row; overflow-x: auto; gap: 6px; scrollbar-width: none;
+    margin-inline: calc(var(--margen) * -1); padding-inline: var(--margen);
+  }
+  .ajustes__indice a { flex: none; padding: 9px 14px; font-size: 15px; }
+}
+@media (max-width: 600px), (pointer: coarse) and (max-width: 700px) {
+  .ajuste { padding: 24px 20px; border-radius: 22px; }
+  .ajustes__fila { grid-template-columns: 1fr; }
+  .ajustes__peligro { flex-direction: column; align-items: flex-start; }
+  .ajustes__segmentos { display: flex; }
+  .ajustes__segmentos button { flex: 1; padding-inline: 8px; }
+}

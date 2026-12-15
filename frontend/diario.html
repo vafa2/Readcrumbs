@@ -27,13 +27,13 @@
        que el script espere a que el HTML esté cargado. -->
   <script type="module" src="/assets/js/diario.js"></script>
 </head><body>
-  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <a data-t class="saltar" href="#contenido">Saltar al contenido</a>
 
-  <!-- La cabecera: el logo está aquí; la cápsula de secciones, Buscar, el
-       botón + y tu menú los añade marco.js según tengas sesión o no. -->
+  <!-- La cabecera: el logo está aquí; la cápsula de secciones, "Buscar
+       libro" y tu menú los añade marco.js. -->
   <header class="cab">
     <div class="cab__fila">
-      <a class="marca" href="/" aria-label="Readcrumbs, inicio">
+      <a data-t-attr="aria-label" class="marca" href="/" aria-label="Readcrumbs, inicio">
         <svg class="marca__migas" viewBox="0 0 100 90" aria-hidden="true"><polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/><polygon points="38,52 47,46 55,51 53,60 43,62"/><polygon points="62,36 69,32 75,37 72,44 64,43"/><polygon points="82,22 87,19 92,24 88,29 82,27"/></svg>
         <span class="marca__nombre">readcrumbs</span>
       </a>
@@ -44,13 +44,13 @@
     <div class="diario__cab">
       <div>
         <div class="diario__mes">
-          <button type="button" class="diario__flecha" id="mes-antes" aria-label="Mes anterior">‹</button>
-          <p class="antetitulo" id="mes" aria-live="polite">Este mes</p>
-          <button type="button" class="diario__flecha" id="mes-despues" aria-label="Mes siguiente">›</button>
+          <button data-t-attr="aria-label" type="button" class="diario__flecha" id="mes-antes" aria-label="Mes anterior">‹</button>
+          <p data-t class="antetitulo" id="mes" aria-live="polite">Este mes</p>
+          <button data-t-attr="aria-label" type="button" class="diario__flecha" id="mes-despues" aria-label="Mes siguiente">›</button>
         </div>
-        <h1 class="titular">Tu diario</h1>
+        <h1 data-t class="titular">Tu diario</h1>
       </div>
-      <button type="button" class="boton" id="escribir">Escribir</button>
+      <button data-t type="button" class="boton" id="escribir">Escribir</button>
     </div>
 
     <div class="diario__rejilla">
@@ -61,7 +61,7 @@
 
       <aside class="diario__lado">
         <section class="tarjeta calendario" aria-labelledby="calendario-titulo">
-          <h2 class="tarjeta__titulo" id="calendario-titulo">Días que has leído este mes</h2>
+          <h2 data-t class="tarjeta__titulo" id="calendario-titulo">Días que has leído este mes</h2>
           <div class="calendario__rejilla" id="calendario"></div>
           <p class="calendario__pie"><span id="calendario-dias"></span><span id="calendario-racha"></span></p>
         </section>
@@ -71,15 +71,15 @@
 
     <!-- Todas tus citas (se llega también desde el menú: /diario#citas). -->
     <section class="seccion citas" id="citas" hidden>
-      <div class="seccion__cab"><h2>Tus citas</h2></div>
+      <div class="seccion__cab"><h2 data-t>Tus citas</h2></div>
       <ul class="citas__lista" id="citas-lista"></ul>
     </section>
   </main>
 
   <footer class="pie">
     <div class="contenedor">
-      <p>Readcrumbs · gratis, sin anuncios. Los datos de los libros vienen de <a href="https://openlibrary.org" rel="noopener">Open Library</a>.</p>
-      <p><a href="/privacidad">Privacidad</a> · <a href="/descargar">App para Windows</a></p>
+      <p data-t>Readcrumbs · gratis, sin anuncios. Los datos de los libros vienen de <a href="https://openlibrary.org" rel="noopener">Open Library</a>.</p>
+      <p><a data-t href="/sobre">Sobre Readcrumbs</a> · <a data-t href="/privacidad">Privacidad</a> · <a data-t href="/descargar">App para Windows</a></p>
     </div>
   </footer>
 </body>

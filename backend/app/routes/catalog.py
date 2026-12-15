@@ -16,9 +16,10 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from psycopg import Connection
 
-from ..common import CARD_COLUMNS, book_cards, friend_ids, require_book
+from ..common import CARD_COLUMNS, book_cards, require_book, sharing_friend_ids
 from ..db import get_conn
 from ..security import optional_user
+from ..i18n import current_language, genre_name as i18n_genre, mood_name, t
 
 router = APIRouter(prefix="/api", tags=["catálogo"])
 
@@ -37,21 +38,23 @@ PRIOR_VOTES = 3
 @router.get("/genres")
 def list_genres(conn: Connection = Depends(get_conn)):
     """Los géneros, con cuántos libros del catálogo tiene cada uno."""
-    return conn.execute(
+    rows = conn.execute(
         """SELECT g.slug, g.name, count(b.id) AS books
            FROM genres g LEFT JOIN books b ON b.genre = g.slug
            GROUP BY g.slug ORDER BY g.position"""
     ).fetchall()
+    return [{**r, "name": i18n_genre(r["slug"], r["name"])} for r in rows]
 
 
 @router.get("/moods")
 def list_moods(conn: Connection = Depends(get_conn)):
     """Las etiquetas de ánimo, con en cuántos libros distintos las ha puesto alguien."""
-    return conn.execute(
+    rows = conn.execute(
         """SELECT m.slug, m.name, count(DISTINCT ubm.book_id) AS books
            FROM moods m LEFT JOIN user_book_moods ubm ON ubm.mood = m.slug
            GROUP BY m.slug ORDER BY m.position"""
     ).fetchall()
+    return [{**r, "name": mood_name(r["slug"], r["name"])} for r in rows]
 
 
 # ---------------------------------------------------------------------------
@@ -190,7 +193,7 @@ def _top_moods(conn: Connection, ids: list[int], per_book: int = 3) -> dict[int,
     # grupo de filas sin juntarlas en una sola como haría GROUP BY.
     result: dict[int, list[dict]] = {}
     for r in rows:
-        result.setdefault(r["book_id"], []).append({"slug": r["slug"], "name": r["name"], "pct": r["pct"]})
+        result.setdefault(r["book_id"], []).append({"slug": r["slug"], "name": mood_name(r["slug"], r["name"]), "pct": r["pct"]})
     return result
 
 
@@ -198,7 +201,7 @@ def _top_moods(conn: Connection, ids: list[int], per_book: int = 3) -> dict[int,
 def books_for_mood(slug: str, limit: int = Query(12, ge=1, le=40), conn: Connection = Depends(get_conn)):
     """Libros con esa etiqueta de ánimo, los mejor valorados primero."""
     if not conn.execute("SELECT 1 FROM moods WHERE slug = %s", [slug]).fetchone():
-        raise HTTPException(404, detail="Esa etiqueta no existe")
+        raise HTTPException(404, detail=t("Esa etiqueta no existe"))
     rows = conn.execute(
         f"""SELECT {CARD_COLUMNS}, count(DISTINCT ubm.user_id) AS votes,
                    (SELECT round(avg(rating), 1)::float FROM user_books WHERE book_id = bc.id) AS average
@@ -248,7 +251,7 @@ def book_page(book_id: int, user: dict | None = Depends(optional_user), conn: Co
     genre_rank = None
     genre_name = None
     if book["genre"]:
-        genre_name = conn.execute("SELECT name FROM genres WHERE slug = %s", [book["genre"]]).fetchone()["name"]
+        genre_name = i18n_genre(book["genre"], conn.execute("SELECT name FROM genres WHERE slug = %s", [book["genre"]]).fetchone()["name"])
         ranked = _ranking(conn, None, None, book["genre"], 500)
         for position, row in enumerate(ranked, start=1):
             if row["book_id"] == book_id:
@@ -286,7 +289,7 @@ def book_page(book_id: int, user: dict | None = Depends(optional_user), conn: Co
         page["mine"] = {**mine, "past_readings": past, "quotes": quotes,
                         "collections": [c["collection_id"] for c in collections]}
 
-    friends = friend_ids(conn, user["id"])
+    friends = sharing_friend_ids(conn, user["id"])   # sin quien eligió "Solo yo"
     if friends:
         page["friends"] = conn.execute(
             """SELECT u.id, u.username, u.display_name, ub.status, ub.rating::float AS rating
@@ -296,13 +299,13 @@ def book_page(book_id: int, user: dict | None = Depends(optional_user), conn: Co
             [book_id, friends],
         ).fetchall()
         page["reviews"] = conn.execute(
-            """SELECT u.id AS user_id, u.username, u.display_name, r.body, r.spoiler, r.updated_at,
+            """SELECT u.id AS user_id, u.username, u.display_name, r.body, r.spoiler, r.updated_at, r.language,
                       ub.rating::float AS rating
                FROM reviews r
                JOIN users u ON u.id = r.user_id
                JOIN user_books ub ON ub.user_id = r.user_id AND ub.book_id = r.book_id
                WHERE r.book_id = %s AND r.user_id = ANY(%s)
-               ORDER BY r.updated_at DESC LIMIT 20""",
-            [book_id, friends],
+               ORDER BY (r.language = %s) DESC, r.updated_at DESC LIMIT 20""",
+            [book_id, friends, current_language()],
         ).fetchall()
     return page

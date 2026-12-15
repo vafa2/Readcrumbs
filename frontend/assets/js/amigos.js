@@ -13,6 +13,7 @@ import { balda, botonQuieroLeer } from "./acciones.js";
 import { abrirAnadir } from "./anadir.js";
 import { actualizarPagina, confirmar, crearDialogo } from "./dialogos.js";
 import { iniciar } from "./marco.js";
+import { t } from "./i18n.js";
 import {
   $, DIAS_CORTOS, avatar, avisar, h, hace, hoyISO, icono, leerFecha, migas, plural, portada, tratarError, vacio,
 } from "./ui.js";
@@ -57,7 +58,7 @@ function pintarCabecera() {
   const activas = streaks.filter((r) => r.days > 0).length;
   $("#cuantos").textContent = friends.length
     ? `${plural(friends.length, "amigo", "amigos")} · ${plural(activas, "racha activa", "rachas activas")}`
-    : "Todavía sin amigos";
+    : t("Todavía sin amigos");
 }
 
 
@@ -71,14 +72,14 @@ function pintarHistorias() {
   const { friends } = estado.pagina;
   if (!friends.length) {
     lista.replaceChildren(h("li", { class: "historias__vacio" },
-      vacio("Aún no tienes amigos en Readcrumbs. Pulsa **+ Buscar amigos** para encontrarlos por su nombre de usuario y mandarles una solicitud.")));
+      vacio(t("Aún no tienes amigos en Readcrumbs. Pulsa **Buscar amigos** para encontrarlos por su nombre de usuario y mandarles una solicitud."))));
     return;
   }
   // Primero los que están leyendo ahora mismo.
   const ordenados = [...friends].sort((a, b) => Number(b.active) - Number(a.active));
   lista.replaceChildren(...ordenados.map((amigo) => h("li", {},
     h("button", { type: "button", class: `historia${amigo.active ? " historia--activa" : ""}`, on: { click: () => abrirPerfil(amigo.username) },
-      "aria-label": `${amigo.display_name}${amigo.reading ? `, leyendo ${amigo.reading.title}` : ""}` },
+      "aria-label": `${amigo.display_name}${amigo.reading ? `, ${t("leyendo {titulo}", { titulo: amigo.reading.title })}` : ""}` },
       h("span", { class: "historia__aro" },
         avatar(amigo, "74px"),
         amigo.reading ? portada(amigo.reading, { clase: "historia__libro" }) : null,
@@ -99,14 +100,14 @@ function pintarSolicitudes() {
     avatar(persona, "40px"),
     h("p", {}, h("b", { text: persona.display_name }), h("span", { text: ` @${persona.username} · ${hace(persona.created_at)}` })),
     h("div", { class: "solicitud__botones" },
-      h("button", { type: "button", class: "boton boton--pequeno", text: "Aceptar", on: { click: async () => {
+      h("button", { type: "button", class: "boton boton--pequeno", text: t("Aceptar"), on: { click: async () => {
         try {
           await amigos.aceptar(persona.id);
-          avisar(`${persona.display_name} y tú ya sois amigos.`);
+          avisar(t("{nombre} y tú ya sois amigos.", { nombre: persona.display_name }));
           cargar();
         } catch (error) { tratarError(error); }
       } } }),
-      h("button", { type: "button", class: "boton boton--pequeno boton--neutro", text: "Ahora no", on: { click: async () => {
+      h("button", { type: "button", class: "boton boton--pequeno boton--neutro", text: t("Ahora no"), on: { click: async () => {
         try {
           await amigos.quitar(persona.id);
           cargar();
@@ -130,8 +131,8 @@ function pintarRachas() {
 
   if (!elegida) {
     principal.replaceChildren(h("div", { class: "panel-verde racha racha--vacia" },
-      h("p", { class: "racha__quien", text: "Rachas de lectura" }),
-      h("p", { class: "racha__explica", text: "Elige a un amigo y empezad una racha: cada día que leáis los dos, una miga más. Si un día no lee ninguno, vuelve a empezar." }),
+      h("p", { class: "racha__quien", text: t("Rachas de lectura") }),
+      h("p", { class: "racha__explica", text: t("Elige a un amigo y empezad una racha: cada día que leáis los dos, una miga más. Si un día no lee ninguno, vuelve a empezar.") }),
     ));
   } else {
     principal.replaceChildren(rachaGrande(elegida));
@@ -144,7 +145,7 @@ function pintarRachas() {
       avatar(racha.friend, "44px"),
       h("span", { class: "fila-racha__textos" },
         h("b", { text: racha.friend.display_name }),
-        h("span", { text: [racha.book?.title, racha.last_both ? `leísteis ${cuando(racha.last_both)}` : "aún sin días juntos"].filter(Boolean).join(" · ") }),
+        h("span", { text: [racha.book?.title, racha.last_both ? t("leísteis {cuando}", { cuando: cuando(racha.last_both) }) : t("aún sin días juntos")].filter(Boolean).join(" · ") }),
       ),
       h("span", { class: "fila-racha__dias", "aria-label": plural(racha.days, "día", "días") }, h("span", { class: "miga" }), h("b", { text: racha.days })),
     ),
@@ -155,9 +156,9 @@ function pintarRachas() {
       avatar(amigo, "44px"),
       h("span", { class: "fila-racha__textos" },
         h("b", { text: amigo.display_name }),
-        h("span", { text: amigo.reading ? `Está leyendo ${amigo.reading.title}` : "Ha leído estos días" }),
+        h("span", { text: amigo.reading ? t("Está leyendo {titulo}", { titulo: amigo.reading.title }) : t("Ha leído estos días") }),
       ),
-      h("button", { type: "button", class: "boton boton--suave boton--pequeno", text: "Empezar racha", on: { click: (ev) => empezarRacha(amigo, null, ev.currentTarget) } }),
+      h("button", { type: "button", class: "boton boton--suave boton--pequeno", text: t("Empezar racha"), on: { click: (ev) => empezarRacha(amigo, null, ev.currentTarget) } }),
     ));
   }
   lista.replaceChildren(...filas);
@@ -170,11 +171,11 @@ function rachaGrande(racha) {
       h("div", {},
         h("p", { class: "racha__quien" },
           h("span", { class: "avatares" }, avatar(estado.yo, "26px"), avatar(racha.friend, "26px")),
-          `Tu racha con ${racha.friend.display_name}`),
-        h("p", { class: "racha__dias" }, h("b", { text: racha.days }), h("span", { text: racha.days === 1 ? "día seguido" : "días seguidos" })),
-        libro ? h("p", { class: "racha__libro" }, "Leyendo a la vez", h("b", { text: libro.title })) : h("p", { class: "racha__libro", text: "Cada uno con su libro" }),
+          t("Tu racha con {nombre}", { nombre: racha.friend.display_name })),
+        h("p", { class: "racha__dias" }, h("b", { text: racha.days }), h("span", { text: racha.days === 1 ? t("día seguido") : t("días seguidos") })),
+        libro ? h("p", { class: "racha__libro" }, t("Leyendo a la vez"), h("b", { text: libro.title })) : h("p", { class: "racha__libro", text: t("Cada uno con su libro") }),
       ),
-      libro ? h("button", { type: "button", class: "racha__portada", data: { libro: libro.id }, "aria-label": `Ficha de ${libro.title}` }, portada(libro)) : null,
+      libro ? h("button", { type: "button", class: "racha__portada", data: { libro: libro.id }, "aria-label": t("Ficha de {titulo}", { titulo: libro.title }) }, portada(libro)) : null,
     ),
     semana(racha.week),
     aviso(racha),
@@ -184,11 +185,11 @@ function rachaGrande(racha) {
 // Los 7 últimos días: miga llena si leísteis los dos, media si solo uno.
 // El de hoy va dentro de un aro punteado.
 function semana(dias) {
-  return h("ol", { class: "semana", "aria-label": "Los últimos 7 días" }, dias.map((dia) => {
+  return h("ol", { class: "semana", "aria-label": t("Los últimos 7 días") }, dias.map((dia) => {
     const fecha = leerFecha(dia.day);
-    const letra = dia.today ? "Hoy" : DIAS_CORTOS[(fecha.getDay() + 6) % 7];
+    const letra = dia.today ? t("Hoy") : DIAS_CORTOS[(fecha.getDay() + 6) % 7];
     const miga = h("span", { class: `miga${dia.both ? "" : dia.me || dia.them ? " medio" : " miga--vacia"}` });
-    const quien = dia.both ? "los dos" : dia.me ? "solo tú" : dia.them ? "solo tu amigo" : "nadie";
+    const quien = dia.both ? t("los dos") : dia.me ? t("solo tú") : dia.them ? t("solo tu amigo") : t("nadie");
     return h("li", { class: dia.today ? "hoy" : "", "aria-label": `${letra}: ${quien}` },
       dia.today ? h("span", { class: "anillo-hoy" }, dia.me || dia.them ? miga : null) : miga,
       h("span", { text: letra, "aria-hidden": "true" }),
@@ -200,12 +201,12 @@ function aviso(racha) {
   const nombre = racha.friend.display_name;
   let texto;
   let toca = true;
-  if (racha.me_today && racha.them_today) { texto = "Hoy ya habéis leído los dos. ¡Una miga más!"; toca = false; }
-  else if (racha.me_today) { texto = `Tú ya has leído hoy. Le toca a ${nombre}.`; toca = false; }
-  else if (racha.them_today) texto = `${nombre} ya ha leído hoy`;
-  else texto = "Hoy aún no ha leído ninguno";
+  if (racha.me_today && racha.them_today) { texto = t("Hoy ya habéis leído los dos. ¡Una miga más!"); toca = false; }
+  else if (racha.me_today) { texto = t("Tú ya has leído hoy. Le toca a {nombre}.", { nombre }); toca = false; }
+  else if (racha.them_today) texto = t("{nombre} ya ha leído hoy", { nombre });
+  else texto = t("Hoy aún no ha leído ninguno");
   return h("p", { class: "racha__aviso" }, h("span", { text: texto }),
-    toca ? h("button", { type: "button", text: "Te toca a ti", on: { click: () => meTocaLeer(racha) } }) : null);
+    toca ? h("button", { type: "button", text: t("Te toca a ti"), on: { click: () => meTocaLeer(racha) } }) : null);
 }
 
 // "Te toca a ti": abre "¿Por qué página vas?" del libro de la racha (o del
@@ -223,7 +224,7 @@ async function empezarRacha(amigo, libroId, boton) {
   if (boton) boton.disabled = true;
   try {
     await amigos.empezarRacha(amigo.id, libroId);
-    avisar(`Racha empezada con ${amigo.display_name}. Cada día que leáis los dos, una miga más.`);
+    avisar(t("Racha empezada con {nombre}. Cada día que leáis los dos, una miga más.", { nombre: amigo.display_name }));
     cargar();
   } catch (error) {
     if (boton) boton.disabled = false;
@@ -234,9 +235,9 @@ async function empezarRacha(amigo, libroId, boton) {
 // "ayer", "hoy", "el 3 de diciembre"
 function cuando(iso) {
   const dias = Math.round((leerFecha(hoyISO()) - leerFecha(iso)) / 86400000);
-  if (dias <= 0) return "hoy";
-  if (dias === 1) return "ayer";
-  return `hace ${dias} días`;
+  if (dias <= 0) return t("hoy");
+  if (dias === 1) return t("ayer");
+  return t("hace {n} días", { n: dias });
 }
 
 
@@ -244,26 +245,26 @@ function cuando(iso) {
 // Actividad
 // ---------------------------------------------------------------------------
 const VERBOS = {
-  termina: "terminó",
-  empieza: "empezó",
-  quiere: "quiere leer",
-  abandona: "dejó",
-  relee: "vuelve a leer",
-  resena: "escribió sobre",
-  recomienda: "te recomienda",
+  termina: t("terminó"),
+  empieza: t("empezó"),
+  quiere: t("quiere leer"),
+  abandona: t("dejó"),
+  relee: t("vuelve a leer"),
+  resena: t("escribió sobre"),
+  recomienda: t("te recomienda"),
 };
 
 function pintarActividad() {
   const lista = $("#actividad");
   lista.removeAttribute("aria-busy");
   if (!estado.actividad.length) {
-    lista.replaceChildren(h("li", {}, vacio("Cuando tus amigos empiecen, terminen o reseñen libros, lo verás aquí.")));
+    lista.replaceChildren(h("li", {}, vacio(t("Cuando tus amigos empiecen, terminen o reseñen libros, lo verás aquí."))));
     return;
   }
   // Enseñamos 8 y el resto con "Ver más", para que la página no sea eterna.
   const visibles = estado.actividad.slice(0, estado.cuantos).map(entradaActividad);
   if (estado.actividad.length > estado.cuantos) {
-    visibles.push(h("li", { class: "actividad__mas" }, h("button", { type: "button", class: "boton boton--neutro", text: "Ver más actividad",
+    visibles.push(h("li", { class: "actividad__mas" }, h("button", { type: "button", class: "boton boton--neutro", text: t("Ver más actividad"),
       on: { click: () => { estado.cuantos += 8; pintarActividad(); } } })));
   }
   lista.replaceChildren(...visibles);
@@ -272,7 +273,7 @@ function pintarActividad() {
 function entradaActividad(e) {
   const quien = h("b", { text: e.user.display_name });
   let frase;
-  if (e.kind === "coleccion") frase = [quien, " creó la colección ", h("b", { text: e.detail || "" })];
+  if (e.kind === "coleccion") frase = [quien, ` ${t("creó la colección")} `, h("b", { text: e.detail || "" })];
   else frase = [quien, ` ${VERBOS[e.kind] || ""} `, e.book ? h("button", { type: "button", class: "actividad__libro", data: { libro: e.book.id }, text: e.book.title }) : ""];
 
   const nota_ = e.kind === "termina" && e.rating ? migas(e.rating, { tamano: "11px" }) : null;
@@ -282,12 +283,12 @@ function entradaActividad(e) {
   if (e.kind !== "recomienda") botones.push(botonMeGusta(e));
   if (e.book && !e.my_status) botones.push(botonQuieroLeer(e.book, { clase: "boton boton--suave boton--pequeno" }));
   if (e.book && e.my_status === "quiero_leer" && e.kind === "quiere") {
-    botones.push(h("button", { type: "button", class: "boton boton--suave boton--pequeno", text: "Leerlo juntos",
+    botones.push(h("button", { type: "button", class: "boton boton--suave boton--pequeno", text: t("Leerlo juntos"),
       on: { click: (ev) => empezarRacha(e.user, e.book.id, ev.currentTarget) } }));
   }
 
   return h("li", { class: "actividad__item" },
-    h("button", { type: "button", class: "actividad__avatar", "aria-label": `Perfil de ${e.user.display_name}`, on: { click: () => abrirPerfil(e.user.username) } }, avatar(e.user, "46px")),
+    h("button", { type: "button", class: "actividad__avatar", "aria-label": t("Perfil de {nombre}", { nombre: e.user.display_name }), on: { click: () => abrirPerfil(e.user.username) } }, avatar(e.user, "46px")),
     h("div", { class: "actividad__textos" },
       h("p", { class: "actividad__frase" }, ...frase, nota_ ? " " : null, nota_),
       h("p", { class: "actividad__detalle" }, texto ? h("span", { class: "actividad__cita", text: texto }) : null, texto ? " · " : null, hace(e.created_at)),
@@ -300,7 +301,7 @@ function entradaActividad(e) {
 function botonMeGusta(e) {
   const boton = h("button", { type: "button", class: "boton boton--suave boton--pequeno me-gusta", "aria-pressed": String(e.liked) });
   const pintar = () => {
-    boton.replaceChildren(icono("corazon"), e.likes ? `Me gusta · ${e.likes}` : "Me gusta");
+    boton.replaceChildren(icono("corazon"), e.likes ? `${t("Me gusta")} · ${e.likes}` : t("Me gusta"));
     boton.setAttribute("aria-pressed", String(e.liked));
   };
   boton.addEventListener("click", async () => {
@@ -333,7 +334,7 @@ function pintarCoincides() {
       avatar(amigo, "42px"),
       h("span", { class: "coincide__nombre", text: amigo.display_name }),
       h("b", { class: "coincide__pct", text: `${amigo.affinity} %` }),
-      h("span", { class: "barra-afinidad", vars: { "--ancho": `${amigo.affinity}%` }, title: `${plural(amigo.common, "libro", "libros")} en común` }),
+      h("span", { class: "barra-afinidad", vars: { "--ancho": `${amigo.affinity}%` }, title: t("{libros} en común", { libros: plural(amigo.common, "libro", "libros") }) }),
     ),
   )));
 }
@@ -354,14 +355,14 @@ function pintarPopulares() {
 // Buscar amigos
 // ---------------------------------------------------------------------------
 function buscarAmigos() {
-  const entrada = h("input", { class: "entrada", type: "search", id: "buscar-gente", placeholder: "Nombre o @usuario", autocomplete: "off", minlength: 2 });
+  const entrada = h("input", { class: "entrada", type: "search", id: "buscar-gente", placeholder: t("Nombre o @usuario"), autocomplete: "off", minlength: 2 });
   const resultados = h("ul", { class: "gente", "aria-live": "polite" });
   const dialogo = crearDialogo({
-    titulo: "Buscar amigos",
+    titulo: t("Buscar amigos"),
     cuerpo: [
-      h("label", { class: "solo-lector", for: "buscar-gente", text: "Nombre o usuario" }),
+      h("label", { class: "solo-lector", for: "buscar-gente", text: t("Nombre o usuario") }),
       entrada,
-      h("p", { class: "campo__ayuda", text: "Busca por su nombre de usuario. Nunca enseñamos el correo de nadie." }),
+      h("p", { class: "campo__ayuda", text: t("Busca por su nombre de usuario. Nunca enseñamos el correo de nadie.") }),
       resultados,
     ],
   });
@@ -374,7 +375,7 @@ function buscarAmigos() {
     espera = setTimeout(async () => {
       try {
         const gente = await amigos.buscar(texto);
-        resultados.replaceChildren(...(gente.length ? gente.map((p) => filaPersona(p, dialogo)) : [h("li", { class: "gente__nada", text: "No hay nadie con ese nombre." })]));
+        resultados.replaceChildren(...(gente.length ? gente.map((p) => filaPersona(p, dialogo)) : [h("li", { class: "gente__nada", text: t("No hay nadie con ese nombre.") })]));
       } catch (error) { tratarError(error); }
     }, 300);
   });
@@ -382,18 +383,18 @@ function buscarAmigos() {
 }
 
 function filaPersona(persona, dialogo) {
-  const RELACION = { amigos: "Ya sois amigos", enviada: "Solicitud enviada", recibida: "Aceptar" };
+  const RELACION = { amigos: t("Ya sois amigos"), enviada: t("Solicitud enviada"), recibida: t("Aceptar") };
   let accion;
   if (persona.relation === "amigos" || persona.relation === "enviada") {
     accion = h("span", { class: "gente__estado", text: RELACION[persona.relation] });
   } else {
-    accion = h("button", { type: "button", class: "boton boton--pequeno", text: persona.relation === "recibida" ? "Aceptar" : "Añadir", on: { click: async (ev) => {
+    accion = h("button", { type: "button", class: "boton boton--pequeno", text: persona.relation === "recibida" ? t("Aceptar") : t("Añadir"), on: { click: async (ev) => {
       const boton = ev.currentTarget;
       boton.disabled = true;
       try {
         const respuesta = await amigos.solicitar(persona.username);
-        boton.replaceWith(h("span", { class: "gente__estado", text: respuesta.relation === "amigos" ? "Ya sois amigos" : "Solicitud enviada" }));
-        if (respuesta.relation === "amigos") { cargar(); dialogo.close(); avisar(`${persona.display_name} y tú ya sois amigos.`); }
+        boton.replaceWith(h("span", { class: "gente__estado", text: respuesta.relation === "amigos" ? t("Ya sois amigos") : t("Solicitud enviada") }));
+        if (respuesta.relation === "amigos") { cargar(); dialogo.close(); avisar(t("{nombre} y tú ya sois amigos.", { nombre: persona.display_name })); }
       } catch (error) {
         boton.disabled = false;
         tratarError(error);
@@ -411,8 +412,8 @@ function filaPersona(persona, dialogo) {
 // ---------------------------------------------------------------------------
 async function abrirPerfil(usuario) {
   const cuerpo = h("div", { class: "panel__cuerpo perfil" }, h("div", { class: "esqueleto ficha-cargando" }));
-  const panel = h("dialog", { tabindex: "-1", class: "panel panel--claro", "aria-label": "Perfil" },
-    h("button", { type: "button", class: "panel__cerrar", "aria-label": "Cerrar", on: { click: () => panel.close() } }, icono("cerrar")),
+  const panel = h("dialog", { tabindex: "-1", class: "panel panel--claro", "aria-label": t("Perfil") },
+    h("button", { type: "button", class: "panel__cerrar", "aria-label": t("Cerrar"), on: { click: () => panel.close() } }, icono("cerrar")),
     cuerpo,
   );
   panel.addEventListener("click", (ev) => { if (ev.target === panel) panel.close(); });
@@ -441,33 +442,36 @@ async function abrirPerfil(usuario) {
       ),
     ),
     h("ul", { class: "cifras-fila" },
-      h("li", {}, h("b", { text: p.common ? `${p.affinity} %` : "–" }), h("span", { text: "afinidad" })),
-      h("li", {}, h("b", { text: p.read_this_year }), h("span", { text: `leídos en ${new Date().getFullYear()}` })),
-      h("li", {}, h("b", { text: p.common }), h("span", { text: p.common === 1 ? "libro en común" : "libros en común" })),
+      h("li", {}, h("b", { text: p.common ? `${p.affinity} %` : "–" }), h("span", { text: t("afinidad") })),
+      h("li", {}, h("b", { text: p.read_this_year }), h("span", { text: t("leídos en {anio}", { anio: new Date().getFullYear() }) })),
+      h("li", {}, h("b", { text: p.common }), h("span", { text: p.common === 1 ? t("libro en común") : t("libros en común") })),
     ),
     leyendo ? h("button", { type: "button", class: "perfil__leyendo tarjeta", data: { libro: leyendo.book_id } },
       portada(leyendo),
       h("span", {},
-        h("span", { class: "perfil__antes", text: "Está leyendo" }),
+        h("span", { class: "perfil__antes", text: t("Está leyendo") }),
         h("b", { text: leyendo.title }),
         h("span", { class: "perfil__autor", text: leyendo.authors }),
-        leyendo.pages && leyendo.current_page ? h("span", { class: "perfil__autor", text: `Página ${leyendo.current_page} de ${leyendo.pages}` }) : null,
+        leyendo.pages && leyendo.current_page ? h("span", { class: "perfil__autor", text: t("Página {n} de {total}", { n: leyendo.current_page, total: leyendo.pages }) }) : null,
       ),
     ) : null,
     h("div", { class: "perfil__botones" },
       racha
-        ? h("button", { type: "button", class: "boton boton--suave", text: "Dejar la racha", on: { click: async () => {
-          if (!await confirmar({ titulo: "¿Dejar la racha?", texto: `Se borra vuestra racha de ${plural(racha.days, "día", "días")}.`, si: "Dejarla", peligro: true })) return;
+        ? h("button", { type: "button", class: "boton boton--suave", text: t("Dejar la racha"), on: { click: async () => {
+          if (!await confirmar({ titulo: t("¿Dejar la racha?"), texto: t("Se borra vuestra racha de {dias}.", { dias: plural(racha.days, "día", "días") }), si: t("Dejarla"), peligro: true })) return;
           try { await amigos.dejarRacha(racha.id); panel.close(); cargar(); } catch (error) { tratarError(error); }
         } } })
-        : h("button", { type: "button", class: "boton", text: "Empezar racha", on: { click: (ev) => empezarRacha(p.user, leyendo?.book_id ?? null, ev.currentTarget) } }),
-      h("button", { type: "button", class: "boton boton--neutro", text: "Quitar de amigos", on: { click: async () => {
-        if (!await confirmar({ titulo: `¿Quitar a ${p.user.display_name}?`, texto: "Dejaréis de ver la actividad del otro. Podéis volver a ser amigos cuando queráis.", si: "Quitar", peligro: true })) return;
+        : h("button", { type: "button", class: "boton", text: t("Empezar racha"), on: { click: (ev) => empezarRacha(p.user, leyendo?.book_id ?? null, ev.currentTarget) } }),
+      h("button", { type: "button", class: "boton boton--neutro", text: t("Quitar de amigos"), on: { click: async () => {
+        if (!await confirmar({ titulo: t("¿Quitar a {nombre}?", { nombre: p.user.display_name }), texto: t("Dejaréis de ver la actividad del otro. Podéis volver a ser amigos cuando queráis."), si: t("Quitar"), peligro: true })) return;
         try { await amigos.quitar(p.user.id); panel.close(); cargar(); } catch (error) { tratarError(error); }
       } } }),
     ),
-    estanteria("Leídos", p.read, "Todavía no ha terminado ningún libro."),
-    estanteria("Quiere leer", p.want, "No tiene libros pendientes."),
+    // Si ha puesto su biblioteca en "Solo yo", no enseñamos sus estantes.
+    ...(p.private
+      ? [vacio(t("{nombre} tiene su biblioteca en privado.", { nombre: p.user.display_name }))]
+      : [estanteria(t("Leídos"), p.read, t("Todavía no ha terminado ningún libro.")),
+        estanteria(t("Quiere leer"), p.want, t("No tiene libros pendientes."))]),
   );
 }
 

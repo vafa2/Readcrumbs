@@ -10,6 +10,7 @@ from ..common import CARD_COLUMNS, record_activity
 from ..db import get_conn
 from ..schemas import CollectionIn
 from ..security import current_user
+from ..i18n import t
 
 router = APIRouter(prefix="/api/collections", tags=["colecciones"])
 
@@ -41,7 +42,7 @@ def create_collection(data: CollectionIn, user: dict = Depends(current_user), co
             [user["id"], name],
         ).fetchone()
     except errors.UniqueViolation as exc:
-        raise HTTPException(409, detail="Ya tienes una colección con ese nombre") from exc
+        raise HTTPException(409, detail=t("Ya tienes una colección con ese nombre")) from exc
     record_activity(conn, user["id"], "coleccion", detail=name)
     return {**row, "total": 0, "covers": []}
 
@@ -50,7 +51,7 @@ def _mine(conn: Connection, user_id: int, collection_id: int) -> dict:
     row = conn.execute("SELECT id, name FROM collections WHERE id = %s AND user_id = %s",
                        [collection_id, user_id]).fetchone()
     if row is None:
-        raise HTTPException(404, detail="Esa colección no existe")
+        raise HTTPException(404, detail=t("Esa colección no existe"))
     return row
 
 
@@ -74,7 +75,7 @@ def rename_collection(collection_id: int, data: CollectionIn, user: dict = Depen
         conn.execute("UPDATE collections SET name = %s WHERE id = %s",
                      [" ".join(data.name.split()), collection_id])
     except errors.UniqueViolation as exc:
-        raise HTTPException(409, detail="Ya tienes una colección con ese nombre") from exc
+        raise HTTPException(409, detail=t("Ya tienes una colección con ese nombre")) from exc
     return _mine(conn, user["id"], collection_id)
 
 
@@ -96,7 +97,7 @@ def add_to_collection(collection_id: int, book_id: int, user: dict = Depends(cur
         )
     except errors.ForeignKeyViolation as exc:
         # La clave foránea a user_books salta si el libro no es tuyo.
-        raise HTTPException(404, detail="Ese libro no está en tu biblioteca") from exc
+        raise HTTPException(404, detail=t("Ese libro no está en tu biblioteca")) from exc
 
 
 @router.delete("/{collection_id}/books/{book_id}", status_code=204)

@@ -14,6 +14,7 @@
 import { diario, libros } from "./api.js";
 import { anotar, confirmar } from "./dialogos.js";
 import { iniciar } from "./marco.js";
+import { enIngles, t } from "./i18n.js";
 import {
   $, DIAS, DIAS_CORTOS, MESES, avisar, capitalizar, h, icono, leerFecha, migas, numero, plural, portada, tratarError, vacio,
 } from "./ui.js";
@@ -60,7 +61,7 @@ async function cargar() {
   estado.mes = datos.month;
   estado.hoy = datos.today;
   const [anio, mes] = datos.month.split("-").map(Number);
-  $("#mes").textContent = `${capitalizar(MESES[mes - 1])} de ${anio}`;
+  $("#mes").textContent = (enIngles ? `${capitalizar(MESES[mes - 1])} ${anio}` : `${capitalizar(MESES[mes - 1])} de ${anio}`);
   // No se puede ir a meses que aún no han llegado.
   $("#mes-despues").disabled = datos.month >= datos.today.slice(0, 7);
 
@@ -77,7 +78,7 @@ function pintarDias(dias) {
   const lista = $("#dias");
   lista.removeAttribute("aria-busy");
   if (!dias.length) {
-    lista.replaceChildren(h("li", {}, vacio("Este mes aún no hay nada apuntado. Cuando actualices la página de un libro, escribas una nota o guardes una cita, aparecerá aquí.")));
+    lista.replaceChildren(h("li", {}, vacio(t("Este mes aún no hay nada apuntado. Cuando actualices la página de un libro, escribas una nota o guardes una cita, aparecerá aquí."))));
     return;
   }
   lista.replaceChildren(...dias.map(({ day, items }) => {
@@ -91,41 +92,41 @@ function pintarDias(dias) {
 
 function nombreDelDia(dia) {
   const dias = Math.round((leerFecha(estado.hoy) - leerFecha(dia)) / 86400000);
-  if (dias === 0) return "Hoy";
-  if (dias === 1) return "Ayer";
+  if (dias === 0) return t("Hoy");
+  if (dias === 1) return t("Ayer");
   return capitalizar(DIAS[leerFecha(dia).getDay()]);
 }
 
 function pintarCosa(cosa) {
   if (cosa.type === "reading") return tarjetaLibro(cosa.book, cosa.book.title, [
-    `Leíste ${plural(cosa.pages, "página", "páginas")}`,
-    cosa.from_page !== null && cosa.to_page ? `de la ${cosa.from_page} a la ${cosa.to_page}` : null,
+    t("Leíste {paginas}", { paginas: plural(cosa.pages, "página", "páginas") }),
+    cosa.from_page !== null && cosa.to_page ? t("de la {desde} a la {hasta}", { desde: cosa.from_page, hasta: cosa.to_page }) : null,
     cosa.minutes ? `${cosa.minutes} min` : null,
   ], cosa.notes.map((n) => nota(n)), "lectura");
 
   if (cosa.type === "finished") {
-    const vez = cosa.reading_number > 1 ? `${["", "Primera", "Segunda", "Tercera", "Cuarta"][cosa.reading_number] || `${cosa.reading_number}.ª`} lectura` : null;
-    return tarjetaLibro(cosa.book, `Terminaste ${cosa.book.title}`, [
+    const vez = cosa.reading_number > 1 ? t("Lectura n.º {n}", { n: cosa.reading_number }) : null;
+    return tarjetaLibro(cosa.book, t("Terminaste {titulo}", { titulo: cosa.book.title }), [
       vez,
-      cosa.days ? `en ${plural(cosa.days, "día", "días")}` : null,
-      cosa.rating ? h("span", { class: "dia__nota" }, "tu nota ", migas(cosa.rating, { tamano: "10px" })) : null,
+      cosa.days ? t("en {dias}", { dias: plural(cosa.days, "día", "días") }) : null,
+      cosa.rating ? h("span", { class: "dia__nota" }, `${t("tu nota")} `, migas(cosa.rating, { tamano: "10px" })) : null,
     ], cosa.review ? [h("p", { class: "dia__texto", text: cosa.review })] : [], "terminado");
   }
 
-  if (cosa.type === "started") return tarjetaLibro(cosa.book, `Empezaste ${cosa.book.title}`, [cosa.book.authors], [], "empezado");
+  if (cosa.type === "started") return tarjetaLibro(cosa.book, t("Empezaste {titulo}", { titulo: cosa.book.title }), [cosa.book.authors], [], "empezado");
 
   if (cosa.type === "quote") {
     return h("figure", { class: "cita" },
       h("blockquote", { text: `«${cosa.body}»` }),
       h("figcaption", {},
-        [cosa.book?.title, cosa.page ? `p. ${cosa.page}` : null].filter(Boolean).join(" · ") || "Cita suelta",
-        borrar(cosa.id, "esta cita")),
+        [cosa.book?.title, cosa.page ? `p. ${cosa.page}` : null].filter(Boolean).join(" · ") || t("Cita suelta"),
+        borrar(cosa.id, t("esta cita"))),
     );
   }
 
   // Nota: de un libro o suelta.
   return h("article", { class: "tarjeta dia__suelta" },
-    h("p", { class: "dia__sobre" }, icono("lapiz"), cosa.book ? `Nota sobre ${cosa.book.title}` : "Nota", borrar(cosa.id, "esta nota")),
+    h("p", { class: "dia__sobre" }, icono("lapiz"), cosa.book ? t("Nota sobre {titulo}", { titulo: cosa.book.title }) : t("Nota"), borrar(cosa.id, t("esta nota"))),
     h("p", { class: "dia__texto", text: cosa.body }),
   );
 }
@@ -133,7 +134,7 @@ function pintarCosa(cosa) {
 function tarjetaLibro(libro, titulo, datos, debajo = [], clase = "") {
   const linea = datos.filter(Boolean);
   return h("article", { class: `tarjeta dia__libro${clase ? ` dia__libro--${clase}` : ""}` },
-    h("button", { type: "button", class: "dia__portada", data: { libro: libro.id }, "aria-label": `Ficha de ${libro.title}` }, portada(libro)),
+    h("button", { type: "button", class: "dia__portada", data: { libro: libro.id }, "aria-label": t("Ficha de {titulo}", { titulo: libro.title }) }, portada(libro)),
     h("div", { class: "dia__textos" },
       h("h3", {}, h("button", { type: "button", data: { libro: libro.id }, text: titulo })),
       linea.length ? h("p", { class: "dia__datos" }, ...linea.flatMap((d, i) => (i ? [" · ", d] : [d]))) : null,
@@ -148,11 +149,11 @@ function nota(n) {
 
 // Botón pequeño para borrar una nota o una cita.
 function borrar(id, que) {
-  return h("button", { type: "button", class: "dia__borrar", "aria-label": `Borrar ${que}`, title: `Borrar ${que}`, on: { click: async () => {
-    if (!await confirmar({ titulo: `¿Borrar ${que}?`, texto: "No se puede deshacer.", si: "Borrar", peligro: true })) return;
+  return h("button", { type: "button", class: "dia__borrar", "aria-label": t("Borrar {que}", { que }), title: t("Borrar {que}", { que }), on: { click: async () => {
+    if (!await confirmar({ titulo: t("¿Borrar {que}?", { que }), texto: t("No se puede deshacer."), si: t("Borrar"), peligro: true })) return;
     try {
       await diario.borrar(id);
-      avisar("Borrado.");
+      avisar(t("Borrado."));
       cargar();
       pintarCitas();
     } catch (error) { tratarError(error); }
@@ -177,23 +178,23 @@ function pintarCalendario({ calendar, today, month, stats }) {
     else if (leidos.has(d)) clase += " calendario__leido";
     else clase += futuro ? " miga--vacia calendario__futuro" : " miga--vacia";
     // El día de hoy va dentro de un aro punteado.
-    celdas.push(h("span", { class: `calendario__dia${d === hoy ? " calendario__dia--hoy" : ""}`, title: `${d}${leidos.has(d) ? ": leíste" : ""}` }, h("span", { class: clase })));
+    celdas.push(h("span", { class: `calendario__dia${d === hoy ? " calendario__dia--hoy" : ""}`, title: `${d}${leidos.has(d) ? `: ${t("leíste")}` : ""}` }, h("span", { class: clase })));
   }
   $("#calendario").replaceChildren(...celdas);
-  $("#calendario").setAttribute("aria-label", `Leíste ${plural(leidos.size, "día", "días")} este mes`);
+  $("#calendario").setAttribute("aria-label", t("Leíste {dias} este mes", { dias: plural(leidos.size, "día", "días") }));
   $("#calendario").setAttribute("role", "img");
   const hasta = hoy ?? calendar.days_in_month;
-  $("#calendario-dias").replaceChildren(h("b", { text: leidos.size }), ` de ${plural(hasta, "día", "días")}`);
-  $("#calendario-racha").replaceChildren("Racha: ", h("b", { text: plural(stats.streak, "día", "días") }));
+  $("#calendario-dias").replaceChildren(h("b", { text: leidos.size }), ` ${t("de {dias}", { dias: plural(hasta, "día", "días") })}`);
+  $("#calendario-racha").replaceChildren(`${t("Racha:")} `, h("b", { text: plural(stats.streak, "día", "días") }));
 }
 
 function pintarCifras(cifras, mes) {
   const horas = Math.round(cifras.minutes / 60);
   const dato = (valor, texto) => h("li", {}, h("b", { text: valor }), h("span", { text: texto }));
   $("#cifras-mes").replaceChildren(
-    dato(numero(cifras.pages), `páginas en ${MESES[mes - 1]}`),
-    dato(horas ? `${horas} h` : `${cifras.minutes} min`, "de lectura"),
-    dato(numero(cifras.finished), cifras.finished === 1 ? "libro terminado" : "libros terminados"),
+    dato(numero(cifras.pages), t("páginas en {mes}", { mes: MESES[mes - 1] })),
+    dato(horas ? `${horas} h` : `${cifras.minutes} min`, t("de lectura")),
+    dato(numero(cifras.finished), cifras.finished === 1 ? t("libro terminado") : t("libros terminados")),
     h("li", {}, h("a", { href: "#citas", class: "datos__enlace" }, h("b", { text: numero(cifras.quotes_total) }), h("span", { text: cifras.quotes_total === 1 ? "cita guardada" : "citas guardadas" }))),
   );
 }
@@ -210,9 +211,9 @@ async function pintarCitas() {
     h("figure", { class: "cita" },
       h("blockquote", { text: `«${c.body}»` }),
       h("figcaption", {},
-        c.book ? h("button", { type: "button", data: { libro: c.book.id }, text: c.book.title }) : "Cita suelta",
+        c.book ? h("button", { type: "button", data: { libro: c.book.id }, text: c.book.title }) : t("Cita suelta"),
         c.page ? ` · p. ${c.page}` : "",
-        borrar(c.id, "esta cita"),
+        borrar(c.id, t("esta cita")),
       ),
     ),
   )));

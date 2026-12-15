@@ -5,9 +5,11 @@ Rutas públicas de Inicio con datos de Open Library:
     GET /api/subjects                        las etiquetas (temas reales)
     GET /api/subjects/fantasia/books?order=... los libros de una etiqueta
 
-Los datos llegan de openlibrary.py (que los guarda una hora). Aquí cada
-libro se mete en nuestro catálogo, si no estaba, para que tenga un id
-nuestro: con él se abre la ficha y se guarda en tu biblioteca.
+Los datos llegan de openlibrary.py, que los tiene preparados de antemano
+(y renueva cada hora) junto con sus portadas. Aquí cada libro se mete en
+nuestro catálogo, si no estaba, para que tenga un id nuestro: con él se
+abre la ficha y se guarda en tu biblioteca. Su portada queda como
+/portadas/123-M.jpg (ver covers.py).
 
 El ranking hecho con las notas de Readcrumbs (/api/rankings, en
 catalog.py) sigue ahí para cuando haya muchas cuentas.
@@ -21,6 +23,7 @@ from psycopg import Connection
 from .. import openlibrary
 from ..common import book_cards
 from ..db import get_conn
+from ..i18n import current_language, t, tag_name
 
 router = APIRouter(prefix="/api", tags=["lo más leído"])
 
@@ -34,27 +37,27 @@ UNAVAILABLE = "Open Library no responde ahora mismo. Vuelve a probar en un rato.
 def trending(period: Period = "semana", limit: int = Query(10, ge=1, le=20), conn: Connection = Depends(get_conn)):
     """Lo más leído ahora en Open Library: hoy, esta semana, este mes, este año o siempre."""
     try:
-        works = openlibrary.trending(period)
+        works = openlibrary.trending(period, lang=current_language())
     except openlibrary.OpenLibraryError:
-        raise HTTPException(503, detail=UNAVAILABLE)
+        raise HTTPException(503, detail=t(UNAVAILABLE))
     return {"period": period, "source": "Open Library", "items": _with_our_books(conn, works[:limit])}
 
 
 @router.get("/subjects")
 def list_tags():
-    """Las etiquetas de Inicio: temas reales de Open Library, con su nombre en español."""
-    return [{"slug": slug, "name": name} for slug, name, _query, _genre in openlibrary.TAGS]
+    """Las etiquetas de Inicio: temas reales de Open Library, con su nombre en tu idioma."""
+    return [{"slug": slug, "name": tag_name(slug, name)} for slug, name, _query, _genre in openlibrary.TAGS]
 
 
 @router.get("/subjects/{slug}/books")
 def tag_books(slug: str, order: Order = "leidos", limit: int = Query(12, ge=1, le=20), conn: Connection = Depends(get_conn)):
     """Los libros de una etiqueta: los más leídos ahora o los mejor valorados."""
     if slug not in openlibrary.TAGS_BY_SLUG:
-        raise HTTPException(404, detail="Esa etiqueta no existe")
+        raise HTTPException(404, detail=t("Esa etiqueta no existe"))
     try:
-        works = openlibrary.tag_books(slug, order, limit)
+        works = openlibrary.tag_books(slug, order, limit, lang=current_language())
     except openlibrary.OpenLibraryError:
-        raise HTTPException(503, detail=UNAVAILABLE)
+        raise HTTPException(503, detail=t(UNAVAILABLE))
     return {"tag": slug, "order": order, "items": _with_our_books(conn, works)}
 
 
@@ -90,18 +93,25 @@ def save_works(conn: Connection, works: list[dict]) -> dict[str, int]:
     keys = [w["ol_key"] for w in works]
     ids = {r["ol_key"]: r["id"] for r in conn.execute(
         "SELECT id, ol_key FROM books WHERE ol_key = ANY(%s)", [keys]).fetchall()}
+    # Con la app en inglés, el título que llega es el de una edición en
+    # inglés: lo guardamos aparte (title_en) para no pisar el español.
+    english = current_language() == "en"
 
     for work in works:
         if work["ol_key"] in ids:
+            if english:
+                conn.execute("UPDATE books SET title_en = %s WHERE ol_key = %s AND title_en IS NULL",
+                             [work["title"], work["ol_key"]])
             continue
         # ON CONFLICT ... DO NOTHING: si otra visita lo ha creado justo a la
         # vez (el índice único de ol_key salta), no damos error.
         row = conn.execute(
-            """INSERT INTO books (title, published_year, pages, cover_url, ol_key, genre)
-               VALUES (%s, %s, %s, %s, %s, %s)
+            """INSERT INTO books (title, title_en, published_year, pages, cover_url, ol_key, genre)
+               VALUES (%s, %s, %s, %s, %s, %s, %s)
                ON CONFLICT (ol_key) WHERE ol_key IS NOT NULL DO NOTHING
                RETURNING id""",
-            [work["title"], work["published_year"], work["pages"], work["cover_url"], work["ol_key"], work["genre"]],
+            [work["title"], work["title"] if english else None, work["published_year"], work["pages"],
+             work["cover_url"], work["ol_key"], work["genre"]],
         ).fetchone()
         if row is None:          # lo creó otra visita: lo buscamos
             ids[work["ol_key"]] = conn.execute("SELECT id FROM books WHERE ol_key = %s", [work["ol_key"]]).fetchone()["id"]

@@ -53,10 +53,27 @@ class DeleteAccountIn(BaseModel):
     password: str
 
 
+Language = Literal["es", "en"]
+
+
 class MeUpdate(BaseModel):
-    """Lo que puedes cambiar de tu cuenta sin contraseña."""
+    """
+    Lo que puedes cambiar de tu cuenta sin contraseña (desde Ajustes).
+    Todo es opcional: solo se cambia lo que llega.
+    """
     display_name: str | None = Field(default=None, min_length=1, max_length=60)
+    username: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9_.]{3,30}$")
     time_zone: TimeZone | None = None
+    language: Language | None = None
+    library_visibility: Literal["amigos", "yo"] | None = None
+    show_reading: bool | None = None
+    discoverable: bool | None = None
+
+
+class PasswordChange(BaseModel):
+    """Para cambiar la contraseña hay que escribir la actual."""
+    current_password: str = Field(min_length=1, max_length=200)
+    new_password: str = Field(min_length=8, max_length=200)
 
 
 class UserOut(BaseModel):
@@ -67,6 +84,10 @@ class UserOut(BaseModel):
     display_name: str
     time_zone: str
     created_at: datetime
+    language: Language = "es"
+    library_visibility: str = "amigos"
+    show_reading: bool = True
+    discoverable: bool = True
 
 
 # ---------------------------------------------------------------------------
@@ -137,6 +158,7 @@ class LibraryEntry(BaseModel):
     review: str | None
     review_spoiler: bool | None
     times_read_before: int
+    title_en: str | None = None             # título en inglés, si lo hay
 
 
 # ---------------------------------------------------------------------------

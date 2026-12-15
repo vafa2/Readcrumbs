@@ -37,6 +37,7 @@ html { scrollbar-gutter: stable; }
    largo de "Crear cuenta" subiría y las pestañas cambiarían de sitio). */
 .acceso__hoja { display: flex; flex-direction: column; justify-content: flex-start; width: 100%; max-width: 30rem; margin-inline: auto; padding: clamp(56px, 16vh, 150px) 24px 56px; }
 .acceso__marca-movil { display: none; }
+.acceso__idioma { margin-top: auto; padding-top: 40px; }
 
 /* Pestañas: dos palabras; la activa con una línea color corteza debajo. */
 .pestanas { display: flex; gap: 28px; margin-bottom: 34px; border-bottom: 1px solid var(--linea); }
@@ -52,11 +53,6 @@ html { scrollbar-gutter: stable; }
 .formulario__legal { font-size: 14px; color: var(--gris); }
 .opcional { font-weight: 400; color: var(--gris); }
 
-/* Campo de contraseña con el botón "Mostrar" dentro. */
-.clave { position: relative; }
-.clave .entrada { padding-right: 5.5rem; }
-.clave__ver { position: absolute; top: 50%; right: 8px; translate: 0 -50%; min-height: 34px; padding: 0 12px; border-radius: 10px; color: var(--gris); font-weight: 600; font-size: 14px; }
-.clave__ver:hover { color: var(--tinta); background: var(--papel-2); }
 
 /* Móvil y tableta en vertical: sin panel. */
 @media (max-width: 860px) {

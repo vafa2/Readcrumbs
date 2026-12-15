@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ajustes · Readcrumbs</title>
+  <meta name="description" content="Tu cuenta, tu privacidad, el idioma y el aspecto de Readcrumbs.">
+  <!-- noindex: es una página personal, no tiene sentido en Google. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f5f7f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101715" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+  <link rel="manifest" href="/assets/site.webmanifest">
+
+  <!-- Las dos letras que se ven nada más entrar: las pedimos cuanto antes. -->
+  <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- tema.js va sin "defer": decide claro u oscuro antes de pintar nada. -->
+  <script src="/assets/js/tema.js"></script>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/ajustes.css">
+  <!-- type="module" permite usar import/export entre archivos JS y hace
+       que el script espere a que el HTML esté cargado. -->
+  <script type="module" src="/assets/js/ajustes.js"></script>
+</head><body>
+  <a data-t class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- La cabecera: el logo está aquí; la cápsula de secciones, "Buscar
+       libro" y tu menú los añade marco.js. -->
+  <header class="cab">
+    <div class="cab__fila">
+      <a data-t-attr="aria-label" class="marca" href="/" aria-label="Readcrumbs, inicio">
+        <svg class="marca__migas" viewBox="0 0 100 90" aria-hidden="true"><polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/><polygon points="38,52 47,46 55,51 53,60 43,62"/><polygon points="62,36 69,32 75,37 72,44 64,43"/><polygon points="82,22 87,19 92,24 88,29 82,27"/></svg>
+        <span class="marca__nombre">readcrumbs</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="contenido" class="pagina ajustes">
+    <h1 data-t class="titular ajustes__titular">Ajustes</h1>
+
+    <div class="ajustes__rejilla">
+      <!-- Índice de la izquierda (en el móvil, una fila que se desliza).
+           ajustes.js marca la sección que estás viendo. -->
+      <nav data-t-attr="aria-label" class="ajustes__indice" aria-label="Secciones de ajustes" id="indice">
+        <a data-t href="#cuenta" data-icono="persona">Cuenta</a>
+        <a data-t href="#privacidad" data-icono="candado">Privacidad</a>
+        <a data-t href="#idioma" data-icono="globo">Idioma</a>
+        <a data-t href="#apariencia" data-icono="contraste">Apariencia</a>
+        <a data-t href="#datos" data-icono="descargar">Tus datos</a>
+      </nav>
+
+      <div class="ajustes__secciones">
+        <!-- ============ CUENTA ============ -->
+        <section class="ajuste" id="cuenta" aria-labelledby="cuenta-titulo">
+          <h2 data-t id="cuenta-titulo">Cuenta</h2>
+          <p data-t class="ajuste__ayuda">Cómo te ven los demás y cómo entras en Readcrumbs.</p>
+
+          <form class="ajuste__bloque" id="form-perfil" novalidate>
+            <div class="ajustes__quien">
+              <span id="mi-avatar"></span>
+              <div>
+                <b id="mi-nombre"></b>
+                <span class="campo__ayuda" id="mi-correo"></span>
+              </div>
+            </div>
+            <div class="ajustes__fila">
+              <div class="campo">
+                <label data-t for="nombre">Nombre</label>
+                <input class="entrada" id="nombre" name="display_name" maxlength="60" autocomplete="name" required aria-describedby="nombre-ayuda nombre-error">
+                <p data-t class="campo__ayuda" id="nombre-ayuda">Es lo que ven tus amigos.</p>
+                <p class="error-campo" id="nombre-error"></p>
+              </div>
+              <div class="campo">
+                <label data-t for="usuario">Nombre de usuario</label>
+                <div class="ajustes__usuario">
+                  <span class="ajustes__arroba" aria-hidden="true">@</span>
+                  <input class="entrada" id="usuario" name="username" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="usuario-ayuda usuario-estado usuario-error">
+                  <span class="ajustes__libre" id="usuario-estado" aria-live="polite"></span>
+                </div>
+                <p data-t class="campo__ayuda" id="usuario-ayuda">Con él te encuentran tus amigos, y también sirve para entrar. De 3 a 30 letras, números, puntos o guiones bajos.</p>
+                <p class="error-campo" id="usuario-error"></p>
+              </div>
+            </div>
+            <p class="aviso" role="alert" id="perfil-aviso"></p>
+            <div class="ajustes__acciones">
+              <button data-t class="boton" type="submit" id="perfil-guardar">Guardar cambios</button>
+              <button data-t class="boton boton--suave" type="button" id="perfil-deshacer" hidden>Deshacer</button>
+            </div>
+          </form>
+
+          <form class="ajuste__bloque" id="form-clave" novalidate>
+            <h3 data-t>Contraseña</h3>
+            <p data-t class="ajuste__ayuda">Para cambiarla, primero escribe la que usas ahora. Se cerrará la sesión en tus otros dispositivos.</p>
+            <div class="ajustes__fila ajustes__fila--tres">
+              <div class="campo">
+                <label data-t for="clave-actual">Contraseña actual</label>
+                <div class="clave">
+                  <input class="entrada" id="clave-actual" type="password" autocomplete="current-password" required aria-describedby="clave-actual-error">
+                  <button data-t type="button" class="clave__ver" aria-controls="clave-actual" aria-pressed="false">Mostrar</button>
+                </div>
+                <p class="error-campo" id="clave-actual-error"></p>
+              </div>
+              <div class="campo">
+                <label data-t for="clave-nueva">Contraseña nueva</label>
+                <input class="entrada" id="clave-nueva" type="password" autocomplete="new-password" minlength="8" required aria-describedby="clave-nueva-ayuda clave-nueva-error">
+                <p data-t class="campo__ayuda" id="clave-nueva-ayuda">Al menos 8 caracteres.</p>
+                <p class="error-campo" id="clave-nueva-error"></p>
+              </div>
+              <div class="campo">
+                <label data-t for="clave-repite">Repite la nueva</label>
+                <input class="entrada" id="clave-repite" type="password" autocomplete="new-password" required aria-describedby="clave-repite-error">
+                <p class="error-campo" id="clave-repite-error"></p>
+              </div>
+            </div>
+            <p class="aviso" role="alert" id="clave-aviso"></p>
+            <div class="ajustes__acciones">
+              <button data-t class="boton" type="submit" id="clave-guardar">Cambiar contraseña</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ============ PRIVACIDAD ============ -->
+        <section class="ajuste" id="privacidad" aria-labelledby="privacidad-titulo">
+          <h2 data-t id="privacidad-titulo">Privacidad</h2>
+          <p data-t class="ajuste__ayuda">Tú decides quién ve lo que lees. Los cambios se guardan solos.</p>
+
+          <div class="ajuste__bloque">
+            <h3 data-t id="visibilidad-titulo">¿Quién puede ver tu biblioteca?</h3>
+            <div class="segmentos ajustes__segmentos" role="group" aria-labelledby="visibilidad-titulo" id="visibilidad">
+              <button data-t type="button" data-valor="amigos" aria-pressed="false">Solo amigos</button>
+              <button data-t type="button" data-valor="yo" aria-pressed="false">Solo yo</button>
+            </div>
+            <p class="campo__ayuda" id="visibilidad-ayuda"></p>
+          </div>
+
+          <div class="ajuste__bloque">
+            <label class="opcion" for="ver-leyendo">
+              <span><b data-t>Enseñar lo que estoy leyendo</b><small data-t>Tus amigos lo ven en Inicio y en Amigos.</small></span>
+              <input type="checkbox" role="switch" class="interruptor" id="ver-leyendo">
+            </label>
+            <label class="opcion" for="encontrable">
+              <span><b data-t>Dejar que me encuentren por mi usuario</b><small data-t>Si lo apagas, nadie te encuentra al buscar: solo tú puedes mandar solicitudes.</small></span>
+              <input type="checkbox" role="switch" class="interruptor" id="encontrable">
+            </label>
+          </div>
+          <p data-t class="campo__ayuda">Más detalles en la <a data-t class="enlace" href="/privacidad">página de privacidad</a>.</p>
+        </section>
+
+        <!-- ============ IDIOMA ============ -->
+        <section class="ajuste" id="idioma" aria-labelledby="idioma-titulo">
+          <h2 data-t id="idioma-titulo">Idioma</h2>
+          <p data-t class="ajuste__ayuda">Elige en qué idioma quieres usar Readcrumbs.</p>
+
+          <div class="ajuste__bloque">
+            <div class="campo ajustes__idioma">
+              <label data-t for="selector-idioma">Idioma de la app</label>
+              <select class="entrada" id="selector-idioma"></select>
+              <p data-t class="campo__ayuda">Más idiomas, más adelante.</p>
+            </div>
+          </div>
+
+          <div class="ajuste__bloque">
+            <h3 data-t>Qué cambia al elegir otro idioma</h3>
+            <div class="ajustes__ejemplos">
+              <div><b data-t>La app entera</b><span data-t>Menús, botones, avisos y fechas.</span></div>
+              <div><b data-t>Los libros</b><span data-t>Los títulos salen en tu idioma cuando hay una edición en él. Las sinopsis vienen de Open Library tal cual.</span></div>
+              <div><b data-t>Las reseñas</b><span data-t>Se leen como las escribió cada uno, pero primero salen las de tu idioma.</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ APARIENCIA ============ -->
+        <section class="ajuste" id="apariencia" aria-labelledby="apariencia-titulo">
+          <h2 data-t id="apariencia-titulo">Apariencia</h2>
+          <p data-t class="ajuste__ayuda">Por defecto sigue el modo de tu dispositivo.</p>
+          <div class="ajuste__bloque">
+            <div class="segmentos ajustes__segmentos" role="group" aria-labelledby="apariencia-titulo" id="temas">
+              <button data-t type="button" data-valor="auto" aria-pressed="false">Automático</button>
+              <button data-t type="button" data-valor="claro" aria-pressed="false">Claro</button>
+              <button data-t type="button" data-valor="oscuro" aria-pressed="false">Oscuro</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ TUS DATOS ============ -->
+        <section class="ajuste" id="datos" aria-labelledby="datos-titulo">
+          <h2 data-t id="datos-titulo">Tus datos</h2>
+          <p data-t class="ajuste__ayuda">Todo lo que has guardado es tuyo: te lo puedes llevar cuando quieras.</p>
+          <div class="ajuste__bloque">
+            <a data-t class="boton boton--suave" href="/api/auth/export" download id="descargar-datos">Descargar mis datos</a>
+          </div>
+          <div class="ajustes__peligro">
+            <div>
+              <b data-t>Borrar mi cuenta</b>
+              <small data-t>Se borran tu biblioteca, tu diario, tus reseñas y tus rachas. No se puede deshacer.</small>
+            </div>
+            <button data-t type="button" class="boton boton--neutro ajustes__borrar" id="borrar-cuenta">Borrar cuenta</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p data-t>Readcrumbs · gratis, sin anuncios. Los datos de los libros vienen de <a href="https://openlibrary.org" rel="noopener">Open Library</a>.</p>
+      <p><a data-t href="/sobre">Sobre Readcrumbs</a> · <a data-t href="/privacidad">Privacidad</a> · <a data-t href="/descargar">App para Windows</a></p>
+    </div>
+  </footer>
+</body>
+</html>

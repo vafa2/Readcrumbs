@@ -52,9 +52,9 @@ if (app.isPackaged && !ORIGEN.startsWith("https://")) {
   throw new Error(`La dirección del servidor tiene que empezar por https:// (ahora es ${ORIGEN})`);
 }
 
-// Páginas que se abren dentro de la ventana: las cinco pestañas y la de
-// entrar. El resto va al navegador.
-const PAGINAS_DE_LA_APP = new Set(["/", "/para-ti", "/amigos", "/biblioteca", "/diario", "/entrar"]);
+// Páginas que se abren dentro de la ventana: las cinco pestañas, Ajustes y
+// la de entrar. El resto (también "Sobre Readcrumbs") va al navegador.
+const PAGINAS_DE_LA_APP = new Set(["/", "/para-ti", "/amigos", "/biblioteca", "/diario", "/ajustes", "/entrar"]);
 const PAGINA_INICIAL = "/biblioteca";
 
 // Una "marca" que se añade a la identificación del navegador (User-Agent).

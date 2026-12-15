@@ -7,25 +7,34 @@ El backend vive en `backend/app/`. Es un programa de Python que se queda escucha
 | Fichero | Qué hace |
 |---|---|
 | `main.py` | Crea la app, conecta las rutas, añade las cabeceras de seguridad y la protección CSRF, y muestra la página 404. |
+| `i18n.py` | El idioma de cada petición (inglés o español) y los textos en inglés de los mensajes, géneros, ánimos y etiquetas. |
 | `config.py` | Lee la configuración de las variables de entorno (`.env`). |
 | `db.py` | Abre una conexión a Postgres por cada petición, crea las tablas al arrancar y aplica las migraciones que falten. |
 | `schemas.py` | Define con Pydantic la forma de los datos que entran y salen. |
 | `security.py` | Contraseñas (Argon2), sesiones y cookies. `current_user` exige sesión; `optional_user` la usa si la hay. |
 | `ratelimit.py` | Límite de intentos de login fallidos. |
-| `openlibrary.py` | Pide a Open Library lo más leído y los libros de cada etiqueta, con títulos en español cuando hay edición en español, y guarda las respuestas (en memoria y en la tabla `open_library_cache`). |
+| `openlibrary.py` | Pide a Open Library lo más leído y los libros de cada etiqueta, con títulos en tu idioma cuando hay edición en ese idioma, y guarda las respuestas (en memoria y en la tabla `open_library_cache`). Un hilo, el "preparador", las tiene listas de antemano con sus portadas. |
+| `covers.py` | Las portadas: las descarga de Open Library una sola vez, las guarda en la tabla `covers` y las tiene en memoria para servirlas al momento. |
 | `common.py` | Piezas que usan varias rutas: "hoy" en tu zona horaria, quiénes son tus amigos, la afinidad, las rachas y apuntar la actividad. |
-| `routes/auth.py` | `/api/auth/...`: registro, entrar, salir, "quién soy", exportar y borrar la cuenta. |
+| `routes/auth.py` | `/api/auth/...`: registro, entrar, salir, "quién soy", cambiar tus ajustes (`PATCH /me`), comprobar si un nombre de usuario está libre, cambiar la contraseña, exportar y borrar la cuenta. |
 | `routes/books.py` | `/api/books`: tu biblioteca. Añadir, cambiar estado y nota, apuntar por qué página vas, releer, reseñas. |
 | `routes/trending.py` | Lo público de Inicio: `/api/trending` (lo más leído ahora) y `/api/subjects` (las etiquetas y sus libros). Mete en el catálogo los libros que llegan para que tengan ficha. |
+| `routes/covers.py` | `/portadas/123-M.jpg`: la portada 123 de Open Library, servida por nosotros y guardada un año en el navegador. |
 | `routes/catalog.py` | Lo público: el ranking con nuestras notas, los géneros, los ánimos y la ficha de cualquier libro. |
 | `routes/foryou.py` | "Para ti": la apuesta del día, libros según tu ánimo, "porque te gustó..." y "No me interesa". |
 | `routes/friends.py` | Amigos: solicitudes, perfiles, buscar personas, rachas, actividad, "me gusta" y recomendaciones. |
 | `routes/journal.py` | `/api/journal`: el diario de cada mes y tus citas. |
 | `routes/stats.py` | Las cifras: resumen de la biblioteca, el reto anual y "Tu año en migas". |
 | `routes/collections.py` | `/api/collections`: crear, renombrar y borrar colecciones y meter o sacar libros. |
-| `routes/site.py` | Las páginas HTML, `robots.txt`, `sitemap.xml` y `/descargar`. |
+| `routes/site.py` | Las páginas HTML (en `/` la portada si no hay sesión e Inicio si la hay; `/sobre` y `/ajustes`), `robots.txt`, `sitemap.xml` y `/descargar`. |
 
 Todas las rutas aparecen, con sus datos de entrada y salida, en http://localhost:8000/docs.
+
+## Dos idiomas en el backend
+
+La web manda en cada petición la cabecera `X-Idioma: en` o `es` (y, si no, vale la cookie `readcrumbs_idioma`). Un *middleware* de `main.py` la lee y la guarda en una `ContextVar` de `i18n.py`: una variable que vale distinto en cada petición, aunque se atiendan varias a la vez.
+
+Los mensajes se escriben en español dentro de `t()`: `t("Ese libro no está en tu biblioteca")`. Si la petición es en inglés, `t()` busca la frase en el diccionario `EN`; si no la encuentra, deja el español. Los géneros, ánimos y etiquetas se traducen por su *slug* con `genre_name()`, `mood_name()` y `tag_name()`.
 
 ## Anatomía de una ruta
 
@@ -51,11 +60,23 @@ Mientras Readcrumbs tenga pocas cuentas, un ranking con nuestras notas saldría 
 2. Si es más antigua, se usa igualmente y en otro hilo (`threading.Thread`) se pide una nueva para la próxima visita. Así la página nunca espera, y si Open Library se cae seguimos enseñando la última lista.
 3. Solo si no hay ninguna copia se espera a Open Library.
 
+Además, al arrancar el servidor, `start_preparing()` lanza el **preparador**: un hilo que cada 10 minutos renueva las listas de más de una hora (las 29 de Inicio, en español y en inglés) y descarga las portadas que falten. Como nadie le espera, puede tener paciencia: Open Library a veces tarda 15 segundos en dar la lista del año. Gracias a él, el caso 3 casi nunca pasa y las listas salen al momento.
+
+"Siempre" no usa `trending/forever.json`, que en Open Library falla a menudo (contesta con un error 500). En su lugar pide los libros que más gente ha marcado como leídos (`sort=already_read`), que es justo "lo más leído de siempre".
+
 Las etiquetas (`TAGS`) son temas reales de Open Library (`subject_key:fantasy`, `subject_key:horror`...) con su nombre en español. "Más leídos" ordena por la actividad de las últimas 24 horas y "Mejor valorados" por nota, pero solo entre libros con al menos 25 notas, por la misma razón que existe la media bayesiana de abajo.
 
 Cuando hay una edición en español, se usa su título ("Hábitos atómicos" en vez de "Atomic Habits"), salvo que parezca otro libro: una guía o un resumen, un título de longitud muy distinta o con otros números.
 
 El ranking con las notas de Readcrumbs sigue en `catalog.py` (`/api/rankings`): el día que haya muchas cuentas, basta con que `inicio.js` vuelva a pedir esa ruta.
+
+## Portadas al momento
+
+Cuando un navegador pide una portada a Open Library (`covers.openlibrary.org/b/id/123-M.jpg`), Open Library no la envía: le redirige a archive.org, que la saca de dentro de un `.zip`. Son dos o tres viajes y a veces varios segundos con un hueco en su sitio.
+
+Por eso las portadas pasan por nuestro servidor (`covers.py` y `routes/covers.py`). La primera vez que alguien necesita una, el servidor la descarga de Open Library y la guarda en la tabla `covers`. A partir de ahí sale de la memoria del servidor o de la base de datos, en milisegundos. El preparador descarga por adelantado las de Inicio y las de los libros que tenéis en vuestras bibliotecas, así que casi nunca hay que esperar a Open Library.
+
+La respuesta lleva `Cache-Control: public, max-age=31536000, immutable`: el navegador la guarda un año y no vuelve a preguntar, porque el número de una portada de Open Library siempre es la misma imagen. Las portadas que nadie ha visto en 60 días y que no están en ninguna biblioteca se borran solas, para no llenar la base de datos gratuita de Neon; si alguien vuelve a necesitarlas, se descargan otra vez.
 
 ## Tres cálculos que merece la pena leer
 

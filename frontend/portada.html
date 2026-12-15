@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Readcrumbs · Cada libro que lees deja un rastro</title>
+  <meta name="description" content="Apunta lo que lees, ordena tu biblioteca en estanterías y lee al ritmo de tus amigos. Gratis y sin anuncios, en el navegador y en Windows.">
+  <!-- La dirección "oficial" de esta página; evita que Google la vea duplicada. -->
+  <link rel="canonical" href="%SITE_URL%/">
+
+  <!-- Open Graph: la tarjeta que aparece al compartir el enlace (WhatsApp, redes...). -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Readcrumbs">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="Readcrumbs · Cada libro que lees deja un rastro">
+  <meta property="og:description" content="Los libros que más se leen esta semana, tu biblioteca en estanterías y rachas de lectura con tus amigos.">
+  <meta property="og:url" content="%SITE_URL%/">
+  <meta property="og:image" content="%SITE_URL%/assets/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="La palabra readcrumbs junto a un rastro de migas color corteza de pan.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Datos estructurados (JSON-LD): le explican a Google qué es esta web.
+       No es código que se ejecute, solo información. -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Readcrumbs",
+      "url": "%SITE_URL%/",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web, Windows",
+      "inLanguage": "es",
+      "description": "Cuaderno de lecturas con los libros más leídos del momento, biblioteca en estanterías, diario de lectura, reto anual y rachas con amigos.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+    }
+  </script>
+  <meta name="theme-color" content="#f5f7f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101715" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+  <link rel="manifest" href="/assets/site.webmanifest">
+
+  <!-- Las dos letras que se ven nada más entrar: las pedimos cuanto antes. -->
+  <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- tema.js va sin "defer": decide claro u oscuro antes de pintar nada. -->
+  <script src="/assets/js/tema.js"></script>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/portada.css">
+  <!-- type="module" permite usar import/export entre archivos JS y hace
+       que el script espere a que el HTML esté cargado. -->
+  <script type="module" src="/assets/js/portada.js"></script>
+  <script type="module" src="/assets/js/pie.js"></script>
+</head><body class="pagina-portada">
+  <a data-t class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- La cabecera es la misma de la app (marco.js la completa):
+         - sin sesión: enlaces a las secciones de esta página, Entrar y Crear cuenta;
+         - con sesión (/sobre): las secciones de la app y tu menú. -->
+  <header class="cab">
+    <div class="cab__fila">
+      <a data-t-attr="aria-label" class="marca" href="/" aria-label="Readcrumbs, inicio">
+        <svg class="marca__migas" viewBox="0 0 100 90" aria-hidden="true"><polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/><polygon points="38,52 47,46 55,51 53,60 43,62"/><polygon points="62,36 69,32 75,37 72,44 64,43"/><polygon points="82,22 87,19 92,24 88,29 82,27"/></svg>
+        <span class="marca__nombre">readcrumbs</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <!-- ============ HÉROE ============ -->
+    <section class="po-heroe">
+      <div class="po-rastro" aria-hidden="true">
+        <span class="miga po-m1"></span><span class="miga po-m2"></span><span class="miga po-m3"></span><span class="miga po-m4"></span>
+      </div>
+      <div class="po-ancho po-heroe__textos">
+        <p data-t class="po-sobre solo-sesion"><span class="miga"></span>Sobre Readcrumbs</p>
+        <h1 data-t>Cada libro que lees deja un rastro</h1>
+        <p data-t class="po-sub">Apunta lo que lees, ordena tu biblioteca en estanterías y lee al ritmo de tus amigos. Gratis y sin anuncios.</p>
+        <div class="po-acciones">
+          <a data-t class="boton boton--grande po-acento solo-visita" href="/entrar#crear">Crear cuenta gratis</a>
+          <a data-t class="boton boton--grande po-acento solo-sesion" href="/biblioteca">Volver a tu biblioteca</a>
+          <a data-t class="boton boton--grande boton--neutro" href="#descargar"><span class="po-win" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Descargar para Windows</a>
+        </div>
+        <p data-t class="po-nota solo-visita">¿Ya tienes cuenta? <a data-t href="/entrar">Entra</a> · También funciona en el navegador · iPhone y Android <span data-t class="po-pronto">muy pronto</span></p>
+        <p data-t class="po-nota solo-sesion">Estás viendo la presentación de Readcrumbs. Tu biblioteca sigue donde la dejaste.</p>
+      </div>
+
+      <!-- Capturas de la app. portada.js pone cada imagen en tu idioma y en
+           modo claro u oscuro (data-captura dice cuál es). -->
+      <div class="po-escaparate">
+        <div class="po-ventana">
+          <div class="po-ventana__barra" aria-hidden="true"><i></i><i></i><i></i><span id="po-url"></span></div>
+          <img data-t-attr="alt" data-captura="web-biblioteca" alt="La biblioteca de Readcrumbs en el ordenador" width="1440" height="900">
+        </div>
+        <div class="po-tel po-tel--heroe"><img data-t-attr="alt" data-captura="movil-inicio" alt="Readcrumbs en el móvil" width="390" height="844"></div>
+      </div>
+    </section>
+
+    <!-- ============ LO QUE SE ESTÁ LEYENDO ============ -->
+    <section class="po-leyendo po-ancho" aria-labelledby="po-leyendo-titulo">
+      <div class="po-leyendo__cab">
+        <h2 data-t id="po-leyendo-titulo">Lo más leído esta semana</h2>
+        <span data-t>Con datos de Open Library, se actualiza cada hora</span>
+      </div>
+      <!-- Aquí portada.js pone una estantería con los libros de /api/trending. -->
+      <div class="po-estante" id="po-estante" aria-busy="true"></div>
+    </section>
+
+    <!-- ============ FUNCIONES ============ -->
+    <section class="po-seccion po-ancho" id="funciones">
+      <div class="po-titulo">
+        <h2 data-t>Todo lo que lees, en un solo sitio</h2>
+        <p data-t>Readcrumbs nace de una idea sencilla: que llevar la cuenta de tus libros sea tan agradable como leerlos.</p>
+      </div>
+
+      <article class="po-funcion">
+        <div class="po-funcion__texto">
+          <p data-t class="po-etiqueta"><span class="miga"></span>Inicio</p>
+          <h3 data-t>Mira qué se está leyendo de verdad</h3>
+          <p data-t>Las listas salen de lo que lee la gente ahora mismo, no de lo que alguien quiere venderte. Hoy, esta semana, este año o de siempre.</p>
+          <ul>
+            <li data-t><span class="miga"></span>Explora por temas, de fantasía a poesía</li>
+            <li data-t><span class="miga"></span>Más leídos o mejor valorados</li>
+          </ul>
+        </div>
+        <div class="po-panel po-panel--verde">
+          <span class="miga po-deco po-deco--1" aria-hidden="true"></span>
+          <div class="po-tel"><img data-captura="movil-inicio" alt="" loading="lazy" width="390" height="844"></div>
+        </div>
+      </article>
+
+      <article class="po-funcion">
+        <div class="po-funcion__texto">
+          <p data-t class="po-etiqueta"><span class="miga"></span>Biblioteca</p>
+          <h3 data-t>Tu biblioteca, colocada en estanterías</h3>
+          <p data-t>Quiero leer, leyendo, leídos y abandonados, cada uno en su estante. Apunta la página por la que vas y Readcrumbs te dice cuánto te queda.</p>
+          <ul>
+            <li data-t><span class="miga"></span>Un reto anual que se llena de migas</li>
+            <li data-t><span class="miga"></span>Colecciones para agrupar como quieras</li>
+          </ul>
+        </div>
+        <div class="po-panel po-panel--beige po-panel--dos">
+          <span class="miga po-deco po-deco--2" aria-hidden="true"></span>
+          <div class="po-tel"><img data-captura="movil-biblioteca" alt="" loading="lazy" width="390" height="844"></div>
+          <div class="po-tel po-tel--detras"><img data-captura="movil-ficha" alt="" loading="lazy" width="390" height="844"></div>
+        </div>
+      </article>
+
+      <article class="po-funcion">
+        <div class="po-funcion__texto">
+          <p data-t class="po-etiqueta"><span class="miga"></span>Amigos</p>
+          <h3 data-t>Lee al ritmo de tus amigos</h3>
+          <p data-t>Empieza una racha con alguien: cada día que leéis los dos suma una miga. Si tu amigo ya ha leído hoy, Readcrumbs te recuerda que te toca a ti.</p>
+          <ul>
+            <li data-t><span class="miga"></span>Mira qué está leyendo cada uno</li>
+            <li data-t><span class="miga"></span>Recomienda un libro con una frase</li>
+          </ul>
+        </div>
+        <div class="po-panel po-panel--claro">
+          <span class="miga po-deco po-deco--3" aria-hidden="true"></span>
+          <div class="po-tel"><img data-captura="movil-amigos" alt="" loading="lazy" width="390" height="844"></div>
+        </div>
+      </article>
+
+      <article class="po-funcion">
+        <div class="po-funcion__texto">
+          <p data-t class="po-etiqueta"><span class="miga"></span>Diario</p>
+          <h3 data-t>Un diario para lo que te hizo pensar</h3>
+          <p data-t>Guarda una frase, una idea suelta o lo que sentiste al cerrar el libro. Cada día que lees queda marcado en tu calendario.</p>
+          <ul>
+            <li data-t><span class="miga"></span>Citas, notas y relecturas</li>
+            <li data-t><span class="miga"></span>Tu año en migas, mes a mes</li>
+          </ul>
+        </div>
+        <div class="po-panel po-panel--beige">
+          <img class="po-web" data-captura="web-diario" alt="" loading="lazy" width="1440" height="900">
+        </div>
+      </article>
+
+      <article class="po-funcion">
+        <div class="po-funcion__texto">
+          <p data-t class="po-etiqueta"><span class="miga"></span>Para ti</p>
+          <h3 data-t>Recomendaciones que te dicen por qué</h3>
+          <p data-t>Nada de cajas negras. Si te sugiere un libro, te explica el motivo: porque te gustaron otros parecidos o porque un amigo te lo recomienda.</p>
+          <ul>
+            <li data-t><span class="miga"></span>Según cómo te apetece leer hoy</li>
+            <li data-t><span class="miga"></span>Libros cortos para llegar al reto</li>
+          </ul>
+        </div>
+        <div class="po-panel po-panel--verde">
+          <span class="miga po-deco po-deco--4" aria-hidden="true"></span>
+          <div class="po-tel"><img data-captura="movil-para-ti" alt="" loading="lazy" width="390" height="844"></div>
+        </div>
+      </article>
+
+      <!-- Y también: seis cosas pequeñas. -->
+      <ul class="po-extras">
+        <li class="tarjeta"><span class="po-extra__migas" aria-hidden="true"><span class="miga"></span><span class="miga"></span><span class="miga"></span><span class="miga"></span><span class="miga miga--media"></span></span><h4 data-t>Notas con medias migas</h4><p data-t>Puntúa del 0,5 al 5, porque no todo es un 4 o un 5.</p></li>
+        <li class="tarjeta"><span class="po-extra__migas" aria-hidden="true"><span class="miga miga--quiero"></span><span class="miga miga--leyendo"></span><span class="miga miga--leido"></span></span><h4 data-t>Abandonar sin culpa</h4><p data-t>Los libros que dejas a medias tienen su propio estante.</p></li>
+        <li class="tarjeta"><span class="po-extra__migas po-extra__migas--crece" aria-hidden="true"><span class="miga"></span><span class="miga"></span><span class="miga"></span></span><h4 data-t>Tu año en migas</h4><p data-t>En diciembre, un resumen de todo lo que has leído.</p></li>
+        <li class="tarjeta"><span class="po-extra__migas" aria-hidden="true"><span class="miga po-miga--tinta"></span><span class="miga po-miga--gris"></span></span><h4 data-t>Modo oscuro</h4><p data-t>Se pone solo cuando tu dispositivo lo pide, o cuando tú quieras.</p></li>
+        <li class="tarjeta"><span class="po-extra__migas" aria-hidden="true"><span class="miga miga--leido"></span><span class="miga miga--quiero"></span></span><h4 data-t>En español y en inglés</h4><p data-t>Toda la app, en el idioma que elijas en Ajustes.</p></li>
+        <li class="tarjeta"><span class="po-extra__migas" aria-hidden="true"><span class="miga miga--leido"></span><span class="miga miga--quiero"></span><span class="miga"></span></span><h4 data-t>Millones de libros</h4><p data-t>Busca cualquier título y añádelo con un toque.</p></li>
+      </ul>
+    </section>
+
+    <!-- ============ DESCARGAS ============ -->
+    <section class="po-ancho" id="descargar">
+      <div class="po-descargas">
+        <div class="po-descargas__rastro" aria-hidden="true">
+          <span class="miga"></span><span class="miga"></span><span class="miga"></span><span class="miga"></span><span class="miga"></span>
+        </div>
+        <h2 data-t>Readcrumbs, donde leas</h2>
+        <p data-t class="po-descargas__intro">La app de Windows se abre en su propia ventana y recuerda tu sesión. Las del móvil están en camino. Todas usan la misma cuenta.</p>
+        <ul class="po-plataformas">
+          <li class="po-plat po-plat--lista">
+            <div class="po-plat__cab"><span class="po-win po-win--grande" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-t class="po-disponible">Disponible</span></div>
+            <h3>Windows</h3>
+            <p data-t>Windows 10 y 11 · instalador .exe</p>
+            <a data-t class="boton po-acento" href="/descargar">Descargar para Windows</a>
+          </li>
+          <li class="po-plat">
+            <div class="po-plat__cab"><span class="po-movil" aria-hidden="true"></span><span data-t class="po-pronto">Muy pronto</span></div>
+            <h3 data-t>iPhone</h3>
+            <p data-t>En la App Store. Añade libros escaneando su código de barras.</p>
+            <span data-t class="boton po-apagado" aria-disabled="true">Aún no disponible</span>
+          </li>
+          <li class="po-plat">
+            <div class="po-plat__cab"><span class="po-movil" aria-hidden="true"></span><span data-t class="po-pronto">Muy pronto</span></div>
+            <h3 data-t>Android</h3>
+            <p data-t>En Google Play. Añade libros escaneando su código de barras.</p>
+            <span data-t class="boton po-apagado" aria-disabled="true">Aún no disponible</span>
+          </li>
+        </ul>
+        <p data-t class="po-descargas__pie">¿Usas Mac o Linux? Readcrumbs funciona en el navegador, sin instalar nada. <a data-t href="/entrar" id="po-navegador">Abrir en el navegador</a></p>
+      </div>
+    </section>
+
+    <!-- ============ PREGUNTAS ============ -->
+    <section class="po-seccion po-ancho po-preguntas" id="preguntas">
+      <h2 data-t>Preguntas frecuentes</h2>
+      <div>
+        <details class="po-pregunta" open><summary data-t>¿Cuesta algo?</summary><p data-t>No. Readcrumbs es gratis y no tiene anuncios.</p></details>
+        <details class="po-pregunta" open><summary data-t>¿Tengo que instalar algo?</summary><p data-t>No. Puedes usarla desde el navegador. La app de Windows es opcional y usa la misma cuenta.</p></details>
+        <details class="po-pregunta"><summary data-t>¿Hay app para el móvil?</summary><p data-t>Estamos preparando las de iPhone y Android. Mientras tanto, la web se ve bien en el móvil.</p></details>
+        <details class="po-pregunta"><summary data-t>¿De dónde salen los libros?</summary><p data-t>Del catálogo abierto de Open Library, con millones de títulos y portadas.</p></details>
+        <details class="po-pregunta"><summary data-t>¿Quién ve lo que leo?</summary><p data-t>Tus amigos, si tú quieres. En Ajustes eliges si tu biblioteca la ven tus amigos o solo tú.</p></details>
+      </div>
+    </section>
+
+    <!-- ============ LLAMADA FINAL ============ -->
+    <section class="po-final po-ancho">
+      <div class="po-camino" aria-hidden="true"><span class="miga"></span><span class="miga"></span><span class="miga"></span><span class="miga"></span><span class="miga"></span></div>
+      <h2 data-t class="solo-visita">Empieza tu rastro hoy</h2>
+      <h2 data-t class="solo-sesion">Sigue tu rastro</h2>
+      <p data-t class="solo-visita">Crear una cuenta lleva menos de un minuto.</p>
+      <p data-t class="solo-sesion">Busca a un amigo y empezad una racha juntos.</p>
+      <div class="po-acciones">
+        <a data-t class="boton boton--grande po-acento solo-visita" href="/entrar#crear">Crear cuenta gratis</a>
+        <a data-t class="boton boton--grande boton--neutro solo-visita" href="/entrar">Ya tengo cuenta</a>
+        <a data-t class="boton boton--grande po-acento solo-sesion" href="/amigos">Ir a Amigos</a>
+        <a data-t class="boton boton--grande boton--neutro solo-sesion" href="/">Volver a Inicio</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ PIE ============ -->
+  <footer class="pie po-pie">
+    <div class="po-ancho">
+      <div class="po-pie__columnas">
+        <div>
+          <a data-t-attr="aria-label" class="marca" href="/" aria-label="Readcrumbs, inicio">
+            <svg class="marca__migas" viewBox="0 0 100 90" aria-hidden="true"><polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/><polygon points="38,52 47,46 55,51 53,60 43,62"/><polygon points="62,36 69,32 75,37 72,44 64,43"/><polygon points="82,22 87,19 92,24 88,29 82,27"/></svg>
+            <span class="marca__nombre">readcrumbs</span>
+          </a>
+          <p data-t class="po-pie__lema">Tu diario de lectura. Hecho por gente que lee, para gente que lee.</p>
+        </div>
+        <div>
+          <h2>Readcrumbs</h2>
+          <ul><li><a data-t href="#funciones">Funciones</a></li><li><a data-t href="#descargar">Descargar</a></li></ul>
+        </div>
+        <div>
+          <h2 data-t>Ayuda</h2>
+          <ul><li><a data-t href="#preguntas">Preguntas</a></li><li><a data-t class="solo-visita" href="/entrar">Entrar</a><a data-t class="solo-sesion" href="/ajustes">Ajustes</a></li></ul>
+        </div>
+        <div>
+          <h2 data-t>Legal</h2>
+          <ul><li><a data-t href="/privacidad">Privacidad</a></li></ul>
+        </div>
+      </div>
+      <div class="po-pie__abajo">
+        <p data-t>© 2026 Readcrumbs · Datos y portadas de libros: <a href="https://openlibrary.org" rel="noopener">Open Library</a></p>
+        <p class="pie__idioma"><select class="pie__selector" id="pie-idioma"></select></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

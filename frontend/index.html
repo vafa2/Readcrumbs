@@ -13,7 +13,7 @@
   <meta property="og:site_name" content="Readcrumbs">
   <meta property="og:locale" content="es_ES">
   <meta property="og:title" content="Readcrumbs · Lo más leído ahora">
-  <meta property="og:description" content="Los libros que más se leen esta semana, tu biblioteca en baldas y rachas de lectura con tus amigos.">
+  <meta property="og:description" content="Los libros que más se leen esta semana, tu biblioteca en estanterías y rachas de lectura con tus amigos.">
   <meta property="og:url" content="%SITE_URL%/">
   <meta property="og:image" content="%SITE_URL%/assets/img/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -32,7 +32,7 @@
       "applicationCategory": "LifestyleApplication",
       "operatingSystem": "Web, Windows",
       "inLanguage": "es",
-      "description": "Cuaderno de lecturas con los libros más leídos del momento, biblioteca en baldas, diario de lectura, reto anual y rachas con amigos.",
+      "description": "Cuaderno de lecturas con los libros más leídos del momento, biblioteca en estanterías, diario de lectura, reto anual y rachas con amigos.",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
     }
   </script>
@@ -56,13 +56,13 @@
        que el script espere a que el HTML esté cargado. -->
   <script type="module" src="/assets/js/inicio.js"></script>
 </head><body>
-  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <a data-t class="saltar" href="#contenido">Saltar al contenido</a>
 
-  <!-- La cabecera: el logo está aquí; la cápsula de secciones, Buscar, el
-       botón + y tu menú los añade marco.js según tengas sesión o no. -->
+  <!-- La cabecera: el logo está aquí; la cápsula de secciones, "Buscar
+       libro" y tu menú los añade marco.js. -->
   <header class="cab">
     <div class="cab__fila">
-      <a class="marca" href="/" aria-label="Readcrumbs, inicio">
+      <a data-t-attr="aria-label" class="marca" href="/" aria-label="Readcrumbs, inicio">
         <svg class="marca__migas" viewBox="0 0 100 90" aria-hidden="true"><polygon points="6,72 19,63 30,69 28,82 15,87 4,80"/><polygon points="38,52 47,46 55,51 53,60 43,62"/><polygon points="62,36 69,32 75,37 72,44 64,43"/><polygon points="82,22 87,19 92,24 88,29 82,27"/></svg>
         <span class="marca__nombre">readcrumbs</span>
       </a>
@@ -71,40 +71,34 @@
 
   <main id="contenido" class="pagina inicio">
     <p class="antetitulo" id="hoy"></p>
-    <h1 class="titular">Lo más leído ahora</h1>
+    <h1 data-t class="titular">Lo más leído ahora</h1>
 
-    <!-- Solo se ve si no has entrado: qué es Readcrumbs, en una frase. -->
-    <p class="inicio__presentacion" id="presentacion" hidden>
-      Readcrumbs es tu cuaderno de lecturas: guarda lo que quieres leer, apunta
-      por dónde vas, ponle nota en migas y lee a la vez que tus amigos.
-      <a class="enlace" href="/entrar#crear">Crea tu cuenta gratis</a>.
-    </p>
 
     <!-- Periodos. aria-pressed dice cuál está elegido. -->
     <div class="filtros filtros--fila" id="filtros">
-      <div class="chips" role="group" aria-label="Periodo" id="periodos">
-        <button type="button" class="chip" data-periodo="hoy" aria-pressed="false">Hoy</button>
-        <button type="button" class="chip" data-periodo="semana" aria-pressed="true">Esta semana</button>
-        <button type="button" class="chip" data-periodo="mes" aria-pressed="false">Este mes</button>
-        <button type="button" class="chip" data-periodo="ano" aria-pressed="false">Este año</button>
-        <button type="button" class="chip" data-periodo="siempre" aria-pressed="false">Siempre</button>
+      <div data-t-attr="aria-label" class="chips" role="group" aria-label="Periodo" id="periodos">
+        <button data-t type="button" class="chip" data-periodo="hoy" aria-pressed="false">Hoy</button>
+        <button data-t type="button" class="chip" data-periodo="semana" aria-pressed="true">Esta semana</button>
+        <button data-t type="button" class="chip" data-periodo="mes" aria-pressed="false">Este mes</button>
+        <button data-t type="button" class="chip" data-periodo="ano" aria-pressed="false">Este año</button>
+        <button data-t type="button" class="chip" data-periodo="siempre" aria-pressed="false">Siempre</button>
       </div>
     </div>
-    <p class="inicio__fuente">Lo que más se está leyendo en <a class="enlace" href="https://openlibrary.org" rel="noopener">Open Library</a>, la biblioteca abierta con millones de lectores, y la nota que le dan.</p>
+    <p data-t class="inicio__fuente">Lo que más se está leyendo en <a class="enlace" href="https://openlibrary.org" rel="noopener">Open Library</a>, la biblioteca abierta con millones de lectores, y la nota que le dan.</p>
 
     <!-- El ranking: el n.º 1 en el panel verde y del 2 al 7 en la lista. -->
-    <section class="ranking" id="ranking" aria-label="Lo más leído" aria-busy="true">
+    <section data-t-attr="aria-label" class="ranking" id="ranking" aria-label="Lo más leído" aria-busy="true">
       <div class="esqueleto ranking__esqueleto-uno"></div>
       <div class="esqueleto ranking__esqueleto-lista"></div>
     </section>
 
     <section class="seccion" id="amigos-leyendo" hidden>
-      <div class="seccion__cab"><h2>Tus amigos están leyendo</h2><a class="ver" href="/amigos">Ver actividad</a></div>
+      <div class="seccion__cab"><h2 data-t>Tus amigos están leyendo</h2><a data-t class="ver" href="/amigos">Ver actividad</a></div>
       <div class="amigos-leyendo" id="amigos-leyendo-lista"></div>
     </section>
 
     <section class="seccion" id="porque" hidden>
-      <div class="seccion__cab"><h2 id="porque-titulo">Porque te gustó</h2><a class="ver" href="/para-ti">Más recomendaciones</a></div>
+      <div class="seccion__cab"><h2 data-t id="porque-titulo">Porque te gustó</h2><a data-t class="ver" href="/para-ti">Más recomendaciones</a></div>
       <div class="fila-libros" id="porque-lista"></div>
     </section>
 
@@ -112,44 +106,22 @@
          libros más leídos ahora o los mejor valorados. -->
     <section class="seccion" id="etiquetas">
       <div class="seccion__cab">
-        <h2>Explora por etiquetas</h2>
-        <div class="segmentos etiquetas__orden" role="group" aria-label="Orden" id="etiqueta-orden">
-          <button type="button" data-orden="leidos" aria-pressed="true">Más leídos</button>
-          <button type="button" data-orden="valorados" aria-pressed="false">Mejor valorados</button>
+        <h2 data-t>Explora por etiquetas</h2>
+        <div data-t-attr="aria-label" class="segmentos etiquetas__orden" role="group" aria-label="Orden" id="etiqueta-orden">
+          <button data-t type="button" data-orden="leidos" aria-pressed="true">Más leídos</button>
+          <button data-t type="button" data-orden="valorados" aria-pressed="false">Mejor valorados</button>
         </div>
       </div>
-      <div class="chips etiquetas" role="group" aria-label="Etiquetas" id="etiquetas-lista"></div>
+      <div data-t-attr="aria-label" class="chips etiquetas" role="group" aria-label="Etiquetas" id="etiquetas-lista"></div>
       <div class="fila-libros etiquetas__libros" id="etiqueta-libros" aria-live="polite"></div>
     </section>
 
-    <!-- Para quien llega por primera vez: lo que puede hacer aquí. -->
-    <section class="seccion bienvenida" id="bienvenida" hidden>
-      <div class="seccion__cab"><h2>Un cuaderno de lecturas que se comparte</h2></div>
-      <ul class="bienvenida__lista">
-        <li class="tarjeta">
-          <h3>Tu biblioteca, en baldas</h3>
-          <p>Lo que quieres leer, lo que lees y lo que has leído. Apunta por qué página vas y mira tu progreso hecho de migas.</p>
-        </li>
-        <li class="tarjeta">
-          <h3>Rachas con tus amigos</h3>
-          <p>Cada día que leéis los dos, una miga más. Mira qué leen, qué les ha gustado y recomendaos libros.</p>
-        </li>
-        <li class="tarjeta">
-          <h3>Recomendaciones que se explican</h3>
-          <p>Para ti, según tus notas y las de quien tiene tus gustos. Y siempre te decimos por qué.</p>
-        </li>
-      </ul>
-      <p class="bienvenida__acciones">
-        <a class="boton" href="/entrar#crear">Crear mi cuenta</a>
-        <a class="enlace" href="/descargar">También como app para Windows</a>
-      </p>
-    </section>
   </main>
 
   <footer class="pie">
     <div class="contenedor">
-      <p>Readcrumbs · gratis, sin anuncios. Los datos de los libros vienen de <a href="https://openlibrary.org" rel="noopener">Open Library</a>.</p>
-      <p><a href="/privacidad">Privacidad</a> · <a href="/descargar">App para Windows</a></p>
+      <p data-t>Readcrumbs · gratis, sin anuncios. Los datos de los libros vienen de <a href="https://openlibrary.org" rel="noopener">Open Library</a>.</p>
+      <p><a data-t href="/sobre">Sobre Readcrumbs</a> · <a data-t href="/privacidad">Privacidad</a> · <a data-t href="/descargar">App para Windows</a></p>
     </div>
   </footer>
 </body>

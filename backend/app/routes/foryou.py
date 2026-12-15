@@ -21,9 +21,10 @@ motivos para enseñarte por qué te lo sugerimos.
 from fastapi import APIRouter, Depends, HTTPException, Query
 from psycopg import Connection
 
-from ..common import CARD_COLUMNS, affinities, book_cards, friend_ids, today_for
+from ..common import CARD_COLUMNS, affinities, book_cards, sharing_friend_ids, today_for
 from ..db import get_conn
 from ..security import current_user
+from ..i18n import current_language, genre_name, mood_name, t
 
 router = APIRouter(prefix="/api", tags=["para ti"])
 
@@ -74,7 +75,7 @@ def _candidates(conn: Connection, user: dict, extra_where: str = "", extra_param
     """
     me = user["id"]
     aff = affinities(conn, me)
-    friends = set(friend_ids(conn, me))
+    friends = set(sharing_friend_ids(conn, me))
     taste = _taste(conn, me)
 
     # Todas las notas de otras personas a libros que no tienes.
@@ -171,24 +172,35 @@ def _reasons(conn: Connection, item: dict, taste: dict) -> list[str]:
     why = item["_why"]
     out = []
     if why["authors"]:
-        out.append(f"Es de **{why['authors'][0]}**, y te gustó lo que leíste suyo")
+        out.append(t("Es de **{autor}**, y te gustó lo que leíste suyo", autor=why["authors"][0]))
     if why["genre"]:
         titles = taste["genres"][why["genre"]][:2]
-        name = conn.execute("SELECT name FROM genres WHERE slug = %s", [why["genre"]]).fetchone()["name"]
-        joined = " y ".join(f"**{t}**" for t in titles)
-        out.append(f"Te {'gustaron' if len(titles) > 1 else 'gustó'} {joined}, también de {name.lower()}")
+        row = conn.execute("SELECT name FROM genres WHERE slug = %s", [why["genre"]]).fetchone()
+        name = genre_name(why["genre"], row["name"]).lower()
+        joined = t(" y ").join(f"**{title}**" for title in titles)
+        if len(titles) > 1:
+            out.append(t("Te gustaron {titulos}, también de {genero}", titulos=joined, genero=name))
+        else:
+            out.append(t("Te gustó {titulos}, también de {genero}", titulos=joined, genero=name))
     if why["mood"]:
-        mood = conn.execute("SELECT name FROM moods WHERE slug = %s", [why["mood"]]).fetchone()["name"]
-        out.append(f"La gente lo describe como «{mood.lower()}», como muchos que te gustaron")
+        row = conn.execute("SELECT name FROM moods WHERE slug = %s", [why["mood"]]).fetchone()
+        mood = mood_name(why["mood"], row["name"]).lower()
+        out.append(t("La gente lo describe como «{animo}», como muchos que te gustaron", animo=mood))
     if why["friend"]:
         friend_id, affinity, rating = why["friend"]
         name = conn.execute("SELECT display_name FROM users WHERE id = %s", [friend_id]).fetchone()["display_name"]
-        migas = str(rating).replace(".0", "").replace(".", ",")
-        out.append(f"**{name}** le dio {migas} migas y coincidís en un {affinity} %")
+        migas = str(rating).replace(".0", "")
+        if current_language() == "es":
+            migas = migas.replace(".", ",")
+        out.append(t("**{amigo}** le dio {migas} migas y coincidís en un {afinidad} %",
+                     amigo=name, migas=migas, afinidad=affinity))
     if why["recommended_by"] and not why["friend"]:
-        out.append(f"**{why['recommended_by']}** te lo ha recomendado")
+        out.append(t("**{amigo}** te lo ha recomendado", amigo=why["recommended_by"]))
     if not out:
-        out.append(f"Lo valoran con un {str(item['predicted']).replace('.', ',')} de media quienes lo han leído")
+        media = str(item["predicted"])
+        if current_language() == "es":
+            media = media.replace(".", ",")
+        out.append(t("Lo valoran con un {media} de media quienes lo han leído", media=media))
     return out[:3]
 
 
@@ -228,7 +240,7 @@ def for_you(user: dict = Depends(current_user), conn: Connection = Depends(get_c
              AND EXISTS (SELECT 1 FROM user_books m WHERE m.user_id = %s AND m.book_id = ub.book_id
                          AND m.status = 'quiero_leer')
            ORDER BY ub.book_id, ub.updated_at DESC LIMIT 3""",
-        [friend_ids(conn, me), me],
+        [sharing_friend_ids(conn, me), me],
     ).fetchall()
     cards = book_cards(conn, [r["book_id"] for r in [*recs, *together]])
 
@@ -284,7 +296,7 @@ def for_mood(slug: str, user: dict = Depends(current_user), conn: Connection = D
         picks, _ = _candidates(conn, user, "AND b.pages <= %s", [SHORT_BOOK_PAGES], limit=6)
     else:
         if not conn.execute("SELECT 1 FROM moods WHERE slug = %s", [slug]).fetchone():
-            raise HTTPException(404, detail="Esa etiqueta no existe")
+            raise HTTPException(404, detail=t("Esa etiqueta no existe"))
         picks, _ = _candidates(
             conn, user,
             "AND EXISTS (SELECT 1 FROM user_book_moods x WHERE x.book_id = ub.book_id AND x.mood = %s)",
@@ -337,18 +349,18 @@ def because_you_liked(user: dict = Depends(current_user), conn: Connection = Dep
     cards = book_cards(conn, ids)
 
     # Una etiqueta corta para cada libro: su ánimo más votado, o su género.
-    labels = {r["book_id"]: r["name"] for r in conn.execute(
-        """SELECT DISTINCT ON (ubm.book_id) ubm.book_id, m.name FROM user_book_moods ubm
+    labels = {r["book_id"]: mood_name(r["slug"], r["name"]) for r in conn.execute(
+        """SELECT DISTINCT ON (ubm.book_id) ubm.book_id, m.slug, m.name FROM user_book_moods ubm
            JOIN moods m ON m.slug = ubm.mood WHERE ubm.book_id = ANY(%s)
-           GROUP BY ubm.book_id, m.name ORDER BY ubm.book_id, count(*) DESC""",
+           GROUP BY ubm.book_id, m.slug, m.name ORDER BY ubm.book_id, count(*) DESC""",
         [ids],
     ).fetchall()}
-    genre_names = {g["slug"]: g["name"] for g in conn.execute("SELECT slug, name FROM genres").fetchall()}
+    genre_names = {g["slug"]: genre_name(g["slug"], g["name"]) for g in conn.execute("SELECT slug, name FROM genres").fetchall()}
     fans = {r["book_id"]: r["fans"] for r in rows}
     items = []
     for book_id in ids:
         card = cards[book_id]
-        label = labels.get(book_id) or genre_names.get(card["genre"]) or "Bien valorado"
+        label = labels.get(book_id) or genre_names.get(card["genre"]) or t("Bien valorado")
         if fans.get(book_id, 0) >= 2:
             label = "Gusta a quien lo leyó"
         items.append({"book": card, "label": label})

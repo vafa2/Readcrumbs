@@ -60,7 +60,7 @@ Entrar y crear cuenta (`/api/auth/login` y `/api/auth/signup`) no piden el token
 
 El middleware `security_headers` añade a cada respuesta:
 
-- **Content-Security-Policy**: una lista blanca de orígenes desde los que la página puede cargar scripts, estilos, fuentes e imágenes. Por eso en el frontend no hay `<script>` con código dentro, ni `onclick=""`, ni `style=""`: todo va en ficheros `.js` y `.css` propios. Las portadas pueden venir de `covers.openlibrary.org`, que a veces redirige a `archive.org` o a `iaXXX.us.archive.org`, así que están permitidos los tres.
+- **Content-Security-Policy**: una lista blanca de orígenes desde los que la página puede cargar scripts, estilos, fuentes e imágenes. Por eso en el frontend no hay `<script>` con código dentro, ni `onclick=""`, ni `style=""`: todo va en ficheros `.js` y `.css` propios. Las imágenes solo pueden venir de nuestra propia web (`img-src 'self'`): las portadas de Open Library las servimos nosotros desde `/portadas/`.
 - `X-Content-Type-Options: nosniff` y `Referrer-Policy`: pequeños endurecimientos del navegador.
 - `Permissions-Policy: camera=(), microphone=(), geolocation=()`: ninguna página, ni siquiera la nuestra, puede pedir la cámara, el micrófono o la ubicación. La web no los necesita: escanear códigos de barras será cosa de la app del móvil.
 - `Strict-Transport-Security` (solo en producción): obliga a usar siempre HTTPS.
@@ -83,6 +83,19 @@ En el código eso se traduce en dos reglas:
 
 Buscar personas (`/api/users/search`) encuentra por el principio del nombre de usuario o del nombre, y solo devuelve esos dos datos: nunca el email.
 
+### Lo que puedes cambiar en Ajustes
+
+- **Quién ve tu biblioteca** (`library_visibility`): tus amigos o solo tú. Con "Solo yo", tus amigos ven tu perfil pero no tus libros.
+- **Mostrar qué estás leyendo** (`show_reading`): si lo apagas, tus amigos no ven tus "leyendo" ni por qué página vas.
+- **Que te encuentren al buscar** (`discoverable`): si lo apagas, no sales en la búsqueda de personas.
+
+Las rutas lo respetan con dos piezas de `common.py`: `sharing_friend_ids` (amigos que comparten su biblioteca) y `reading_visible_ids` (amigos que enseñan lo que leen).
+
+## Cambiar el nombre de usuario y la contraseña
+
+- **Nombre de usuario**: `GET /api/auth/username-available` dice mientras escribes si está libre; `PATCH /api/auth/me` lo guarda. La base de datos también lo comprueba (es `UNIQUE`), por si dos personas lo piden a la vez.
+- **Contraseña**: `POST /api/auth/password` pide la actual. Si no coincide responde 403. Si coincide, guarda la nueva (con Argon2) y cierra las demás sesiones abiertas, por si alguien tenía la tuya.
+
 ## Volver a donde estabas, sin abrir la puerta a otras webs
 
 Si abres `/amigos` sin sesión, te manda a `/entrar?volver=/amigos` y, al entrar, vuelves ahí. Parece inocente, pero es una trampa conocida (*open redirect*): alguien podría enviarte un enlace a `/entrar?volver=https://web-falsa.com` para que, tras escribir tu contraseña en la web de verdad, acabes en una copia. Por eso `entrar.js` solo acepta un `volver` que empiece por una sola `/` (una página de Readcrumbs) y, si no, te lleva a la biblioteca.
@@ -90,6 +103,8 @@ Si abres `/amigos` sin sesión, te manda a `/entrar?volver=/amigos` y, al entrar
 ## Tus datos (RGPD)
 
 En Europa, quien usa una web tiene derecho a llevarse sus datos y a borrarlos. Para eso están:
+
+Los dos están en Ajustes → Tus datos.
 
 - `GET /api/auth/export`: descarga todo en un JSON, también el diario, las colecciones, los días de lectura y las amistades.
 - `DELETE /api/auth/me` con `{"password": "..."}`: borra la cuenta. Pide la contraseña otra vez, por si alguien encuentra tu sesión abierta. Gracias a `ON DELETE CASCADE` desaparece todo lo tuyo.
