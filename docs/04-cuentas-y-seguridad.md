@@ -58,7 +58,7 @@ El middleware `security_headers` añade a cada respuesta:
 
 - **Content-Security-Policy**: una lista blanca de orígenes desde los que la página puede cargar scripts, estilos, fuentes e imágenes. Por eso en el frontend no hay `<script>` con código dentro, ni `onclick=""`, ni `style=""`: todo va en ficheros `.js` y `.css` propios.
 - `X-Content-Type-Options: nosniff` y `Referrer-Policy`: pequeños endurecimientos del navegador.
-- `Permissions-Policy: camera=(self), microphone=(), geolocation=()`: la cámara solo la puede pedir Readcrumbs (para escanear el código de barras de un libro), y el micrófono y la ubicación no los puede pedir nadie. La imagen de la cámara se analiza en tu móvil y no se envía a ningún sitio.
+- `Permissions-Policy: camera=(), microphone=(), geolocation=()`: ninguna página, ni siquiera la nuestra, puede pedir la cámara, el micrófono o la ubicación. La web no los necesita: escanear códigos de barras será cosa de la app del móvil.
 - `Strict-Transport-Security` (solo en producción): obliga a usar siempre HTTPS.
 
 ## Quién ve qué

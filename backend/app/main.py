@@ -83,8 +83,9 @@ async def security_headers(request: Request, call_next):
     response.headers["Content-Security-Policy"] = CSP
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    # La cámara solo para esta web (escanear el código de barras de un libro).
-    response.headers["Permissions-Policy"] = "camera=(self), microphone=(), geolocation=()"
+    # Nadie puede pedir la cámara, el micrófono ni la ubicación: la web no
+    # los usa (escanear códigos de barras será cosa de la app del móvil).
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     # HSTS: "a partir de ahora, entra siempre por HTTPS". Solo en producción.
     if COOKIE_SECURE:
         response.headers["Strict-Transport-Security"] = "max-age=31536000"

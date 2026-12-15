@@ -4,7 +4,8 @@
 // Una hoja que sube desde abajo en el móvil (en el ordenador, una ventana
 // centrada) con:
 //   - un buscador que pregunta a Open Library mientras escribes;
-//   - un botón para escanear el código de barras del libro con la cámara;
+//   - el botón de escanear el código de barras, que en la web solo avisa
+//     de que esa función es de la app del móvil;
 //   - en cada resultado, "+ Quiero leer" para añadirlo de un toque, o la
 //     flechita para elegir otro estante (Leyendo, Leído);
 //   - si no aparece, un formulario para escribirlo a mano.
@@ -19,7 +20,6 @@ import { ESTADOS, anunciarCambio, avisar, h, icono, migaEstado, portada, tratarE
 let hoja = null;
 let miBiblioteca = null;     // tus libros, para marcar "Ya en tu biblioteca"
 let busquedaEnCurso = null;  // para cancelar la búsqueda anterior si escribes más
-let camara = null;           // la cámara encendida mientras se escanea
 
 // Si cambia algo en tu biblioteca, la volvemos a pedir la próxima vez.
 document.addEventListener("readcrumbs:cambio", () => { miBiblioteca = null; });
@@ -31,7 +31,7 @@ export async function abrirAnadir({ texto = "", titulo = "Añadir libro" } = {})
   const estado = h("p", { class: "hoja__estado", id: "busca-estado", role: "status", text: "Busca en el catálogo de Open Library." });
   const resultados = h("ul", { class: "resultados", "aria-label": "Resultados" });
   const pie = h("div", { class: "hoja__pie", hidden: true });
-  const escaner = h("div", { class: "escaner", hidden: true });
+  const aviso = h("div", { class: "aviso-app", id: "aviso-app", hidden: true });
 
   hoja = h("dialog", { class: "hoja", "aria-labelledby": "hoja-titulo" },
     h("div", { class: "hoja__asa", "aria-hidden": "true" }),
@@ -41,16 +41,17 @@ export async function abrirAnadir({ texto = "", titulo = "Añadir libro" } = {})
     ),
     h("form", { class: "busca", role: "search", on: { submit: (ev) => { ev.preventDefault(); lanzarBusqueda(campo.value, true); } } },
       h("label", { class: "busca__campo", for: "busca-libro" }, icono("buscar"), h("span", { class: "solo-lector", text: "Buscar un libro" }), campo),
-      h("button", { type: "button", class: "busca__escanear", "aria-label": "Escanear el código de barras", on: { click: () => escanear(escaner, campo) } }, icono("escanear")),
+      h("button", { type: "button", class: "busca__escanear", "aria-label": "Escanear el código de barras",
+        "aria-controls": "aviso-app", "aria-expanded": "false", on: { click: (ev) => avisoApp(aviso, ev.currentTarget, campo) } }, icono("escanear")),
     ),
-    escaner,
+    aviso,
     h("div", { class: "hoja__lista" }, estado, resultados,
       h("p", { class: "hoja__manual" }, "¿No aparece? ", h("button", { type: "button", class: "enlace", text: "Escríbelo a mano", on: { click: () => formularioManual(campo.value) } })),
     ),
     pie,
   );
   hoja.addEventListener("click", (evento) => { if (evento.target === hoja) hoja.close(); });
-  hoja.addEventListener("close", () => { apagarCamara(); hoja?.remove(); hoja = null; });
+  hoja.addEventListener("close", () => { hoja?.remove(); hoja = null; });
   document.body.append(hoja);
   hoja.showModal();
   campo.focus();
@@ -150,54 +151,43 @@ function buscarEnMiBiblioteca(libro) {
 
 
 // ---------------------------------------------------------------------------
-// Escanear el código de barras
+// Escanear el código de barras: solo en la app del móvil
 // ---------------------------------------------------------------------------
-// El código de barras de un libro es su ISBN-13 (empieza por 978 o 979).
-// BarcodeDetector es una función del navegador que lo lee de la imagen de
-// la cámara. De momento solo la traen Chrome en Android y Chrome en Mac;
-// en el resto (Safari en iPhone, Chrome en Windows, Firefox) no existe y
-// pedimos que se escriba el número a mano.
-async function escanear(caja, campo) {
-  if (!("BarcodeDetector" in window) || !navigator.mediaDevices?.getUserMedia) {
-    caja.hidden = false;
-    caja.replaceChildren(h("p", { class: "escaner__aviso" },
-      "Este navegador no sabe leer códigos de barras. Escribe el ISBN en el buscador: es el número de 13 cifras que hay debajo del código."));
-    campo.focus();
-    return;
-  }
-  const video = h("video", { class: "escaner__video", playsinline: true, muted: true, autoplay: true });
-  caja.hidden = false;
-  caja.replaceChildren(video, h("p", { class: "escaner__aviso", text: "Apunta al código de barras de la contraportada." }),
-    h("button", { type: "button", class: "boton boton--neutro boton--pequeno", text: "Cancelar", on: { click: () => { apagarCamara(); caja.hidden = true; } } }));
-  try {
-    camara = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-  } catch {
-    caja.replaceChildren(h("p", { class: "escaner__aviso", text: "No hemos podido usar la cámara. Revisa el permiso o escribe el ISBN en el buscador." }));
-    return;
-  }
-  video.srcObject = camara;
-  const detector = new window.BarcodeDetector({ formats: ["ean_13"] });
-  const mirar = async () => {
-    if (!camara) return;
-    try {
-      const codigos = await detector.detect(video);
-      const isbn = codigos.map((c) => c.rawValue).find((v) => /^97[89]\d{10}$/.test(v));
-      if (isbn) {
-        apagarCamara();
-        caja.hidden = true;
-        campo.value = isbn;
-        campo.dispatchEvent(new Event("input"));
-        return;
-      }
-    } catch { /* el vídeo aún no está listo: seguimos mirando */ }
-    setTimeout(mirar, 250);
-  };
-  video.addEventListener("loadeddata", mirar, { once: true });
-}
+// En la web, el botón de escanear no enciende la cámara: enseña un aviso
+// de que esa función es de la app del móvil y recuerda que el ISBN (las
+// 13 cifras de debajo del código de barras) se puede escribir en el
+// buscador. Pulsarlo otra vez esconde el aviso.
+//
+// La app del móvil todavía no existe. Cuando la haya, basta con poner su
+// enlace aquí y el botón "Descargar la app" se activa solo.
+const ENLACE_APP_MOVIL = null;
 
-function apagarCamara() {
-  camara?.getTracks().forEach((pista) => pista.stop());
-  camara = null;
+function avisoApp(caja, boton, campo) {
+  const mostrar = caja.hidden;
+  caja.hidden = !mostrar;
+  boton.setAttribute("aria-expanded", String(mostrar));
+  if (!mostrar) return;
+
+  const descargar = ENLACE_APP_MOVIL
+    ? h("a", { class: "boton boton--pequeno", href: ENLACE_APP_MOVIL, rel: "noopener" }, icono("descargar"), "Descargar la app")
+    : h("button", { type: "button", class: "boton boton--pequeno", disabled: true }, icono("descargar"), "Descargar la app");
+
+  caja.replaceChildren(
+    h("span", { class: "aviso-app__icono", "aria-hidden": "true" }, icono("escanear")),
+    h("div", { class: "aviso-app__textos" },
+      h("b", { text: "Escanear es cosa de la app del móvil" }),
+      h("p", { text: "Con ella apuntas al código de barras y el libro aparece solo. Desde aquí, escribe el ISBN en el buscador: son las 13 cifras de debajo del código." }),
+      h("div", { class: "aviso-app__acciones" },
+        descargar,
+        !ENLACE_APP_MOVIL && h("span", { class: "aviso-app__pronto", text: "Muy pronto" }),
+        h("button", { type: "button", class: "enlace", text: "Escribir el ISBN", on: { click: () => {
+          caja.hidden = true;
+          boton.setAttribute("aria-expanded", "false");
+          campo.focus();
+        } } }),
+      ),
+    ),
+  );
 }
 
 

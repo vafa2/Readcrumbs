@@ -31,7 +31,7 @@ frontend/
     │   ├── marco.js        ← la cabecera, la barra del móvil, el menú de tu cuenta y la sesión
     │   ├── tema.js         ← modo claro u oscuro (se carga antes de pintar)
     │   ├── ficha.js        ← el panel con la ficha de un libro
-    │   ├── anadir.js       ← la hoja "Añadir libro" del botón + (buscar y escanear)
+    │   ├── anadir.js       ← la hoja "Añadir libro" del botón + (buscador)
     │   ├── dialogos.js     ← ventanas reutilizables: confirmar, actualizar página, anotar...
     │   ├── acciones.js     ← "Quiero leer", baldas y otras piezas que usan varias pestañas
     │   ├── openlibrary.js  ← búsquedas en Open Library
@@ -147,7 +147,7 @@ Todas empiezan igual: `iniciar({ pagina: "..." })` de `marco.js` comprueba la se
 Las piezas que salen en varias pestañas no se repiten:
 
 - **La ficha** (`ficha.js`) se abre como panel lateral en el ordenador y a pantalla completa en el móvil. Ahí cambias el estado, la nota (pulsando entre dos migas pones media), los ánimos, la reseña (con la casilla de spoilers) y la página por la que vas.
-- **Añadir libro** (`anadir.js`) es la hoja que sale del botón +. Busca en [Open Library](https://openlibrary.org), un catálogo abierto y gratuito, mientras escribes (espera 350 ms a que pares y cancela la búsqueda anterior con `AbortController`). El botón de escanear usa `BarcodeDetector`, que lee el código de barras con la cámara. Hoy solo lo traen Chrome en Android y en Mac; en el resto aparece un aviso para escribir el ISBN.
+- **Añadir libro** (`anadir.js`) es la hoja que sale del botón +. Busca en [Open Library](https://openlibrary.org), un catálogo abierto y gratuito, mientras escribes (espera 350 ms a que pares y cancela la búsqueda anterior con `AbortController`). El botón de escanear no enciende la cámara: escanear códigos de barras será cosa de la app del móvil, así que en la web enseña un aviso con "Descargar la app" y recuerda que el ISBN se puede escribir en el buscador. Mientras la app no exista, el botón de descarga sale desactivado con un "Muy pronto"; el día que exista, basta con poner su enlace en `ENLACE_APP_MOVIL`.
 - **Las ventanas** (`dialogos.js`) usan `<dialog>`, el elemento nativo del navegador para ventanas emergentes.
 
 ## Accesibilidad

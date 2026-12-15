@@ -16,13 +16,13 @@ Ideas para seguir aprendiendo, más o menos de menos a más difícil. Cada una t
 ## Producto
 - [ ] Perfil público opcional (`/@usuario`) con los libros leídos. Además ayudaría al SEO, porque serían páginas nuevas que Google puede indexar.
 - [ ] Una página pública por libro (`/libro/kokoro`) con su media, sus ánimos y sus reseñas sin spoilers: más páginas para Google.
-- [ ] Escanear códigos de barras también en iPhone y en Chrome de Windows. Sus navegadores no traen `BarcodeDetector`, pero se puede añadir una librería que lo hace con WebAssembly (por ejemplo, `barcode-detector`, que usa ZXing). Exige permitir `'wasm-unsafe-eval'` en la CSP: piensa si compensa.
 - [ ] Transiciones y pequeñas animaciones entre pestañas (la API *View Transitions* del navegador).
 
 ## Publicación
 - [x] Publicar en Render y Neon (capítulo 5).
 - [ ] Convertir la web en PWA instalable (service worker + manifest).
 - [ ] Llevarla a Google Play con PWABuilder o Bubblewrap.
+- [ ] La **app del móvil**, con el escáner de códigos de barras: apuntas a la contraportada y el libro aparece solo. Cuando esté publicada, pon su enlace en `ENLACE_APP_MOVIL` (`anadir.js`) y el botón "Descargar la app" del aviso de la web se activa.
 - [ ] El **widget** de la pantalla de inicio ("vas por la página 120 de Kokoro", "racha de 12 días") necesita una app nativa de móvil: una web no puede poner widgets. Queda para cuando haya app para iPhone o Android.
 
 ## App de escritorio (capítulo 7)
