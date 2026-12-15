@@ -1,157 +1,159 @@
+<div align="center">
+
+<img src="frontend/assets/img/icon-192.png" width="88" alt="Readcrumbs logo">
+
 # Readcrumbs
 
-*Readcrumbs* junta *read* ("leer") y *breadcrumbs* ("migas de pan"): las migas que vas dejando con lo que lees, como en el cuento de Hansel y Gretel. Es un diario de lecturas para la web y para Windows:
+**A reading journal for the web and Windows.**
+Track what you read, keep notes and quotes, and see what the world is reading right now.
 
-- **Inicio**: lo que más se está leyendo hoy, esta semana, este mes o este año (con datos reales de Open Library) y etiquetas como Fantasía o Thriller con sus libros más leídos y mejor valorados.
-- **Para ti**: recomendaciones con su porcentaje de afinidad y el porqué.
-- **Amigos**: qué leen, rachas de lectura juntos, actividad y recomendaciones.
-- **Biblioteca**: tus libros en estanterías (quiero leer, leyendo, leídos y abandonados), el progreso por páginas, el reto del año, "Tu año en migas" y tus colecciones.
-- **Diario**: lo que lees cada día, tus notas y tus citas, con un calendario de migas.
+[**Open the web app**](https://readcrumbs-cakz.onrender.com) · [Download for Windows](https://readcrumbs-cakz.onrender.com/descargar) · [Leer en español](README.es.md)
 
-También es un **proyecto para aprender**: el código está comentado y la carpeta [`docs/`](docs/) explica cada pieza paso a paso.
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Electron](https://img.shields.io/badge/Electron-47848F?logo=electron&logoColor=white)
 
-## Tecnologías (y por qué)
+</div>
 
-| Pieza | Tecnología | Qué es | Por qué esta |
-|---|---|---|---|
-| Base de datos | **PostgreSQL** | Base de datos relacional: tablas, SQL, claves foráneas | Ya la conozco de Arquitectura de Datos y es la más usada en proyectos reales |
-| Backend (API) | **Python + FastAPI** | Un framework para crear APIs web: escribes funciones y FastAPI las convierte en rutas HTTP | Ya sé Python; FastAPI es pequeño, moderno y genera documentación interactiva sola |
-| Conexión a la BD | **psycopg** | La librería que permite a Python enviar SQL a Postgres | SQL escrito a mano, sin "magia": se ve exactamente qué consulta se ejecuta |
-| Contraseñas | **Argon2** | Un algoritmo para guardar contraseñas de forma segura | Es el recomendado hoy para contraseñas |
-| Frontend | **HTML + CSS + JavaScript** (sin frameworks) | Lo que ve el navegador | Para entender la base antes de saltar a algo como React |
-| Postgres "sin instalar" | **Docker Compose** (opcional) | Arranca Postgres dentro de un contenedor con un solo comando | Evita pelearse con la instalación |
-| Publicación | **Render + Neon** (gratis) | Render ejecuta el servidor; Neon guarda la base de datos | Los dos tienen plan gratuito sin caducidad |
-| App de escritorio | **Electron** + **electron-updater** | Convierte la web en un programa de Windows que se actualiza solo | Es JavaScript, como el frontend, y las actualizaciones con GitHub Releases son gratis |
+---
 
-## Estructura del proyecto
+The name blends *read* and *breadcrumbs*: the trail of crumbs you leave behind with every book, like in Hansel and Gretel. Readcrumbs keeps that trail for you, from the books you want to read to the pages you read today.
+
+## Screenshots
+
+| Home | Library |
+|---|---|
+| ![Home: what's being read right now](docs/screenshots/home.png) | ![Library shelves and yearly challenge](docs/screenshots/library.png) |
+| **Book page** | **Journal** |
+| ![Book page with rating and notes](docs/screenshots/book.png) | ![Reading journal with calendar](docs/screenshots/journal.png) |
+
+## Features
+
+- **Home.** The most-read books today, this week, this month, this year or of all time, with live data from [Open Library](https://openlibrary.org). Browse by tags such as Fantasy, Thriller or Poetry, sorted by most read or best rated.
+- **For you.** Recommendations with an affinity score and the reason behind each one.
+- **Friends.** See what your friends are reading, keep reading streaks together, follow their activity and send each other recommendations.
+- **Library.** Your books on shelves (want to read, reading, read and abandoned), page-by-page progress, a yearly reading challenge, a year-in-review and your own collections.
+- **Journal.** What you read each day, with notes, quotes and a calendar of crumbs.
+- **Book pages.** Ratings in half stars, reviews, personal tags and cover art.
+- **Light and dark themes**, a responsive layout for phones, and an installable web app.
+- **Desktop app for Windows** that updates itself when a new version is released.
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Database | PostgreSQL, with plain SQL migrations applied automatically on startup |
+| Backend | Python, FastAPI and psycopg (hand-written SQL, no ORM) |
+| Frontend | HTML, CSS and vanilla JavaScript (no framework, no build step) |
+| Auth and security | Argon2 password hashing, cookie sessions, CSRF protection, login rate limiting, strict Content Security Policy |
+| Book data | Open Library API, cached in memory and in Postgres |
+| Desktop | Electron with electron-updater, released through GitHub Actions and GitHub Releases |
+| Hosting | Render (web service) and Neon (serverless Postgres) |
+
+## Project structure
 
 ```
 Readcrumbs/
-├── db/
-│   ├── schema.sql           ← crea las tablas del principio (empieza leyendo esto)
-│   ├── migraciones/         ← los cambios posteriores, en orden (001_..., 002_...)
-│   ├── datos_de_ejemplo.py  ← llena tu base local con personas y libros de prueba
-│   └── reset.sql            ← lo borra todo (solo en tu ordenador)
-├── backend/
-│   ├── requirements.txt     ← librerías de Python necesarias
-│   └── app/
-│       ├── main.py          ← monta la app: rutas, seguridad, página 404
-│       ├── config.py        ← lee la configuración (.env)
-│       ├── db.py            ← conexión con Postgres y migraciones
-│       ├── security.py      ← contraseñas, sesiones y cookies
-│       ├── ratelimit.py     ← límite de intentos de login
-│       ├── schemas.py       ← qué forma tienen los datos que entran y salen
-│       ├── common.py        ← cálculos compartidos: rachas, afinidad, amigos
-│       └── routes/
-│           ├── auth.py        ← registro, entrar, salir, borrar cuenta
-│           ├── books.py       ← tu biblioteca
-│           ├── catalog.py     ← ranking, géneros, ánimos y fichas (público)
-│           ├── foryou.py      ← "Para ti"
-│           ├── friends.py     ← amigos, rachas, actividad
-│           ├── journal.py     ← el diario
-│           ├── stats.py       ← reto anual y "Tu año en migas"
-│           ├── collections.py ← colecciones
-│           └── site.py        ← páginas HTML, robots.txt y sitemap.xml
-├── frontend/                ← lo que ve el navegador (HTML, CSS, JS)
-├── escritorio/              ← la app de Windows (Electron)
-│   ├── package.json         ← versión de la app y configuración del instalador
-│   └── src/main.js          ← abre la ventana y busca actualizaciones
-├── docs/                    ← guía de aprendizaje paso a paso
-├── docker-compose.yml       ← Postgres en Docker (opcional)
-├── iniciar.bat              ← doble clic para arrancar todo en tu ordenador
-├── iniciar.ps1              ← el script que hace el trabajo (comentado)
-├── render.yaml              ← configuración para publicar en Render
-└── .env.example             ← plantilla de configuración
+├── backend/app/        FastAPI application: routes, security, database access
+├── frontend/           Pages, styles, scripts, fonts and icons served by the backend
+├── db/                 Base schema, migrations and a sample-data script
+├── escritorio/         Windows desktop app (Electron)
+├── docs/               Step-by-step guide to how everything works (in Spanish)
+├── docker-compose.yml  Local Postgres in Docker
+├── iniciar.bat         One-click local start on Windows
+└── render.yaml         Render deployment blueprint
 ```
 
-## Cómo arrancarlo en tu ordenador
+## Running locally
 
-### La forma rápida: doble clic en `iniciar.bat`
+### Requirements
 
-Solo necesitas tener instalados, una única vez:
+- [Python 3.11 or newer](https://www.python.org/downloads/)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), or a local PostgreSQL server
 
-- **Python 3.11 o superior** ([descarga](https://www.python.org/downloads/); al instalar, marca *Add python.exe to PATH*).
-- **Docker Desktop** ([descarga](https://www.docker.com/products/docker-desktop/)), o un Postgres instalado en tu ordenador.
+### Quick start on Windows
 
-Después, cada vez que quieras ver la web, haz **doble clic en `iniciar.bat`**. El script:
+Double-click **`iniciar.bat`**. It creates the `.env` file, starts the database in Docker, sets up a virtual environment the first time, launches the server and opens http://localhost:8000.
 
-1. crea el `.env` si no existe;
-2. abre Docker Desktop si estaba cerrado y arranca la base de datos;
-3. la primera vez, crea el entorno virtual e instala las librerías (tarda un par de minutos; las siguientes veces es inmediato);
-4. arranca el servidor y abre http://localhost:8000 en el navegador.
-
-Para pararlo, pulsa `Ctrl + C` en la ventana negra o ciérrala. El código del script está en `iniciar.ps1`, comentado paso a paso.
-
-### A mano, paso a paso
-
-Es lo mismo que hace `iniciar.bat`, por si quieres entender cada paso o algo falla.
-
-#### 1. Base de datos
-
-**Opción A, con Docker** (recomendada). Instala [Docker Desktop](https://www.docker.com/products/docker-desktop/) y, desde la carpeta del proyecto:
+### Manual setup
 
 ```powershell
+# 1. Start PostgreSQL
 docker compose up -d
+
+# 2. Configure and install
+Copy-Item .env.example .env
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r backend/requirements.txt
+
+# 3. Run the server (tables and migrations are created automatically)
+uvicorn backend.app.main:app --reload
 ```
 
-**Opción B, Postgres instalado en tu ordenador.** Crea el usuario y la base:
+On macOS or Linux, use `cp .env.example .env` and `source .venv/bin/activate` instead.
+
+If you prefer a local PostgreSQL install over Docker, create the user and database first:
 
 ```powershell
 psql -U postgres -c "CREATE USER readcrumbs WITH PASSWORD 'readcrumbs';"
 psql -U postgres -c "CREATE DATABASE readcrumbs OWNER readcrumbs;"
 ```
 
-En los dos casos no hace falta crear las tablas: el backend las crea solo la primera vez que arranca, y cada vez que arranca aplica las migraciones nuevas de `db/migraciones/`. En Render pasa lo mismo con la base de Neon.
+### Sample data
 
-#### 2. Backend
-
-Estos comandos son para **PowerShell** (la terminal de VS Code en Windows), desde la carpeta del proyecto:
-
-```powershell
-Copy-Item .env.example .env          # configuración (no se sube a git)
-python -m venv .venv                 # crea un "entorno virtual": un Python aislado para este proyecto
-.venv\Scripts\Activate.ps1           # lo activa (verás "(.venv)" al principio de la línea)
-pip install -r backend/requirements.txt
-uvicorn backend.app.main:app --reload
-```
-
-> Si PowerShell dice que "la ejecución de scripts está deshabilitada" al activar el entorno, ejecuta una vez
-> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` y vuelve a probar.
->
-> En macOS/Linux sería `cp .env.example .env` y `source .venv/bin/activate`.
-
-`--reload` hace que el servidor se reinicie solo cada vez que guardas un cambio en el código.
-
-#### 3. Datos de ejemplo (opcional)
-
-Con la base de datos vacía, casi todas las pestañas salen en blanco. Para verlas llenas, con el entorno virtual activado:
+To see every page filled in, load a set of demo readers, books, journal entries and streaks:
 
 ```powershell
 python db/datos_de_ejemplo.py
 ```
 
-Crea varias personas inventadas, amigas entre sí, con libros, notas, días de lectura, diario y rachas. Entra con el usuario **demo** y la contraseña **readcrumbs**. Solo funciona con la base de datos de tu ordenador: nunca toca la de internet.
+Then sign in as **demo** with the password **readcrumbs**. The script only runs against a local database.
 
-#### 4. Abrir la web
+| URL | What it is |
+|---|---|
+| http://localhost:8000 | The web app |
+| http://localhost:8000/docs | Interactive API documentation |
 
-- **La web:** http://localhost:8000
-- **La API documentada (puedes probarla desde el navegador):** http://localhost:8000/docs
+## Deployment
 
-## Publicarla en internet (gratis)
+Readcrumbs runs on free tiers: the FastAPI service on **Render** and the database on **Neon**, both in Frankfurt.
 
-Paso a paso en [docs/05-publicar-en-internet.md](docs/05-publicar-en-internet.md).
+1. Create a Neon project and copy its connection string.
+2. Create a Render web service from this repository. `render.yaml` defines the build and start commands.
+3. Set the environment variables listed in `.env.example`, in particular `DATABASE_URL` and `SITE_URL`.
 
-## La app de escritorio
+Each deploy applies any pending database migrations on startup. The full walkthrough, including search engine setup, is in [docs/05-publicar-en-internet.md](docs/05-publicar-en-internet.md).
 
-Cómo probarla, compilar el instalador y publicar versiones que se actualizan solas: [docs/07-app-de-escritorio.md](docs/07-app-de-escritorio.md).
+## Desktop app
 
-## Guía de aprendizaje
+The Windows app in [`escritorio/`](escritorio/) wraps the published web app in its own window and checks GitHub Releases for updates in the background.
 
-0. [Cómo funciona todo junto](docs/00-como-funciona.md)
-1. [La base de datos](docs/01-base-de-datos.md)
-2. [El backend con FastAPI](docs/02-backend.md)
-3. [El frontend](docs/03-frontend.md)
-4. [Cuentas y seguridad](docs/04-cuentas-y-seguridad.md)
-5. [Publicar en internet y aparecer en Google](docs/05-publicar-en-internet.md)
-6. [Ejercicios y siguientes pasos](docs/06-siguientes-pasos.md)
-7. [La app de escritorio](docs/07-app-de-escritorio.md)
+```powershell
+cd escritorio
+npm install
+npm start          # run against the published site
+npm run local      # run against http://localhost:8000
+```
+
+Pushing a tag such as `v1.2.0` triggers the GitHub Actions workflow, which builds the installer and publishes it as a release. Installed copies pick up the new version on their own. Details in [docs/07-app-de-escritorio.md](docs/07-app-de-escritorio.md).
+
+## Documentation
+
+The [`docs/`](docs/) folder explains the whole project step by step, from the database schema to deployment (in Spanish):
+
+0. [How it all fits together](docs/00-como-funciona.md)
+1. [Database](docs/01-base-de-datos.md)
+2. [Backend](docs/02-backend.md)
+3. [Frontend](docs/03-frontend.md)
+4. [Accounts and security](docs/04-cuentas-y-seguridad.md)
+5. [Deployment and SEO](docs/05-publicar-en-internet.md)
+6. [Next steps](docs/06-siguientes-pasos.md)
+7. [Desktop app](docs/07-app-de-escritorio.md)
+
+## License
+
+© 2026 Vanesa. All rights reserved. The source code is public for reference; no license is granted to copy, modify or redistribute it.
+
+Book data and covers come from [Open Library](https://openlibrary.org).
