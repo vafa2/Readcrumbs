@@ -6,11 +6,22 @@
    barra de abajo del móvil, las secciones, las tarjetas, los paneles y
    diálogos, y piezas que salen en varias pantallas (baldas, rachas...).
 
-   Móvil y escritorio
-   ------------------
-   Las reglas de escritorio son las de por defecto. Las de móvil van
-   dentro de @media (max-width: 760px): solo se aplican cuando la ventana
-   mide 760 px de ancho o menos.
+   Ordenador, tablet y móvil
+   -------------------------
+   Las reglas de por defecto son las del ORDENADOR. Si la ventana se
+   estrecha (por ejemplo, a media pantalla), la cabecera se encoge por
+   pasos, pero sigue siendo la del ordenador: nada de barra de abajo.
+
+   El formato del móvil y el de la tablet dependen del TIPO de pantalla,
+   no solo de su ancho. `pointer: coarse` significa "se maneja con el
+   dedo" (móviles y tablets); con ratón o trackpad es `pointer: fine`.
+     - Móvil:  táctil y hasta 700 px de ancho.
+     - Tablet: táctil y de 701 a 1400 px (un iPad de 13" en horizontal
+       mide 1376 px). Es como el móvil, con la barra de abajo, pero
+       aprovecha la pantalla: rejillas de varias columnas y letra normal.
+     - Cualquier ventana de 600 px o menos usa el del móvil, sea lo que
+       sea, porque el del ordenador no cabe.
+   En CSS, la coma de un @media significa "o".
    ===================================================================== */
 
 
@@ -22,7 +33,7 @@
 .cab .marca { justify-self: start; }
 
 .nav { display: flex; gap: 2px; padding: 5px; border-radius: 999px; background: var(--verde-hondo); }
-.nav a { padding: 9px 19px; border-radius: 999px; color: rgba(255, 255, 255, .72); font-size: 15px; font-weight: 500; transition: color .15s ease, background-color .2s ease; }
+.nav a { padding: 9px 19px; border-radius: 999px; white-space: nowrap; color: rgba(255, 255, 255, .72); font-size: 15px; font-weight: 500; transition: color .15s ease, background-color .2s ease; }
 .nav a:hover { color: #fff; }
 .nav a[aria-current="page"] { background: var(--corteza); color: light-dark(#fff, #101715); font-weight: 600; }
 
@@ -30,6 +41,7 @@
 .cab__buscar { display: inline-flex; align-items: center; gap: 9px; height: 40px; width: 190px; padding: 0 15px; border-radius: 999px; background: var(--tarjeta); box-shadow: 0 1px 2px rgba(28, 43, 37, .06), 0 0 0 1px var(--linea); color: var(--gris); font-size: 14px; }
 .cab__buscar:hover { color: var(--tinta); }
 .cab__buscar .icono { width: 16px; height: 16px; }
+.cab__buscar-texto { white-space: nowrap; }
 .cab__mas { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--corteza-boton); color: var(--sobre-corteza); transition: transform .15s ease; }
 .cab__mas:hover { transform: rotate(90deg); }
 .cab__mas .icono { width: 20px; height: 20px; stroke-width: 2.4; }
@@ -244,24 +256,91 @@ html:has(dialog[open]) { overflow: hidden; }
 
 
 /* ---------------------------------------------------------------------
-   Barra inferior del móvil
+   Cabecera del ordenador en ventanas más estrechas
+   ---------------------------------------------------------------------
+   Por pasos: primero "Buscar" se queda en la lupa, luego la cápsula deja
+   de ir centrada en la ventana, luego el logo se queda en las migas y al
+   final todo se aprieta un poco. Así cabe hasta en 600 px. */
+@media (max-width: 1180px) {
+  .cab__buscar { width: 40px; padding: 0; justify-content: center; }
+  .cab__buscar-texto { display: none; }
+}
+@media (max-width: 1000px) {
+  .cab__fila { grid-template-columns: auto 1fr auto; gap: 16px; }
+  .cab .nav { justify-self: center; }
+  .nav a { padding: 9px 14px; }
+}
+@media (max-width: 860px) {
+  .cab .marca__nombre { display: none; }
+  .nav a { padding: 8px 12px; font-size: 14.5px; }
+}
+@media (max-width: 720px) {
+  .cab__fila { gap: 10px; }
+  .cab__derecha { gap: 8px; }
+  .nav a { padding: 8px 10px; font-size: 14px; }
+}
+
+
+/* ---------------------------------------------------------------------
+   Barra inferior del móvil y de la tablet
    --------------------------------------------------------------------- */
 .barra-m { display: none; }
 
 
 /* =====================================================================
-   MÓVIL
+   MÓVIL Y TABLET: cabecera sencilla y barra de abajo
    ===================================================================== */
-@media (max-width: 760px) {
-  body { font-size: 15px; }
+@media (max-width: 600px), (pointer: coarse) and (max-width: 1400px) {
   .cab__fila { grid-template-columns: 1fr auto; height: 66px; }
   .cab .marca { font-size: 19px; }
+  .cab .marca__nombre { display: inline; }
   .cab .marca__migas { width: 25px; height: 23px; }
   .nav, .cab__buscar, .cab__mas { display: none; }
   .cab__cuenta .avatar { --a: 34px; }
   .menu-cuenta { inset: 64px 14px auto auto; }
-
   .pagina { padding-bottom: 130px; }
+
+  /* Barra flotante de abajo: Inicio · Para ti · [+] · Amigos · Biblioteca.
+     En claro es verde muy clarito con iconos oscuros; en oscuro, verde de noche. */
+  .barra-m {
+    position: fixed; left: 14px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 40;
+    height: 68px; border-radius: 24px; display: flex; justify-content: space-around; align-items: center;
+    background: light-dark(rgba(226, 235, 223, .92), rgba(31, 44, 39, .94));
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 10px 28px light-dark(rgba(28, 43, 37, .12), rgba(0, 0, 0, .4)), 0 0 0 1px light-dark(rgba(28, 43, 37, .06), rgba(255, 255, 255, .05));
+  }
+  .barra-m a { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 56px; color: light-dark(#6f7d76, rgba(238, 242, 238, .55)); font-size: 10.5px; font-weight: 600; }
+  .barra-m a[aria-current="page"] { color: light-dark(#1c2b25, #fff); }
+  .barra-m a[aria-current="page"]::after { content: ""; width: 6px; height: 6px; background: var(--corteza); clip-path: polygon(18% 30%, 52% 6%, 90% 22%, 96% 62%, 64% 94%, 20% 86%, 4% 58%); }
+  .barra-m a[aria-current="page"] .barra-m__texto { display: none; }
+  .barra-m .icono { width: 24px; height: 24px; }
+  .barra-m__mas { width: 52px; height: 52px; border-radius: 17px; display: grid; place-items: center; background: var(--corteza-boton); color: var(--sobre-corteza); box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--corteza) 70%, transparent); }
+  .barra-m__mas .icono { width: 26px; height: 26px; stroke-width: 2.3; }
+}
+
+/* Tablet: lo mismo que el móvil, pero más grande y con la barra de abajo
+   centrada (en un iPad en horizontal, de lado a lado quedaría enorme). */
+@media (pointer: coarse) and (min-width: 701px) and (max-width: 1400px) {
+  .cab__fila { height: 76px; }
+  .cab .marca { font-size: 22px; }
+  .cab .marca__migas { width: 29px; height: 26px; }
+  .cab__cuenta .avatar { --a: 40px; }
+  .menu-cuenta { inset: 72px var(--margen) auto auto; }
+  .pagina { padding-bottom: 150px; }
+  .barra-m { left: 50%; right: auto; width: min(640px, calc(100% - 48px)); transform: translateX(-50%);
+    height: 76px; border-radius: 26px; bottom: calc(20px + env(safe-area-inset-bottom)); }
+  .barra-m a { min-width: 84px; font-size: 12px; }
+  .barra-m .icono { width: 26px; height: 26px; }
+  .barra-m__mas { width: 56px; height: 56px; border-radius: 18px; }
+}
+
+
+/* =====================================================================
+   SOLO MÓVIL
+   ===================================================================== */
+@media (max-width: 600px), (pointer: coarse) and (max-width: 700px) {
+  body { font-size: 15px; }
+
   .filtros { flex-wrap: nowrap; overflow-x: auto; margin-right: calc(var(--margen) * -1); padding-right: var(--margen); scrollbar-width: none; }
   .filtros::-webkit-scrollbar { display: none; }
   .seccion { margin-top: 38px; }
@@ -282,23 +361,6 @@ html:has(dialog[open]) { overflow: hidden; }
   .racha__dias span { font-size: 16px; }
   .racha .portada { width: 52px; }
   .semana .miga { --t: 20px; }
-
-  /* Barra flotante de abajo: Inicio · Para ti · [+] · Amigos · Biblioteca.
-     En claro es verde muy clarito con iconos oscuros; en oscuro, verde de noche. */
-  .barra-m {
-    position: fixed; left: 14px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 40;
-    height: 68px; border-radius: 24px; display: flex; justify-content: space-around; align-items: center;
-    background: light-dark(rgba(226, 235, 223, .92), rgba(31, 44, 39, .94));
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    box-shadow: 0 10px 28px light-dark(rgba(28, 43, 37, .12), rgba(0, 0, 0, .4)), 0 0 0 1px light-dark(rgba(28, 43, 37, .06), rgba(255, 255, 255, .05));
-  }
-  .barra-m a { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 56px; color: light-dark(#6f7d76, rgba(238, 242, 238, .55)); font-size: 10.5px; font-weight: 600; }
-  .barra-m a[aria-current="page"] { color: light-dark(#1c2b25, #fff); }
-  .barra-m a[aria-current="page"]::after { content: ""; width: 6px; height: 6px; background: var(--corteza); clip-path: polygon(18% 30%, 52% 6%, 90% 22%, 96% 62%, 64% 94%, 20% 86%, 4% 58%); }
-  .barra-m a[aria-current="page"] .barra-m__texto { display: none; }
-  .barra-m .icono { width: 24px; height: 24px; }
-  .barra-m__mas { width: 52px; height: 52px; border-radius: 17px; display: grid; place-items: center; background: var(--corteza-boton); color: var(--sobre-corteza); box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--corteza) 70%, transparent); }
-  .barra-m__mas .icono { width: 26px; height: 26px; stroke-width: 2.3; }
 
   .dialogo { width: calc(100vw - 20px); border-radius: 24px; }
   .dialogo__caja { padding: 20px; }
@@ -434,7 +496,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .estados button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 11px 6px; border-radius: 12px; background: var(--tarjeta); box-shadow: 0 0 0 1px var(--linea); font-size: 13.5px; font-weight: 600; }
 .estados button:hover { box-shadow: 0 0 0 2px var(--pizarra); color: var(--pizarra); }
 
-@media (max-width: 760px) {
+@media (max-width: 600px), (pointer: coarse) and (max-width: 700px) {
   .ficha__top { padding: 64px 20px 24px; }
   .ficha__dentro { flex-direction: column; align-items: center; text-align: center; gap: 18px; }
   .ficha__top .portada { width: 140px; }

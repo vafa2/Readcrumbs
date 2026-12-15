@@ -208,7 +208,8 @@ h1, h2, h3, h4, h5 { font-family: var(--display); font-weight: 700; line-height:
 .ver:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* Cosas que solo se ven en el móvil (por ejemplo, el enlace al Diario de la Biblioteca). */
 .solo-movil { display: none !important; }
-@media (max-width: 760px) { .solo-movil { display: inline-flex !important; } }
+/* También en la tablet: la barra de abajo de las dos no tiene Diario. */
+@media (max-width: 600px), (pointer: coarse) and (max-width: 1400px) { .solo-movil { display: inline-flex !important; } }
 
 
 /* ---------------------------------------------------------------------

@@ -85,7 +85,24 @@ Las clases siguen un patrón llamado **BEM**: `bloque__parte--variante`. Por eje
 
 ### Responsive
 
-`@media (max-width: 760px) { ... }` aplica reglas solo en pantallas estrechas (móviles): ahí desaparece la cápsula de arriba y aparece la barra flotante de abajo con el botón +. Los tamaños de letra usan `clamp(mínimo, ideal, máximo)` para crecer poco a poco con la pantalla.
+Hay tres formatos, y no dependen solo del ancho sino también del **tipo de pantalla**. `@media (pointer: coarse)` es verdad cuando se maneja con el dedo (móviles y tablets) y falso con ratón o trackpad:
+
+| Formato | Cuándo | Cómo se ve |
+|---|---|---|
+| Ordenador | Con ratón, a cualquier ancho desde 600 px | Cápsula de secciones arriba. Si la ventana se estrecha (por ejemplo, a media pantalla), la cabecera se encoge por pasos: "Buscar" se queda en la lupa, el logo en las migas... pero nunca pasa al formato del móvil. |
+| Tablet | Táctil, de 701 a 1400 px (un iPad de 13" en horizontal mide 1376) | Como el móvil (cabecera con el logo y tu cuenta, barra flotante abajo con el +), pero más grande y con el contenido en varias columnas. |
+| Móvil | Táctil hasta 700 px, o cualquier ventana de 600 px o menos | La barra flotante de abajo y todo en una columna. |
+
+En los CSS se escribe así (la coma de un `@media` significa "o"):
+
+```css
+/* Móvil y tablet: cabecera sencilla y barra de abajo */
+@media (max-width: 600px), (pointer: coarse) and (max-width: 1400px) { ... }
+/* Solo móvil */
+@media (max-width: 600px), (pointer: coarse) and (max-width: 700px) { ... }
+```
+
+Cuando el JavaScript necesita saberlo (por ejemplo, para calcular cuántos libros caben en una balda) usa `esMovil()` de `ui.js`, que pregunta lo mismo con `matchMedia`. Los tamaños de letra usan `clamp(mínimo, ideal, máximo)` para crecer poco a poco con la pantalla.
 
 ### Portadas dibujadas y *container queries*
 

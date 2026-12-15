@@ -140,7 +140,7 @@ button.fila-racha:hover b { text-decoration: underline; text-underline-offset: 3
   .amigos__lado { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 600px), (pointer: coarse) and (max-width: 700px) {
   .amigos__cab .boton { margin-bottom: 4px; min-height: 38px; padding: 0 14px; font-size: 14px; }
   .historias { gap: 14px; margin-top: 18px; margin-right: calc(var(--margen) * -1); }
   .historia__aro { width: 66px; height: 66px; }

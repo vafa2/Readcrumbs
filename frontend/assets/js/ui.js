@@ -90,6 +90,11 @@ const ICONOS = {
 // useGrouping "always": que 5401 salga "5.401" (en español, por defecto, los
 // números de 4 cifras no llevan punto).
 const formatoNumero = new Intl.NumberFormat("es-ES", { useGrouping: "always" });
+// ¿Se está viendo con el formato del móvil? Es la misma condición que el
+// @media "solo móvil" de los CSS: táctil y estrecho, o cualquier ventana
+// de 600 px o menos (ver el comentario del principio de app.css).
+export const esMovil = () => matchMedia("(max-width: 600px), (pointer: coarse) and (max-width: 700px)").matches;
+
 export const numero = (n) => formatoNumero.format(n ?? 0);
 
 // 4.5 → "4,5"; 4 → "4,0" (las notas siempre con un decimal, como en las maquetas).

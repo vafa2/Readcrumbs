@@ -78,7 +78,7 @@
   .de-amigos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 600px), (pointer: coarse) and (max-width: 700px) {
   .para-ti__arriba { margin-top: 20px; gap: 18px; }
   .apuesta { grid-template-columns: 112px 1fr; gap: 0 18px; padding: 18px; border-radius: 22px; }
   .apuesta__datos { display: contents; }

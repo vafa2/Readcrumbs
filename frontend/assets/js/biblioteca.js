@@ -16,7 +16,7 @@ import { actualizarPagina, anotar, confirmar, pedirTexto } from "./dialogos.js";
 import { rastroDecorativo, rastroProgreso } from "./ficha.js";
 import { iniciar } from "./marco.js";
 import {
-  $, $$, ESTADOS, MESES, avisar, h, icono, leerFecha, nota, numero, plural, portada, tratarError, vacio,
+  $, $$, ESTADOS, MESES, avisar, esMovil, h, icono, leerFecha, nota, numero, plural, portada, tratarError, vacio,
 } from "./ui.js";
 
 const ANIO = new Date().getFullYear();
@@ -221,7 +221,7 @@ function prepararOrden() {
 // Cuántos libros caben en una balda con el ancho que hay ahora.
 function porBalda() {
   const ancho = $("#estantes").clientWidth || 900;
-  const libro = innerWidth <= 760 ? 96 : 134;
+  const libro = esMovil() ? 96 : 134;
   return Math.max(3, Math.floor((ancho - 30) / libro));
 }
 
@@ -245,7 +245,7 @@ function pintarEstantes() {
   const estantes = [];
   if (estado.filtro === "") {
     // Vista "Todo": una balda por grupo, con un "Ver todos".
-    const cabe = innerWidth <= 760 ? 12 : porBalda();
+    const cabe = esMovil() ? 12 : porBalda();
     const leidos = deEstado("leido");
     const esteAnio = leidos.filter((l) => leerFecha(l.finished_at)?.getFullYear() === ANIO);
     const antes = leidos.filter((l) => !esteAnio.includes(l));
@@ -500,7 +500,7 @@ async function abrirColeccion(id) {
       } } }),
     ),
     ...(c.books.length
-      ? trocear(c.books, innerWidth <= 760 ? 3 : 4).map((trozo) => balda(trozo))
+      ? trocear(c.books, esMovil() ? 3 : 4).map((trozo) => balda(trozo))
       : [vacio("Esta colección está vacía. Abre la ficha de un libro y márcala en «Tus colecciones».")]),
     c.books.length ? h("p", { class: "campo__ayuda", text: "Para sacar un libro, ábrelo y desmárcala en «Tus colecciones»." }) : null,
   );

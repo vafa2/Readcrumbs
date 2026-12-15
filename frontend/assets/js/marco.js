@@ -80,7 +80,10 @@ function pintarCabecera(pagina, yo) {
   const derecha = h("div", { class: "cab__derecha" });
   if (yo) {
     derecha.append(
-      h("button", { type: "button", class: "cab__buscar", on: { click: () => abrirAnadir({ titulo: "Buscar un libro" }) } }, icono("buscar"), "Buscar"),
+      // En ventanas estrechas el texto "Buscar" se esconde y queda la lupa;
+      // aria-label hace que el lector de pantalla lo siga diciendo.
+      h("button", { type: "button", class: "cab__buscar", "aria-label": "Buscar un libro", title: "Buscar un libro", on: { click: () => abrirAnadir({ titulo: "Buscar un libro" }) } },
+        icono("buscar"), h("span", { class: "cab__buscar-texto", text: "Buscar" })),
       h("button", { type: "button", class: "cab__mas", "aria-label": "Añadir libro", title: "Añadir libro", on: { click: () => abrirAnadir() } }, icono("mas")),
       h("button", { type: "button", class: "cab__cuenta", "aria-label": `Tu cuenta: ${yo.display_name}`, popovertarget: "menu-cuenta" }, avatar(yo)),
       menuCuenta(yo),
