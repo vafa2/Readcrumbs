@@ -89,10 +89,31 @@ async def security_headers(request: Request, call_next):
     # HSTS: "a partir de ahora, entra siempre por HTTPS". Solo en producción.
     if COOKIE_SECURE:
         response.headers["Strict-Transport-Security"] = "max-age=31536000"
-    # Las respuestas de la API son personales: que nadie las guarde en caché.
-    if request.url.path.startswith("/api/"):
-        response.headers["Cache-Control"] = "no-store"
+    response.headers.setdefault("Cache-Control", cache_control(request.url.path))
     return response
+
+
+def cache_control(path: str) -> str:
+    """
+    Cuánto tiempo puede guardar el navegador cada respuesta (su "caché").
+
+    Sin esta cabecera, el navegador decide por su cuenta y puede seguir
+    usando un base.css viejo durante horas después de publicar uno nuevo:
+    la página nueva sale con los estilos de antes y parece rota.
+
+    - API: no-store. Son datos personales; no se guardan nunca.
+    - HTML, CSS y JS: no-cache. Se pueden guardar, pero ANTES de usarlos el
+      navegador pregunta "¿ha cambiado?" (con la ETag, una huella del
+      fichero). Si no ha cambiado, el servidor contesta 304 sin enviar nada
+      y va igual de rápido; si ha cambiado, llega el nuevo al momento.
+    - Fuentes e imágenes: un día. Cambian muy poco y, cuando cambian, suelen
+      cambiar también de nombre.
+    """
+    if path.startswith("/api/"):
+        return "no-store"
+    if path.startswith("/assets/fonts/") or path.startswith("/assets/img/"):
+        return "public, max-age=86400"
+    return "no-cache"
 
 
 # ---------------------------------------------------------------------------

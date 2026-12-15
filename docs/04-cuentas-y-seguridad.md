@@ -60,6 +60,7 @@ El middleware `security_headers` añade a cada respuesta:
 - `X-Content-Type-Options: nosniff` y `Referrer-Policy`: pequeños endurecimientos del navegador.
 - `Permissions-Policy: camera=(), microphone=(), geolocation=()`: ninguna página, ni siquiera la nuestra, puede pedir la cámara, el micrófono o la ubicación. La web no los necesita: escanear códigos de barras será cosa de la app del móvil.
 - `Strict-Transport-Security` (solo en producción): obliga a usar siempre HTTPS.
+- `Cache-Control`: cuánto puede guardar el navegador cada respuesta. La API nunca se guarda (`no-store`). El HTML, el CSS y el JS se guardan pero se comprueban antes de usarlos (`no-cache`), para que después de publicar una versión nueva nadie vea la página con los estilos viejos. Ver `cache_control` en `main.py`.
 
 ## Quién ve qué
 
