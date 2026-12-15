@@ -4,6 +4,11 @@
    formulario. En el móvil, solo el formulario.
    ========================================================================= */
 
+/* El hueco de la barra de desplazamiento siempre reservado: "Crear cuenta"
+   es más largo que "Entrar" y hace aparecer la barra; sin esto, al cambiar
+   de pestaña todo se estrecharía unos píxeles y daría un saltito. */
+html { scrollbar-gutter: stable; }
+
 .acceso { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 100dvh; }
 
 /* Panel izquierdo ---------------------------------------------------------- */
@@ -28,7 +33,9 @@
   clip-path: polygon(18% 30%, 52% 6%, 90% 22%, 96% 62%, 64% 94%, 20% 86%, 4% 58%); }
 
 /* Formulario ------------------------------------------------------------- */
-.acceso__hoja { display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 30rem; margin-inline: auto; padding: 56px 24px; }
+/* Arriba, a la misma altura en las dos pestañas (centrado, el formulario
+   largo de "Crear cuenta" subiría y las pestañas cambiarían de sitio). */
+.acceso__hoja { display: flex; flex-direction: column; justify-content: flex-start; width: 100%; max-width: 30rem; margin-inline: auto; padding: clamp(56px, 16vh, 150px) 24px 56px; }
 .acceso__marca-movil { display: none; }
 
 /* Pestañas: dos palabras; la activa con una línea color corteza debajo. */

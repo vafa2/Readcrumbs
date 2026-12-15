@@ -23,8 +23,8 @@
 //   4. En segundo plano busca versiones nuevas en GitHub Releases. Si hay
 //      una, la descarga y pregunta si quieres reiniciar para usarla.
 //
-// Lo que no es la biblioteca (la portada, privacidad, enlaces externos) se
-// abre en el navegador normal: la app solo enseña lo que es "la app".
+// Lo que no es la app (privacidad, enlaces externos) se abre en el
+// navegador normal: la app solo enseña sus pestañas.
 // ============================================================================
 
 const path = require("node:path");
@@ -52,8 +52,9 @@ if (app.isPackaged && !ORIGEN.startsWith("https://")) {
   throw new Error(`La dirección del servidor tiene que empezar por https:// (ahora es ${ORIGEN})`);
 }
 
-// Páginas que se abren dentro de la ventana. El resto va al navegador.
-const PAGINAS_DE_LA_APP = new Set(["/entrar", "/biblioteca"]);
+// Páginas que se abren dentro de la ventana: las cinco pestañas y la de
+// entrar. El resto va al navegador.
+const PAGINAS_DE_LA_APP = new Set(["/", "/para-ti", "/amigos", "/biblioteca", "/diario", "/entrar"]);
 const PAGINA_INICIAL = "/biblioteca";
 
 // Una "marca" que se añade a la identificación del navegador (User-Agent).
@@ -163,8 +164,8 @@ function crearVentana() {
   });
 }
 
-// Qué hacer con cada dirección: "app" (se queda en la ventana), "inicio"
-// (la portada: dentro de la app no tiene sentido, se va a /entrar) o "fuera".
+// Qué hacer con cada dirección: "app" (se queda en la ventana) o "fuera"
+// (se abre en el navegador).
 function clasificar(direccion) {
   let url;
   try {
@@ -173,7 +174,6 @@ function clasificar(direccion) {
     return "fuera";
   }
   if (url.origin !== ORIGEN) return "fuera";
-  if (url.pathname === "/") return "inicio";
   if (PAGINAS_DE_LA_APP.has(url.pathname)) return "app";
   return "fuera";
 }
@@ -188,13 +188,7 @@ function vigilarNavegacion(evento, direccion) {
     return;
   }
   evento.preventDefault();
-  if (tipo === "inicio") {
-    // Pasa al salir de la cuenta: la web vuelve a la portada, y en la app
-    // lo natural es volver a la pantalla de entrar.
-    ventana.loadURL(ORIGEN + "/entrar");
-  } else {
-    abrirEnNavegador(direccion);
-  }
+  abrirEnNavegador(direccion);
 }
 
 function abrirEnNavegador(direccion) {

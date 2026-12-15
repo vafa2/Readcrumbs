@@ -121,17 +121,24 @@ def cache_control(path: str) -> str:
 # ---------------------------------------------------------------------------
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
+# Entrar y crear cuenta no necesitan token: son justo las rutas que DAN la
+# sesión y el token. Si el navegador guardara una cookie de sesión vieja
+# (caducada, o de antes de salir) sin su csrf_token, exigirlo aquí dejaría
+# a la persona sin poder volver a entrar. Siguen protegidas: piden JSON, y
+# otra web no puede mandar JSON a Readcrumbs sin que el navegador lo frene.
+CSRF_EXEMPT = {"/api/auth/login", "/api/auth/signup"}
+
 
 @app.middleware("http")
 async def csrf_protect(request: Request, call_next):
     """
     En peticiones que cambian algo y que llevan cookie de sesión, exige que
     la cabecera X-CSRF-Token coincida con la cookie csrf_token.
-    Signup y login no llevan aún sesión, así que no se ven afectados.
     """
     if (
         request.method in UNSAFE_METHODS
         and request.url.path.startswith("/api/")
+        and request.url.path not in CSRF_EXEMPT
         and SESSION_COOKIE in request.cookies
     ):
         cookie = request.cookies.get(CSRF_COOKIE)

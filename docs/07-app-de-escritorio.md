@@ -66,7 +66,7 @@ Al hacer doble clic en el icono, `main.js`:
 1. **Abre la ventana con la pantalla de espera** (`espera.html`). Va dentro de la app, así que se ve al instante aunque no haya internet.
 2. **Pregunta al servidor si está despierto** pidiendo `/robots.txt`. El plan gratuito de Render se duerme tras 15 minutos sin visitas y tarda hasta un minuto en arrancar. Si tarda más de 2,5 segundos, la pantalla lo explica: *"Despertando el servidor…"*. Si no hay internet, muestra *"Sin conexión"* con un botón de **Reintentar**.
 3. **Carga `/biblioteca`.** Si no hay sesión, la propia web te manda a `/entrar`.
-4. **Decide qué se abre dentro y qué fuera.** Solo `/entrar` y `/biblioteca` se abren en la ventana. La portada, la página de privacidad y cualquier enlace externo se abren en tu navegador normal. Al salir de la cuenta, la web va a la portada, y la app lo cambia por `/entrar`.
+4. **Decide qué se abre dentro y qué fuera.** Las cinco pestañas (Inicio, Para ti, Amigos, Biblioteca y Diario) y `/entrar` se abren en la ventana. La página de privacidad y cualquier enlace externo se abren en tu navegador normal.
 5. **Busca actualizaciones** al abrirse y cada 4 horas (ver más abajo).
 
 ### Las cuentas y la sesión

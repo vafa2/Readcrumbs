@@ -32,6 +32,10 @@ CSRF (*Cross-Site Request Forgery*) es cuando una web maliciosa intenta que tu n
 1. `SameSite=Lax`, ya explicado.
 2. **Double submit cookie**: al entrar recibes también la cookie `csrf_token`, que el JavaScript sí puede leer. En cada POST, PUT, PATCH o DELETE, el frontend copia su valor en la cabecera `X-CSRF-Token`. El middleware `csrf_protect` (en `main.py`) comprueba que cookie y cabecera coinciden. Otra web no puede leer tus cookies de Readcrumbs, así que no puede poner la cabecera correcta.
 
+Entrar y crear cuenta (`/api/auth/login` y `/api/auth/signup`) no piden el token, porque son justo las rutas que lo dan: si el navegador conservara una cookie de sesión vieja sin su token, no podrías volver a entrar. Siguen protegidas porque solo aceptan JSON, y una web ajena no puede enviar JSON a Readcrumbs sin que el navegador lo bloquee.
+
+**Un detalle al salir.** Para borrar una cookie, el servidor la vuelve a enviar caducada y con los mismos atributos. Con el prefijo `__Host-` el navegador exige `Secure` también al borrarla; si falta, ignora la orden y la sesión vieja se queda guardada. Por eso `end_session` repite `secure`, `httponly` y `samesite`.
+
 ## Límite de intentos
 
 `ratelimit.py` cuenta los intentos recientes y responde **429** cuando alguien se pasa:

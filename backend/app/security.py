@@ -121,8 +121,11 @@ def end_session(conn: Connection, response: Response, token: str | None) -> None
     """Borra la sesión de la base de datos y la cookie del navegador."""
     if token:
         conn.execute("DELETE FROM sessions WHERE token_hash = %s", [_hash_token(token)])
-    response.delete_cookie(SESSION_COOKIE, path="/")
-    response.delete_cookie(CSRF_COOKIE, path="/")
+    # Para borrar una cookie hay que repetir sus atributos. Sobre todo
+    # Secure: el navegador no deja tocar una cookie __Host- sin él, así que
+    # sin secure=COOKIE_SECURE la de sesión se quedaría puesta tras salir.
+    response.delete_cookie(SESSION_COOKIE, path="/", secure=COOKIE_SECURE, httponly=True, samesite="lax")
+    response.delete_cookie(CSRF_COOKIE, path="/", secure=COOKIE_SECURE, samesite="lax")
 
 
 def session_token(request: Request) -> str | None:
