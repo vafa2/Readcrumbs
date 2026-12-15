@@ -54,8 +54,23 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      # electron-builder crea Readcrumbs-Setup.exe y latest.yml y los sube a un
-      # borrador de release. GITHUB_TOKEN es una contraseña temporal que
+      # Creamos nosotros el borrador antes de compilar. electron-builder sube
+      # varios archivos a la vez (el instalador, latest.yml y el .blockmap) y,
+      # si el borrador aún no existe, cada subida puede crear el suyo: así
+      # salieron dos borradores en la v1.0.0. Si ya existe, lo reutiliza.
+      # "gh" es la herramienta de GitHub para la terminal; viene instalada
+      # en los ordenadores de GitHub Actions.
+      - name: Crear el borrador de la versión
+        shell: bash
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --draft --title "${GITHUB_REF_NAME#v}" --notes ""
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # electron-builder crea Readcrumbs-Setup.exe y latest.yml y los sube al
+      # borrador de arriba. GITHUB_TOKEN es una contraseña temporal que
       # GitHub da a esta tarea; no hay que crear nada.
       - name: Compilar y publicar
         run: npm run publicar
