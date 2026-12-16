@@ -122,13 +122,13 @@ def trending(period: str, limit: int = LIST_SIZE, lang: str = "es") -> list[dict
     `lang` ("es" o "en") decide de qué idioma buscamos el título.
     """
     path, params, key = _trending_query(period, lang)
-    return _clean_works(_get_json(path, params).get(key, []), lang)[:limit]
+    return clean_works(_get_json(path, params).get(key, []), lang)[:limit]
 
 
 def tag_books(slug: str, order: str, limit: int = 12, lang: str = "es") -> list[dict]:
     """Los libros de una etiqueta, los más leídos o los mejor valorados."""
     path, params, key = _tag_query(slug, order, lang)
-    works = _clean_works(_get_json(path, params).get(key, []), lang)[:limit]
+    works = clean_works(_get_json(path, params).get(key, []), lang)[:limit]
     genre = TAGS_BY_SLUG[slug][2]
     for work in works:
         work["genre"] = genre
@@ -187,7 +187,7 @@ _refreshing: set[str] = set()                   # direcciones que se están reno
 
 
 def _get_json(path: str, params: dict) -> dict:
-    url = f"{BASE}{path}?{urllib.parse.urlencode(params)}"
+    url = _url(path, params)
 
     saved = _memory.get(url) or _read_saved(url)
     if saved:
@@ -198,6 +198,43 @@ def _get_json(path: str, params: dict) -> dict:
         return data
 
     return _fetch_once(url, TIMEOUT_SECONDS)
+
+
+def saved_json(path: str, params: dict) -> tuple[float, dict] | None:
+    """
+    La copia que tengamos de esa consulta, SIN preguntar nunca a Open
+    Library: (cuándo la pedimos, datos) o None si no hay ninguna.
+
+    La usa el motor de recomendaciones (recommender.py), que prefiere
+    enseñarte YA lo que tiene y pedir lo que falta en segundo plano.
+    """
+    url = _url(path, params)
+    saved = _memory.get(url) or _read_saved(url)
+    if saved:
+        _memory[url] = saved
+    return saved
+
+
+def refresh(path: str, params: dict) -> dict:
+    """
+    Pide la consulta a Open Library AHORA (con la paciencia del segundo
+    plano) y guarda la copia. Lanza OpenLibraryError si no contesta.
+    """
+    return _fetch_once(_url(path, params), BACKGROUND_TIMEOUT_SECONDS, older_than=time.time() - 60)
+
+
+def fetch_now(path: str, params: dict) -> dict:
+    """
+    Pregunta a Open Library sin mirar ni guardar copias. Para consultas que
+    solo se hacen una vez (por ejemplo, "¿de qué temas es este libro?",
+    cuya respuesta guarda el motor en su propia tabla). Lanza
+    OpenLibraryError si no contesta.
+    """
+    return _download(_url(path, params), BACKGROUND_TIMEOUT_SECONDS)
+
+
+def _url(path: str, params: dict) -> str:
+    return f"{BASE}{path}?{urllib.parse.urlencode(params)}"
 
 
 def _fetch_once(url: str, timeout: float, older_than: float | None = None) -> dict:
@@ -287,8 +324,10 @@ def _download(url: str, timeout: float) -> dict:
 #      tenga que esperar a Open Library.
 #   2. Después descarga las portadas de esas listas que aún no tengamos
 #      (covers.prefetch, varias a la vez) y las deja en memoria.
-#   3. Hace lo mismo con las portadas de los libros de vuestras bibliotecas.
-#   4. Una vez al día, borra las portadas que ya nadie ve.
+#   3. Busca los temas de los libros de vuestras bibliotecas que aún no
+#      conozca el motor de recomendaciones (ver recommender.py).
+#   4. Descarga las portadas de los libros de vuestras bibliotecas.
+#   5. Una vez al día, borra las portadas que ya nadie ve.
 # Luego duerme 10 minutos y vuelta a empezar.
 #
 # En Render gratis el servidor "se duerme" si nadie entra en 15 minutos,
@@ -312,6 +351,11 @@ def _prepare_forever() -> None:
     while True:
         try:
             prepare_once()
+            # Los temas de los libros de vuestras bibliotecas que aún no
+            # conocemos (los necesita el motor de recomendaciones). Se
+            # importa aquí dentro porque recommender.py importa este archivo.
+            from . import recommender
+            recommender.prepare_libraries()
             covers.prefetch_library()
             covers.flush_used()
             if time.time() - last_cleanup > 24 * 60 * 60:
@@ -343,7 +387,7 @@ def prepare_once() -> dict:
     summary = {"lists": 0, "renewed": 0, "failed": 0, "covers": 0}
     cover_keys = []
     for path, params, key, lang in _all_queries():
-        url = f"{BASE}{path}?{urllib.parse.urlencode(params)}"
+        url = _url(path, params)
         saved = _memory.get(url) or _read_saved(url)
         data = saved[1] if saved else None
         if saved:
@@ -358,7 +402,7 @@ def prepare_once() -> dict:
         if data is None:
             continue
         summary["lists"] += 1
-        works = _clean_works(data.get(key, []), lang)[:LIST_SIZE]
+        works = clean_works(data.get(key, []), lang)[:LIST_SIZE]
         cover_keys += [(w["cover_id"], "M") for w in works]
     # Las portadas, al final: es lo más lento (cada una viene de archive.org).
     summary["covers"] = covers.prefetch(cover_keys)
@@ -371,13 +415,15 @@ def prepare_once() -> dict:
 # De una obra de Open Library a un libro de Readcrumbs
 # ---------------------------------------------------------------------------
 WORK_KEY = re.compile(r"^/works/OL\d+W$")
+# Letras japonesas, chinas, coreanas, cirílicas, griegas, árabes y hebreas.
+OTHER_ALPHABETS = re.compile(r"[\u0370-\u03ff\u0400-\u04ff\u0590-\u06ff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
 
 # Si la "edición en español" tiene estas palabras, no es el libro sino una
 # guía o un resumen sobre él: mejor quedarnos con el título original.
 NOT_THE_BOOK = re.compile(r"\b(gu[ií]a|resumen|an[aá]lisis|cuaderno|summary|workbook|study)\b", re.IGNORECASE)
 
 
-def _clean_works(works: list[dict], lang: str = "es") -> list[dict]:
+def clean_works(works: list[dict], lang: str = "es") -> list[dict]:
     result = []
     for work in works:
         key = work.get("key") or ""
@@ -386,8 +432,8 @@ def _clean_works(works: list[dict], lang: str = "es") -> list[dict]:
         title, cover_id = _title_and_cover(work, lang)
         if not cover_id:
             continue                       # sin portada queda feo en Inicio
-        if not re.search(r"[A-Za-zÀ-ÿ]", title):
-            continue                       # título solo en otro alfabeto (japonés, ruso...): no se podría leer
+        if not re.search(r"[A-Za-zÀ-ÿ]", title) or OTHER_ALPHABETS.search(title):
+            continue                       # título (o parte) en otro alfabeto (japonés, ruso...): no se podría leer
         result.append({
             "ol_key": key,
             "title": title[:300],
@@ -397,6 +443,13 @@ def _clean_works(works: list[dict], lang: str = "es") -> list[dict]:
             "cover_id": int(cover_id),
             "cover_url": covers.local_url(cover_id),     # /portadas/123-M.jpg (ver covers.py)
             "genre": genre_from_subjects(work.get("subject") or []),
+            # Los temas, ya limpios: los usa el motor de recomendaciones.
+            "subjects": clean_subjects(work.get("subject") or []),
+            # Las claves de sus autores en Open Library, [(clave, nombre)],
+            # si se pidieron (el motor las pide para "Más de autores...").
+            "author_keys": _author_keys(work),
+            # En qué idiomas tiene ediciones ("spa", "eng"...), si se pidió.
+            "languages": work.get("language"),
             # Lo que dicen los lectores de Open Library:
             "rating": round(work["ratings_average"], 2) if work.get("ratings_average") else None,
             "ratings": work.get("ratings_count") or 0,
@@ -405,6 +458,15 @@ def _clean_works(works: list[dict], lang: str = "es") -> list[dict]:
             "want": work.get("want_to_read_count") or 0,
         })
     return result
+
+
+AUTHOR_KEY = re.compile(r"^OL\d+A$")
+
+
+def _author_keys(work: dict) -> list[list[str]]:
+    keys = work.get("author_key") or []
+    names = work.get("author_name") or []
+    return [[k, n] for k, n in zip(keys, names) if isinstance(k, str) and AUTHOR_KEY.match(k) and n][:3]
 
 
 def _title_and_cover(work: dict, lang: str = "es") -> tuple[str, int | None]:
@@ -468,3 +530,126 @@ def genre_from_subjects(subjects: list[str]) -> str | None:
         if re.search(pattern, text):
             return genre
     return None
+
+
+# ---------------------------------------------------------------------------
+# Los temas (subjects), limpios
+# ---------------------------------------------------------------------------
+# Los temas de Open Library los escribe mucha gente distinta, así que
+# vienen revueltos. Por ejemplo, los de "Harry Potter y la piedra
+# filosofal" incluyen "Magic", "Magic in fiction", "Magic, fiction",
+# "MAGIA", "Reading Level-Grade 9", "New York Times bestseller",
+# "Fiction, fantasy, general"... clean_subjects() los deja así:
+#   · en minúsculas y sin tildes ("magia" y "MAGIA" son lo mismo);
+#   · sin coletillas: "Magic in fiction" y "Magic, fiction" → "magic";
+#     "Fiction, fantasy, general" → "fantasy";
+#   · con los sinónimos más comunes juntos: "Fantasy fiction" → "fantasy";
+#   · sin los que no dicen nada del libro ("Fiction", "Large type books",
+#     "Reading Level-Grade 9", "In library"...).
+# Las series se guardan como "series:harry potter": que te guste un libro
+# de una serie es una pista muy buena para el siguiente.
+MAX_SUBJECTS = 40
+
+SUBJECT_ALIASES = {
+    "fantasy fiction": "fantasy", "fantasy & magic": "fantasy", "fantasy literature": "fantasy",
+    "horror fiction": "horror", "horror tales": "horror", "horror stories": "horror",
+    "detective and mystery stories": "mystery", "mystery and detective stories": "mystery",
+    "mystery fiction": "mystery", "detective and mystery fiction": "mystery", "mysteries": "mystery",
+    "thrillers": "thriller", "suspense fiction": "suspense", "thrillers & suspense": "thriller",
+    "love stories": "romance", "romance fiction": "romance", "romantic fiction": "romance",
+    "science-fiction": "science fiction", "sci-fi": "science fiction",
+    "historical": "historical fiction", "psychological": "psychological fiction",
+    "juvenile fiction": "juvenile", "juvenile literature": "juvenile", "juvenile works": "juvenile",
+    "children's fiction": "juvenile", "children's stories": "juvenile", "children's literature": "juvenile",
+    "ficcion juvenil": "juvenile", "novela juvenil": "juvenile", "child and youth fiction": "juvenile",
+    "literature and fiction, juvenile": "juvenile", "romans, nouvelles, etc. pour la jeunesse": "juvenile",
+    "young adult fiction": "young adult", "young adult literature": "young adult",
+    "humorous fiction": "humor", "humorous stories": "humor", "wit and humor": "humor", "humour": "humor",
+    "humorous": "humor", "dystopias": "dystopia", "dystopian fiction": "dystopia", "dystopian": "dystopia",
+    "adventure stories": "adventure", "adventure and adventurers": "adventure", "action & adventure": "adventure",
+    "graphic novels": "comics", "comic books, strips": "comics", "cartoons and comics": "comics",
+    "comics & graphic novels": "comics", "classic literature": "classics", "classic": "classics",
+    "families": "family", "family life": "family",
+    "self-help techniques": "self-help", "self-actualization": "self-help", "personal growth": "self-help",
+    "autobiography": "biography", "biographies": "biography", "memoirs": "memoir",
+    "short stories (single author)": "short stories",
+    # Algunos temas vienen en español: los juntamos con su versión inglesa,
+    # que es la que usa casi todo el catálogo.
+    "magia": "magic", "magos": "wizards", "brujas": "witches", "dragones": "dragons", "vampiros": "vampires",
+    "fantasmas": "ghosts", "fantasia": "fantasy", "ciencia ficcion": "science fiction", "misterio": "mystery",
+    "terror": "horror", "novela historica": "historical fiction", "poesia": "poetry", "cuentos": "short stories",
+    "amistad": "friendship", "familia": "family", "amor": "love", "muerte": "death", "guerra": "war",
+    "historia": "history", "mujeres": "women", "hermanas": "sisters", "hermanos": "brothers and sisters",
+    "estudiantes": "students", "escuelas": "schools", "relaciones hombre-mujer": "man-woman relationships",
+    "relaciones familiares": "family relationships", "viajes en el tiempo": "time travel", "soledad": "loneliness",
+    "memoria": "memory", "duelo": "grief", "humor": "humor", "biografia": "biography", "autobiografia": "biography",
+    "filosofia": "philosophy", "psicologia": "psychology", "novela psicologica": "psychological fiction",
+    "novela policiaca": "mystery", "novela romantica": "romance", "adolescentes": "teenagers",
+}
+
+SUBJECT_JUNK = {
+    "fiction", "general", "literature", "novel", "novels", "roman", "romans", "romans, nouvelles",
+    "novela", "novelas", "ficcion", "nonfiction", "non-fiction", "readers", "texts", "specimens",
+    "spanish", "english", "english language", "english literature", "american literature",
+    "english fiction", "american fiction", "british and irish fiction", "continental european fiction",
+    "contemporary", "literary", "adaptations", "histoire", "history and criticism",
+    "criticism and interpretation", "early works to 1800", "manuscripts", "pictorial works",
+    "open_syllabus_project", "long now manual for civilization", "new york times reviewed",
+    "accessible book", "protected daisy", "in library", "lending library", "fiction in english",
+    "translations", "large print", "audiobooks", "ebooks", "e-books", "drama", "juvenile audience",
+    "spanish fiction", "spanish literature", "french literature", "german literature",
+    "literature and fiction", "fiction and literature", "american", "british",
+}
+
+SUBJECT_JUNK_PATTERN = re.compile(
+    r"reading level|grade \d|nyt:|collectionid|translations? (into|from)|award|staff picks|bestseller"
+    r"|large (type|print)|language materials|in library|protected daisy|accessible book|internet archive"
+    r"|overdrive|^\d+$|\bpopular print\b|^[^a-z]*$|publication type|fictional works|language books"
+)
+
+
+def clean_subjects(raw: list[str]) -> list[str]:
+    """Los temas de una obra de Open Library, limpios y sin repetir (como mucho 40)."""
+    result: list[str] = []
+    seen: set[str] = set()
+    for subject in raw:
+        clean = _clean_subject(subject)
+        if clean and clean not in seen:
+            seen.add(clean)
+            result.append(clean)
+            if len(result) >= MAX_SUBJECTS:
+                break
+    return result
+
+
+def _clean_subject(subject: str) -> str | None:
+    if not isinstance(subject, str):
+        return None
+    text = subject.strip()
+    if text.lower().startswith("series:"):            # "series:Harry_Potter" → "series:harry potter"
+        name = _plain(text[7:].replace("_", " "))
+        return f"series:{name}" if 2 <= len(name) <= 60 else None
+    text = _plain(text)
+    text = re.sub(r"\s*\([^)]*\)", "", text)            # fuera los paréntesis: "(Fictitious character)"
+    text = text.replace(" / ", ", ").strip(" ,.;:-")
+    if text.startswith("fiction, "):                   # "fiction, fantasy, general" → "fantasy"
+        parts = [p for p in text.split(", ")[1:] if p and p != "general"]
+        if not parts:
+            return None
+        text = parts[0]
+    text = re.sub(r"(,| in) fiction$", "", text)        # "magic in fiction", "magic, fiction" → "magic"
+    text = re.sub(r", juvenile (fiction|literature)$", "", text)
+    text = SUBJECT_ALIASES.get(text, text)
+    if text in SUBJECT_JUNK or SUBJECT_JUNK_PATTERN.search(text):
+        return None
+    if not 3 <= len(text) <= 50:
+        return None
+    return text
+
+
+def _plain(text: str) -> str:
+    """En minúsculas, sin tildes y con un solo espacio entre palabras: "Ficción  Juvenil" → "ficcion juvenil"."""
+    import unicodedata
+    text = unicodedata.normalize("NFKD", text.lower())
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return re.sub(r"\s+", " ", text).strip()

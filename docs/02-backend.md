@@ -16,6 +16,7 @@ El backend vive en `backend/app/`. Es un programa de Python que se queda escucha
 | `security.py` | Contraseñas (Argon2), sesiones y cookies. `current_user` exige sesión; `optional_user` la usa si la hay. |
 | `ratelimit.py` | Límite de intentos de login fallidos. |
 | `openlibrary.py` | Pide a Open Library lo más leído y los libros de cada etiqueta, con títulos en tu idioma cuando hay edición en ese idioma, y guarda las respuestas (en memoria y en la tabla `open_library_cache`). Un hilo, el "preparador", las tiene listas de antemano con sus portadas. |
+| `recommender.py` | El motor de recomendaciones de Para ti: compara los temas, autores y series de tus libros con los de cada candidato (ver "El motor de recomendaciones", abajo). |
 | `covers.py` | Las portadas: las descarga de Open Library una sola vez, las guarda en la tabla `covers` y las tiene en memoria para servirlas al momento. |
 | `common.py` | Piezas que usan varias rutas: "hoy" en tu zona horaria, quiénes son tus amigos, la afinidad, las rachas y apuntar la actividad. |
 | `routes/auth.py` | `/api/auth/...`: registro, entrar, salir, "quién soy", cambiar tus ajustes (`PATCH /me`), comprobar si un nombre de usuario está libre, cambiar la contraseña, exportar y borrar la cuenta. |
@@ -24,7 +25,7 @@ El backend vive en `backend/app/`. Es un programa de Python que se queda escucha
 | `routes/covers.py` | `/portadas/123-M.jpg`: la portada 123 de Open Library, servida por nosotros y guardada un año en el navegador. |
 | `routes/imports.py` | `/api/import/goodreads`: guarda en tu biblioteca los libros del fichero de Goodreads, de 100 en 100. |
 | `routes/catalog.py` | Lo público: el ranking con nuestras notas, los géneros, los ánimos y la ficha de cualquier libro. |
-| `routes/foryou.py` | "Para ti": la apuesta del día, libros según tu ánimo, "porque te gustó..." y "No me interesa". |
+| `routes/foryou.py` | "Para ti": la apuesta del día, "También te pueden gustar", "Más de autores que te gustan", libros según tu ánimo, "porque te gustó..." y "No me interesa". Lo calcula `recommender.py`. |
 | `routes/friends.py` | Amigos: solicitudes, perfiles, buscar personas, rachas, actividad, "me gusta" y recomendaciones. |
 | `routes/journal.py` | `/api/journal`: el diario de cada mes y tus citas. |
 | `routes/stats.py` | Las cifras: resumen de la biblioteca, el reto anual y "Tu año en migas". |
@@ -63,7 +64,7 @@ Mientras Readcrumbs tenga pocas cuentas, un ranking con nuestras notas saldría 
 2. Si es más antigua, se usa igualmente y en otro hilo (`threading.Thread`) se pide una nueva para la próxima visita. Así la página nunca espera, y si Open Library se cae seguimos enseñando la última lista.
 3. Solo si no hay ninguna copia se espera a Open Library.
 
-Además, al arrancar el servidor, `start_preparing()` lanza el **preparador**: un hilo que cada 10 minutos renueva las listas de más de una hora (las 29 de Inicio, en español y en inglés) y, después, descarga las portadas que falten, cuatro a la vez. Como nadie le espera, puede tener paciencia: Open Library a veces tarda 15 segundos en dar la lista del año. Gracias a él, el caso 3 casi nunca pasa y las listas salen al momento.
+Además, al arrancar el servidor, `start_preparing()` lanza el **preparador**: un hilo que cada 10 minutos renueva las listas de más de una hora (las 29 de Inicio, en español y en inglés) y, después, busca los temas de los libros de vuestras bibliotecas que el motor de recomendaciones aún no conoce y descarga las portadas que falten, cuatro a la vez. Como nadie le espera, puede tener paciencia: Open Library a veces tarda 15 segundos en dar la lista del año. Gracias a él, el caso 3 casi nunca pasa y las listas salen al momento.
 
 "Siempre" no usa `trending/forever.json`, que en Open Library falla a menudo (contesta con un error 500). En su lugar pide los libros que más gente ha marcado como leídos (`sort=already_read`), que es justo "lo más leído de siempre".
 
@@ -97,6 +98,20 @@ Las sinopsis de Open Library casi siempre están en inglés. Con la web en espa�
 
 Necesita la variable de entorno `GOOGLE_BOOKS_KEY` (una clave de Google Cloud con la *Books API* habilitada). Sin ella, la web usa la sinopsis de Open Library como antes.
 
+## El motor de recomendaciones
+
+"Tu próxima lectura", "También te pueden gustar", "Más de autores que te gustan", "¿Qué te apetece hoy?" y "Porque te gustó..." de Inicio salen de `recommender.py`. No usa Elasticsearch: es un programa aparte que necesita su propio servidor y 1-2 GB de memoria, y el plan gratis de Render tiene 512 MB para todo. Comparar unos cientos de libros con tus gustos se hace bien con Postgres y unas cuentas en Python.
+
+1. **Tu perfil.** Cuentan todos los libros de tu biblioteca, no solo los puntuados: 5 migas suma +1, 4 migas +0,56, 2 migas resta; leído sin nota +0,5, leyendo +0,6, quiero leer +0,3, abandonado y "No me interesa" restan. Lo de hace años pesa algo menos. Cada libro aporta sus **rasgos**: temas de Open Library ("magic", "time travel"...), autores, serie y género. Sumando los rasgos de tus libros por su peso sale tu perfil.
+2. **TF-IDF.** No todos los rasgos dicen lo mismo: "fiction" lo tienen miles de libros y "time travel" pocos. Cada rasgo vale `log((N + 1) / (n + 1)) + 1`, donde N es el número de libros y n cuántos lo tienen. Es la misma idea que usan los buscadores.
+3. **Los candidatos.** Los libros del catálogo que comparten más temas con tu perfil, los de tus autores favoritos, los que han puntuado bien otras personas de Readcrumbs y, además, búsquedas en Open Library a tu medida: lo mejor valorado de tus temas favoritos y lo más leído de tus autores favoritos (buscados por su clave de Open Library, no por el nombre). Se quitan los que ya tienes, otras ediciones del mismo libro, estuches y trilogías, y los que casi nadie ha leído.
+4. **La puntuación.** La **similitud del coseno** entre tu perfil y los rasgos del libro (de −1 a 1), más un poco por su nota en Open Library y por lo que opinan las personas con gustos parecidos a los tuyos (la afinidad de abajo). El % compara esa similitud con la de tus libros favoritos.
+5. **Los motivos** salen de las mismas cuentas: el autor que ya conoces, tu libro que más se le parece y los temas que comparten ("Magia y dragones, como en El Hobbit, que te gustó").
+
+Los temas de cada libro se guardan en `book_subjects` y `book_features` (migración 006). Llegan con las listas de Inicio, con las búsquedas a tu medida y, para los libros que guardas o importas de Goodreads, los busca un hilo en segundo plano (de 40 en 40, o por título y autor si el libro no tiene clave de Open Library). Mientras falta algo, `/api/for-you` contesta `"preparing": true` y la página vuelve a preguntar a los pocos segundos.
+
+Los números (pesos, bonificaciones, cuántos candidatos...) están arriba del todo en `recommender.py`, con nombre, para poder tocarlos.
+
 ## Tres cálculos que merece la pena leer
 
 **El ranking** (`catalog.py`, función `_ranking`). Si ordenáramos por la nota media, un libro con una sola nota de 5 ganaría a uno con cien notas y media 4,8. Por eso se usa una **media bayesiana**: a cada libro se le suman 3 notas "imaginarias" iguales a la media general.
@@ -107,7 +122,7 @@ puntuación = (notas · media_del_libro + 3 · media_general) / (notas + 3)
 
 Con pocas notas un libro se queda cerca de la media, y solo sube cuando muchas personas coinciden. Las flechas de subida y bajada salen de comparar con el periodo anterior (esta semana contra la semana pasada).
 
-**La afinidad** (`common.py`, función `affinities`). Para cada persona con la que compartes libros puntuados, se mira la diferencia media entre vuestras notas: si siempre ponéis lo mismo, la afinidad es del 100 %. Con uno o dos libros en común el número no es fiable, así que se acerca al 50 %, la misma idea que la media bayesiana. "Para ti" usa esa afinidad para que la nota de alguien con tus gustos pese más que la de un desconocido. No hay inteligencia artificial: son unas pocas reglas que se pueden leer y cambiar en `foryou.py`.
+**La afinidad** (`common.py`, función `affinities`). Para cada persona con la que compartes libros puntuados, se mira la diferencia media entre vuestras notas: si siempre ponéis lo mismo, la afinidad es del 100 %. Con uno o dos libros en común el número no es fiable, así que se acerca al 50 %, la misma idea que la media bayesiana. El motor de recomendaciones usa esa afinidad para que la nota de alguien con tus gustos pese más que la de un desconocido. No hay inteligencia artificial: son reglas que se pueden leer y cambiar en `recommender.py`.
 
 **Las rachas** (`common.py`, `streak_length` y `pair_streak`). Cada vez que apuntas por qué página vas se guarda una fila en `reading_log` con el día. Tu racha es cuántos días seguidos, contando hacia atrás desde hoy (o desde ayer, si hoy aún no has leído), tienen alguna fila. La racha con un amigo cuenta los días en los que **los dos** habéis leído. "Hoy" se calcula en la zona horaria de cada persona, para que leer a las 00:30 en Madrid cuente para el día correcto.
 

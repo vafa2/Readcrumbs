@@ -7,7 +7,12 @@
 //   · "¿Qué te apetece hoy?": eliges un ánimo y salen tres libros;
 //   · lo que te recomiendan tus amigos y lo que podéis leer juntos;
 //   · libros cortos para cerrar el reto del año;
-//   · más de autores que te gustan (completado con Open Library).
+//   · más de autores que te gustan.
+//
+// La primera vez (o tras añadir muchos libros de golpe) el servidor aún
+// está mirando de qué van tus libros y haciendo búsquedas a tu medida en
+// Open Library: lo dice con "preparing". Entonces enseñamos lo que hay y
+// volvemos a preguntar unos segundos después (como mucho 5 veces).
 // ============================================================================
 
 import { amigos, catalogo, paraTi } from "./api.js";
@@ -15,7 +20,6 @@ import { botonQuieroLeer, guardarLibro, horasDeLectura, libroEnFila, tiempoLectu
 import { abrirAnadir } from "./anadir.js";
 import { abrirFicha } from "./ficha.js";
 import { iniciar } from "./marco.js";
-import { porAutor } from "./openlibrary.js";
 import { t } from "./i18n.js";
 import { $, $$, avatar, avisar, conNegritas, h, icono, plural, portada, tratarError, vacio } from "./ui.js";
 
@@ -48,7 +52,14 @@ async function arrancar() {
   document.addEventListener("readcrumbs:cambio", () => pintarTodo());
 }
 
-async function pintarTodo() {
+const ESPERA_AL_PREPARAR = 4000;   // milisegundos entre una pregunta y la siguiente
+const MAX_REINTENTOS = 5;
+let reintentos = 0;
+let reintento = null;
+
+async function pintarTodo({ otraVez = false } = {}) {
+  clearTimeout(reintento);
+  if (!otraVez) reintentos = 0;
   let datos;
   try {
     datos = await paraTi.todo();
@@ -56,22 +67,33 @@ async function pintarTodo() {
     $("#apuesta").replaceChildren(vacio(error.message));
     return;
   }
-  pintarApuesta(datos.pick);
+  pintarApuesta(datos.pick, datos.note);
   pintarAnimos(datos.my_moods);
   pintarAmigos(datos.recommendations, datos.together);
   pintarReto(datos.challenge);
-  pintarAutores(datos.by_author, datos.favourite_authors);
-  const mas = datos.more.filter((m) => !datos.by_author.some((a) => a.book.id === m.book.id));
-  pintarFila("#mas", "#mas-lista", mas.map((m) => libroEnFila(m.book, t("{n} % de afinidad", { n: m.affinity }), { color: "musgo" })));
+  pintarAutores(datos.by_author);
+  pintarFila("#mas", "#mas-lista", datos.more.map((m) => libroEnFila(m.book, t("{n} % de afinidad", { n: m.affinity }), { color: "musgo" })));
+
+  // ¿El servidor aún está afinando? Volvemos a preguntar en un rato.
+  if (datos.preparing && reintentos < MAX_REINTENTOS) {
+    reintentos += 1;
+    reintento = setTimeout(() => pintarTodo({ otraVez: true }), ESPERA_AL_PREPARAR);
+  }
 }
 
 
 // ---------------------------------------------------------------------------
 // La apuesta de hoy
 // ---------------------------------------------------------------------------
-function pintarApuesta(apuesta) {
+function pintarApuesta(apuesta, nota) {
   const caja = $("#apuesta");
   caja.removeAttribute("aria-busy");
+  if (!apuesta && nota) {
+    // Aún estamos mirando tus libros: lo decimos (el servidor manda el texto ya traducido).
+    caja.classList.add("apuesta--vacia");
+    caja.replaceChildren(vacio(nota));
+    return;
+  }
   if (!apuesta) {
     caja.classList.add("apuesta--vacia");
     caja.replaceChildren(vacio(
@@ -235,29 +257,10 @@ function pintarReto(reto) {
 // ---------------------------------------------------------------------------
 // Más de autores que te gustan
 // ---------------------------------------------------------------------------
-// Primero los libros del catálogo de Readcrumbs; si son pocos, buscamos
-// más en Open Library. Esos aún no están en Readcrumbs, así que al
-// pulsarlos se abre "Añadir libro" con la búsqueda hecha.
-async function pintarAutores(deAutores, favoritos) {
-  const piezas = deAutores.map(({ book }) => libroEnFila(book, t("De {autor}", { autor: (book.authors || "").split(",")[0] })));
-  pintarFila("#autores", "#autores-lista", piezas);
-  if (piezas.length >= 6 || !favoritos.length) return;
-
-  const vistos = new Set(deAutores.map(({ book }) => book.title.toLowerCase()));
-  try {
-    const resultados = await Promise.all(favoritos.slice(0, 3).map((autor) => porAutor(autor).catch(() => [])));
-    for (const libro of resultados.flatMap((r) => r.slice(0, 4))) {
-      if (piezas.length >= 10 || vistos.has(libro.title.toLowerCase())) continue;
-      vistos.add(libro.title.toLowerCase());
-      piezas.push(h("button", { type: "button", class: "libro-fila", on: { click: () => abrirAnadir({ texto: `${libro.title} ${libro.authors[0] || ""}`.trim() }) } },
-        portada({ ...libro, authors: libro.authors.join(", ") }),
-        h("span", { class: "libro-fila__titulo", text: libro.title }),
-        h("span", { class: "libro-fila__autor", text: libro.authors[0] || "" }),
-        h("span", { class: "libro-fila__extra", text: t("Nuevo en Readcrumbs") }),
-      ));
-    }
-    pintarFila("#autores", "#autores-lista", piezas);
-  } catch { /* Open Library no responde: nos quedamos con lo que hay */ }
+// Lo elige el servidor: lo más leído de tus autores favoritos que aún no
+// tienes (ya están en nuestro catálogo, así que al pulsar se abre su ficha).
+function pintarAutores(deAutores) {
+  pintarFila("#autores", "#autores-lista", deAutores.map(({ book, author }) => libroEnFila(book, t("De {autor}", { autor: author }))));
 }
 
 

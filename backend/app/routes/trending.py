@@ -20,7 +20,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from psycopg import Connection
 
-from .. import openlibrary
+from .. import openlibrary, recommender
 from ..common import book_cards
 from ..db import get_conn
 from ..i18n import current_language, t, tag_name
@@ -89,17 +89,23 @@ def save_works(conn: Connection, works: list[dict]) -> dict[str, int]:
 
     Si el libro ya existía (alguien lo guardó desde el buscador, por
     ejemplo) no se toca: nunca pisamos datos que ya teníamos.
+
+    También guarda los temas de cada obra (recommender.store_features),
+    que es lo que usa el motor de recomendaciones de Para ti.
     """
     keys = [w["ol_key"] for w in works]
-    ids = {r["ol_key"]: r["id"] for r in conn.execute(
-        "SELECT id, ol_key FROM books WHERE ol_key = ANY(%s)", [keys]).fetchall()}
+    rows = conn.execute("SELECT id, ol_key, title_en IS NULL AS sin_ingles FROM books WHERE ol_key = ANY(%s)",
+                        [keys]).fetchall()
+    ids = {r["ol_key"]: r["id"] for r in rows}
+    without_english = {r["ol_key"] for r in rows if r["sin_ingles"]}
     # Con la app en inglés, el título que llega es el de una edición en
     # inglés: lo guardamos aparte (title_en) para no pisar el español.
+    # Solo en los libros que aún no lo tienen: así casi nunca escribimos.
     english = current_language() == "en"
 
     for work in works:
         if work["ol_key"] in ids:
-            if english:
+            if english and work["ol_key"] in without_english:
                 conn.execute("UPDATE books SET title_en = %s WHERE ol_key = %s AND title_en IS NULL",
                              [work["title"], work["ol_key"]])
             continue
@@ -125,6 +131,8 @@ def save_works(conn: Connection, works: list[dict]) -> dict[str, int]:
             ).fetchone()["id"]
             conn.execute("INSERT INTO book_authors (book_id, author_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
                          [row["id"], author_id])
+    # Sus temas y su nota en Open Library, para el motor de recomendaciones.
+    recommender.store_features(conn, ids, works)
     # Guardamos ya (COMMIT) para que los libros existan aunque luego algo falle.
     conn.commit()
     return ids

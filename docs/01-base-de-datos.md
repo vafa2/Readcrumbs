@@ -56,6 +56,7 @@ users ──< sessions
 | `recommendations` | "Te recomiendo este libro", de un amigo a otro. | Para ti |
 | `activity`, `activity_likes` | Lo que va pasando (empieza, termina, reseña...) y los "me gusta". | Amigos |
 | `dismissed_books` | Los libros que marcaste como "No me interesa". | Para ti |
+| `book_subjects`, `book_features` | Lo que el motor de recomendaciones sabe de cada libro: sus temas de Open Library ya limpios ("magic", "time travel"...), su nota y sus lectores allí, y las claves de sus autores. | Para ti |
 
 Y tres **vistas** (consultas guardadas con nombre): `library` (tu biblioteca con autores, etiquetas y ánimos ya juntos), `book_cards` (lo que hace falta para pintar la portada de cualquier libro) y `friends` (tus amistades aceptadas, vistas desde los dos lados).
 
@@ -104,6 +105,7 @@ Las migraciones que hay ahora:
 | `003_ajustes_e_idioma.sql` | Los ajustes de cada cuenta (`language`, `library_visibility`, `show_reading`, `discoverable`), el título en inglés de cada libro (`books.title_en`) y el idioma de cada reseña (`reviews.language`). |
 | `004_portadas.sql` | La tabla `covers`, con las portadas que el servidor descarga de Open Library (la imagen va en una columna `BYTEA`, que guarda bytes), y cambia `books.cover_url` de `https://covers.openlibrary.org/b/id/123-M.jpg` a `/portadas/123-M.jpg`. |
 | `005_goodreads_y_sinopsis.sql` | `books.ol_checked_at` (cuándo buscamos en Open Library un libro importado de Goodreads) y la tabla `book_synopses`, con las sinopsis en español de Google Books ya pedidas. |
+| `006_motor_recomendaciones.sql` | Las tablas `book_subjects` y `book_features` del motor de recomendaciones de Para ti (ver [2. El backend](02-backend.md)). |
 
 Para añadir un cambio en el futuro: crea `db/migraciones/007_lo_que_sea.sql` (el siguiente número libre) y arranca el servidor. Nunca cambies una migración que ya se ha aplicado en internet; haz otra nueva.
 
