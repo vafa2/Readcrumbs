@@ -1,0 +1,21 @@
+-- =====================================================================
+--  Migración 007 · Títulos en el idioma de la app
+-- =====================================================================
+--  Open Library guarda cada libro como una "obra" con muchas ediciones
+--  (en español, en inglés, en francés...). Antes, si un libro no tenía
+--  edición en español, guardábamos el título de la obra tal cual, y a
+--  veces ese título estaba en francés o en alemán ("Harry Potter et le
+--  prisonnier d'Azkaban").
+--
+--  Ahora cada lista se pide en los dos idiomas de la app y guardamos:
+--    · title:    el de la edición en español o, si no hay, el inglés;
+--    · title_en: el de la edición en inglés (o vacío si no hay).
+--
+--  titles_checked dice si los títulos de ese libro ya se han elegido así.
+--  Los libros que entraron antes (false) los corrige el servidor la
+--  próxima vez que aparezcan en una lista. Mientras tanto, Para ti no los
+--  recomienda (salvo si están en la biblioteca de alguien o te los ha
+--  recomendado un amigo): podrían tener el título en otro idioma.
+-- =====================================================================
+
+ALTER TABLE books ADD COLUMN titles_checked BOOLEAN NOT NULL DEFAULT false;

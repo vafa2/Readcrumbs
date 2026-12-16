@@ -96,6 +96,8 @@ class UserOut(BaseModel):
 class BookCreate(BaseModel):
     """Lo que el frontend envía para añadir un libro."""
     title: str = Field(min_length=1, max_length=300)
+    # Su título en inglés, si viene del buscador de Open Library y lo tiene.
+    title_en: str | None = Field(default=None, max_length=300)
     authors: list[Annotated[str, Field(max_length=200)]] = Field(min_length=1, max_length=10)
     tags: list[Annotated[str, Field(max_length=40)]] = Field(default=[], max_length=20)
     published_year: int | None = Field(default=None, ge=0, le=2100)

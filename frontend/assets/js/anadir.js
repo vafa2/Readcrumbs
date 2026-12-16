@@ -128,7 +128,13 @@ export async function abrirAnadir({ texto = "", titulo = t("Buscar libro") } = {
 
   async function anadir(boton, libro, estadoLibro) {
     try {
-      const entrada = await ocupado(boton, () => libros.crear({ ...libro, authors: libro.authors.length ? libro.authors : [t("Desconocido")], status: estadoLibro }));
+      const entrada = await ocupado(boton, () => libros.crear({
+        ...libro,
+        // En nuestro catálogo, "title" es el título en español y "title_en" el inglés (ver openlibrary.js).
+        title: libro.title_es || libro.title,
+        authors: libro.authors.length ? libro.authors : [t("Desconocido")],
+        status: estadoLibro,
+      }));
       miBiblioteca = [...(miBiblioteca || []), entrada];
       anunciarCambio("libro", { entrada });
       avisar(estadoLibro === "leido"

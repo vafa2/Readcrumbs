@@ -122,17 +122,45 @@ def trending(period: str, limit: int = LIST_SIZE, lang: str = "es") -> list[dict
     `lang` ("es" o "en") decide de qué idioma buscamos el título.
     """
     path, params, key = _trending_query(period, lang)
-    return clean_works(_get_json(path, params).get(key, []), lang)[:limit]
+    works, other = _get_pair(path, params, key)
+    return clean_works(works, lang, other)[:limit]
 
 
 def tag_books(slug: str, order: str, limit: int = 12, lang: str = "es") -> list[dict]:
     """Los libros de una etiqueta, los más leídos o los mejor valorados."""
     path, params, key = _tag_query(slug, order, lang)
-    works = clean_works(_get_json(path, params).get(key, []), lang)[:limit]
+    works, other = _get_pair(path, params, key)
+    works = clean_works(works, lang, other)[:limit]
     genre = TAGS_BY_SLUG[slug][2]
     for work in works:
         work["genre"] = genre
     return works
+
+
+def other_language(lang: str) -> str:
+    """El otro idioma de la app: "es" → "en" y "en" → "es"."""
+    return "en" if lang == "es" else "es"
+
+
+def _get_pair(path: str, params: dict, key: str) -> tuple[list[dict], list[dict] | None]:
+    """
+    La misma lista en los DOS idiomas de la app.
+
+    ¿Por qué dos? Open Library guarda cada libro como una "obra" con muchas
+    ediciones (en español, en inglés, en francés...). Al pedir una lista
+    con lang=es nos dice cuál es su mejor edición en español, pero no cuál
+    es la inglesa, y al revés. Con las dos sabemos el título en español Y
+    en inglés de cada libro (ver clean_works). No cuesta casi nada: el
+    preparador ya tiene las dos copias de cada lista de Inicio.
+
+    Si la del otro idioma falla, devolvemos None en su lugar y seguimos.
+    """
+    works = _get_json(path, params).get(key, [])
+    try:
+        other = _get_json(path, {**params, "lang": other_language(params.get("lang", "es"))}).get(key, [])
+    except OpenLibraryError:
+        other = None
+    return works, other
 
 
 # Cada lista es una consulta a Open Library: (dirección, parámetros, y en
@@ -386,6 +414,7 @@ def prepare_once() -> dict:
     """Una vuelta del preparador. Devuelve un pequeño resumen (para pruebas)."""
     summary = {"lists": 0, "renewed": 0, "failed": 0, "covers": 0}
     cover_keys = []
+    ready = []                            # (datos, en qué clave vienen, idioma, parámetros)
     for path, params, key, lang in _all_queries():
         url = _url(path, params)
         saved = _memory.get(url) or _read_saved(url)
@@ -402,7 +431,13 @@ def prepare_once() -> dict:
         if data is None:
             continue
         summary["lists"] += 1
-        works = clean_works(data.get(key, []), lang)[:LIST_SIZE]
+        ready.append((path, params, key, lang, data))
+    # Con las dos versiones de cada lista (español e inglés) ya sabemos el
+    # título, y por tanto la portada, que se verá en cada idioma.
+    by_url = {_url(path, params): data for path, params, _key, _lang, data in ready}
+    for path, params, key, lang, data in ready:
+        other = by_url.get(_url(path, {**params, "lang": other_language(lang)}))
+        works = clean_works(data.get(key, []), lang, other.get(key, []) if other else None)[:LIST_SIZE]
         cover_keys += [(w["cover_id"], "M") for w in works]
     # Las portadas, al final: es lo más lento (cada una viene de archive.org).
     summary["covers"] = covers.prefetch(cover_keys)
@@ -423,21 +458,63 @@ OTHER_ALPHABETS = re.compile(r"[\u0370-\u03ff\u0400-\u04ff\u0590-\u06ff\u3040-\u
 NOT_THE_BOOK = re.compile(r"\b(gu[ií]a|resumen|an[aá]lisis|cuaderno|summary|workbook|study)\b", re.IGNORECASE)
 
 
-def clean_works(works: list[dict], lang: str = "es") -> list[dict]:
+def clean_works(works: list[dict], lang: str = "es", other: list[dict] | None = None) -> list[dict]:
+    """
+    Las obras de una lista de Open Library, ya como libros de Readcrumbs.
+
+    `works` es la lista pedida en el idioma de la app (`lang`) y `other`,
+    la MISMA lista pedida en el otro idioma (ver _get_pair), o None si no
+    la tenemos. Con las dos sabemos el título de cada libro en español y
+    en inglés (ver _titles). Se quedan fuera:
+      · los estuches y packs de varios libros (ver is_bundle);
+      · los libros sin edición ni en español ni en inglés: su título
+        saldría en francés, en alemán...;
+      · los repetidos: a veces Open Library tiene la misma obra dos veces
+        (por ejemplo, una ficha aparte para la traducción francesa). Si
+        dos obras comparten título (en español o en inglés) y autor, nos
+        quedamos con la primera, que es la más leída.
+    """
+    others = {w.get("key"): w for w in (other or [])}
     result = []
+    seen = set()
     for work in works:
         key = work.get("key") or ""
         if not WORK_KEY.match(key) or not work.get("title"):
             continue
-        title, cover_id = _title_and_cover(work, lang)
+        if is_bundle(work["title"]):
+            continue                       # un estuche: "Libro 1 / Libro 2 / Libro 3", "Box set"...
+        twin = others.get(key)
+        complete = other is not None and twin is not None
+        es_work, en_work = (work, twin) if lang == "es" else (twin, work)
+        title_es, title_en, cover_es, cover_en = _titles(work["title"], es_work, en_work)
+        if lang == "es":
+            title, cover_id = (title_es, cover_es) if title_es else (title_en, cover_en)
+        else:
+            title, cover_id = (title_en, cover_en) if title_en else (title_es, cover_es)
+        if not title:
+            continue                       # ni en español ni en inglés: no lo podrías leer
+        cover_id = cover_id or work.get("cover_i")
         if not cover_id:
             continue                       # sin portada queda feo en Inicio
-        if not re.search(r"[A-Za-zÀ-ÿ]", title) or OTHER_ALPHABETS.search(title):
-            continue                       # título (o parte) en otro alfabeto (japonés, ruso...): no se podría leer
+        if any(is_bundle(x) or _unreadable(x) for x in (title, title_es, title_en) if x):
+            continue                       # título (o parte) en otro alfabeto (japonés, ruso...), o un estuche
+        authors = [a for a in (work.get("author_name") or [])[:3] if a]
+        author = title_key(authors[0]) if authors else ""
+        same = {(title_key(x), author) for x in (title, title_es, title_en) if x}
+        if same & seen:
+            continue                       # el mismo libro otra vez (otra ficha de la misma obra)
+        seen |= same
         result.append({
             "ol_key": key,
-            "title": title[:300],
-            "authors": [a for a in (work.get("author_name") or [])[:3] if a],
+            "title": title[:300],          # el título que se ve, en el idioma de la app
+            # Los dos títulos, para guardarlos en books.title y books.title_en.
+            # Si no tenemos la lista en el otro idioma, el de ese idioma no lo
+            # sabemos (None) y `complete` lo dice.
+            "title_es": (title_es or title_en or "")[:300] or None,
+            "title_en": (title_en or "")[:300] or None,
+            "complete": complete,
+            "original_title": work["title"][:300],
+            "authors": authors,
             "published_year": _year(work.get("first_publish_year")),
             "pages": _pages(work.get("number_of_pages_median")),
             "cover_id": int(cover_id),
@@ -460,6 +537,11 @@ def clean_works(works: list[dict], lang: str = "es") -> list[dict]:
     return result
 
 
+def _unreadable(title: str) -> bool:
+    """¿Tiene letras de otro alfabeto (japonés, ruso...) o ninguna letra?"""
+    return not re.search(r"[A-Za-zÀ-ÿ]", title) or bool(OTHER_ALPHABETS.search(title))
+
+
 AUTHOR_KEY = re.compile(r"^OL\d+A$")
 
 
@@ -469,11 +551,25 @@ def _author_keys(work: dict) -> list[list[str]]:
     return [[k, n] for k, n in zip(keys, names) if isinstance(k, str) and AUTHOR_KEY.match(k) and n][:3]
 
 
-def _title_and_cover(work: dict, lang: str = "es") -> tuple[str, int | None]:
+def _titles(original: str, es_work: dict | None, en_work: dict | None) -> tuple[str | None, str | None, int | None, int | None]:
     """
-    El título en el idioma de la app (y su portada) si Open Library tiene
-    una edición en ese idioma que parezca el mismo libro; si no, el título
-    original. Con lang="es" busca una edición en español; con "en", en inglés.
+    El título del libro en español y en inglés, con la portada de cada
+    edición: (título_es, título_en, portada_es, portada_en). None donde no
+    hay edición en ese idioma (o no lo sabemos).
+
+    `es_work` es la obra tal y como llega en la lista pedida con lang=es
+    (su "mejor edición" es la española, si existe) y `en_work`, la de la
+    lista con lang=en.
+    """
+    title_es, cover_es = _edition_title(es_work, "spa", original)
+    title_en, cover_en = _edition_title(en_work, "eng", original)
+    return title_es, title_en, cover_es, cover_en
+
+
+def _edition_title(work: dict | None, language: str, original: str) -> tuple[str | None, int | None]:
+    """
+    El título de la edición de `work` en ese idioma ("spa" o "eng") si
+    Open Library la tiene y parece el mismo libro; si no, (None, None).
 
     "Parecer el mismo libro" es una comprobación sencilla, porque los
     datos de Open Library los mete gente y a veces hay errores:
@@ -481,18 +577,62 @@ def _title_and_cover(work: dict, lang: str = "es") -> tuple[str, int | None]:
       - que no mida menos de la mitad ni más del doble que el original;
       - que tenga los mismos números ("Las 48 leyes del poder" sí, para
         "The 48 Laws of Power"; "Mil novecientos ochenta y cuatro" no,
-        para "1984": nos quedamos con "1984").
+        para "1984").
+    Si la edición es de ese idioma pero no pasa la comprobación, usamos el
+    título original de la obra ("1984"): sabemos que hay edición en ese
+    idioma, solo que su título está mal escrito o es otra cosa.
     """
-    original = work["title"]
+    if not work:
+        return None, None
     editions = (work.get("editions") or {}).get("docs") or []
     edition = editions[0] if editions else {}
+    if language not in (edition.get("language") or []):
+        return None, None
     translated = (edition.get("title") or "").strip()
-    if (translated and OL_LANGUAGES.get(lang, "spa") in (edition.get("language") or [])
-            and not NOT_THE_BOOK.search(translated)
+    cover = edition.get("cover_i") or work.get("cover_i")
+    if (translated and not NOT_THE_BOOK.search(translated)
             and 0.5 <= len(translated) / len(original) <= 2
             and re.findall(r"\d+", translated) == re.findall(r"\d+", original)):
-        return translated, edition.get("cover_i") or work.get("cover_i")
+        return translated, cover
     return original, work.get("cover_i")
+
+
+# ---------------------------------------------------------------------------
+# Estuches y packs
+# ---------------------------------------------------------------------------
+# Open Library también tiene "obras" que en realidad son varios libros
+# vendidos juntos: "A Court of Thorns and Roses / A Court of Mist and Fury
+# / ...", "Harry Potter Box Set", "The Hunger Games Trilogy", "Books 1-3"...
+# No son un libro que puedas marcar como leído, así que no los enseñamos
+# en ninguna lista. Esto los reconoce por el título:
+BUNDLE = re.compile(
+    r"\s/\s"                                             # "Libro 1 / Libro 2"
+    r"|\b(box(ed)?[ -]?sets?|boxset|slipcase|gift set|set of \d+|trilog(y|ía|ia)|tetralog(y|ía|ia)"
+    r"|saga completa|obra completa|complete (series|saga|set|collection)|collection|colecci[oó]n"
+    r"|omnibus|estuche|bundle)\b"
+    r"|\b(books?|libros?|vol(ume)?s?\.?|tomos?|novels?|novelas?) ?#?\d+ ?(-|–|&|y|and|to|a) ?#?\d+\b"   # "Books 1-3", "Libros 1 y 2"
+    r"|\b\d+ ?[-–] ?\d+\)|\b1 ?[-–] ?[2-9]\b"              # "(1-3)", "Harry Potter 1-7"
+    r"|\b\d+[- ]in[- ](1|one)\b|\b\d+ (books|libros|novels|novelas)\b"  # "3-in-1", "7 books"
+    r"|\(series\)",
+    re.IGNORECASE,
+)
+
+
+def is_bundle(title: str | None) -> bool:
+    """¿Es un pack ("Libro 1 / Libro 2", "Box Set", "Trilogy", "Books 1-3"...) y no un libro suelto?"""
+    return bool(BUNDLE.search(title or ""))
+
+
+def title_key(title: str | None) -> str:
+    """
+    El título "en bruto", para saber si dos libros son el mismo aunque
+    estén escritos distinto: sin tildes, sin mayúsculas, sin signos y sin
+    subtítulo. "Kafka en la orilla: Novela" → "kafka en la orilla".
+    """
+    import unicodedata
+    text = unicodedata.normalize("NFKD", (title or "").split(":")[0].lower())
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", " ", text).strip()
 
 
 def _year(value) -> int | None:

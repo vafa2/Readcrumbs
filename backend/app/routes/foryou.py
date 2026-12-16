@@ -210,6 +210,11 @@ def because_you_liked(user: dict = Depends(current_user), conn: Connection = Dep
         ).fetchall()
         ids += [m["book_id"] for m in more]
     cards = book_cards(conn, ids)
+    # Fuera los estuches ("Libro 1 / Libro 2 / ...") y los que no sabemos
+    # si tienen el título en tu idioma (ver recommender.showable).
+    allowed = recommender.showable(conn, ids)
+    ids = [i for i in ids if i in allowed and i in cards
+           and not recommender.is_bundle(cards[i]["title"]) and not recommender.is_bundle(cards[i].get("title_en"))]
 
     # Una etiqueta corta para cada libro: su ánimo más votado, o su género.
     labels = {r["book_id"]: mood_name(r["slug"], r["name"]) for r in conn.execute(

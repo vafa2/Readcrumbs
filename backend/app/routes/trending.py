@@ -87,37 +87,43 @@ def save_works(conn: Connection, works: list[dict]) -> dict[str, int]:
     Mete en la tabla books las obras que aún no estaban y devuelve
     {clave de Open Library: id nuestro} para todas.
 
-    Si el libro ya existía (alguien lo guardó desde el buscador, por
-    ejemplo) no se toca: nunca pisamos datos que ya teníamos.
+    Los títulos: books.title es el de la edición en español (o el inglés,
+    si no hay) y books.title_en, el de la edición en inglés (ver
+    openlibrary.clean_works). Si el libro ya existía y ahora sabemos sus
+    dos títulos (work["complete"]), los corregimos cuando no coinciden:
+    así se arreglan los libros que entraron con el título en otro idioma.
+    Lo demás (portada, páginas, género...) no se toca nunca.
 
     También guarda los temas de cada obra (recommender.store_features),
     que es lo que usa el motor de recomendaciones de Para ti.
     """
     keys = [w["ol_key"] for w in works]
-    rows = conn.execute("SELECT id, ol_key, title_en IS NULL AS sin_ingles FROM books WHERE ol_key = ANY(%s)",
+    rows = conn.execute("SELECT id, ol_key, title, title_en, titles_checked FROM books WHERE ol_key = ANY(%s)",
                         [keys]).fetchall()
     ids = {r["ol_key"]: r["id"] for r in rows}
-    without_english = {r["ol_key"] for r in rows if r["sin_ingles"]}
-    # Con la app en inglés, el título que llega es el de una edición en
-    # inglés: lo guardamos aparte (title_en) para no pisar el español.
-    # Solo en los libros que aún no lo tienen: así casi nunca escribimos.
-    english = current_language() == "en"
+    saved = {r["ol_key"]: r for r in rows}
 
     for work in works:
-        if work["ol_key"] in ids:
-            if english and work["ol_key"] in without_english:
-                conn.execute("UPDATE books SET title_en = %s WHERE ol_key = %s AND title_en IS NULL",
-                             [work["title"], work["ol_key"]])
+        row = saved.get(work["ol_key"])
+        if row is not None:
+            if work["complete"]:
+                # Sabemos los dos títulos: si no son los que tenemos, los cambiamos.
+                if (row["title"], row["title_en"], row["titles_checked"]) != (work["title_es"], work["title_en"], True):
+                    conn.execute("UPDATE books SET title = %s, title_en = %s, titles_checked = true WHERE id = %s",
+                                 [work["title_es"], work["title_en"], row["id"]])
+            elif work["title_en"] and row["title_en"] is None and not row["titles_checked"]:
+                # Solo sabemos el inglés: lo apuntamos, sin tocar el español.
+                conn.execute("UPDATE books SET title_en = %s WHERE id = %s", [work["title_en"], row["id"]])
             continue
         # ON CONFLICT ... DO NOTHING: si otra visita lo ha creado justo a la
         # vez (el índice único de ol_key salta), no damos error.
         row = conn.execute(
-            """INSERT INTO books (title, title_en, published_year, pages, cover_url, ol_key, genre)
-               VALUES (%s, %s, %s, %s, %s, %s, %s)
+            """INSERT INTO books (title, title_en, titles_checked, published_year, pages, cover_url, ol_key, genre)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                ON CONFLICT (ol_key) WHERE ol_key IS NOT NULL DO NOTHING
                RETURNING id""",
-            [work["title"], work["title"] if english else None, work["published_year"], work["pages"],
-             work["cover_url"], work["ol_key"], work["genre"]],
+            [work["title_es"] or work["title"], work["title_en"], work["complete"], work["published_year"],
+             work["pages"], work["cover_url"], work["ol_key"], work["genre"]],
         ).fetchone()
         if row is None:          # lo creó otra visita: lo buscamos
             ids[work["ol_key"]] = conn.execute("SELECT id FROM books WHERE ol_key = %s", [work["ol_key"]]).fetchone()["id"]

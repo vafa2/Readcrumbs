@@ -66,10 +66,8 @@ book_features (migración 006).
 import logging
 import math
 import queue
-import re
 import threading
 import time
-import unicodedata
 from datetime import date
 
 import psycopg
@@ -511,15 +509,10 @@ def _dot(a: dict[str, float], b: dict[str, float]) -> float:
     return sum(x * b[f] for f, x in a.items() if f in b)
 
 
-def title_key(title: str | None) -> str:
-    """
-    El título "en bruto", para saber si dos libros son el mismo aunque
-    estén escritos distinto: sin tildes, sin mayúsculas, sin signos y sin
-    subtítulo. "Kafka en la orilla: Novela" → "kafka en la orilla".
-    """
-    text = unicodedata.normalize("NFKD", (title or "").split(":")[0].lower())
-    text = "".join(c for c in text if not unicodedata.combining(c))
-    return re.sub(r"[^a-z0-9]+", " ", text).strip()
+# El título "en bruto" ("Kafka en la orilla: Novela" → "kafka en la orilla"),
+# para saber si dos libros son el mismo. Vive en openlibrary.py porque
+# también lo usan las listas de Inicio.
+title_key = openlibrary.title_key
 
 
 def build_profile(conn: Connection, user_id: int) -> dict:
@@ -663,20 +656,31 @@ def _use_search(conn: Connection, path: str, params: dict, lang: str) -> tuple[l
     # Se importa aquí dentro porque routes/trending.py importa este archivo.
     from .routes.trending import save_works
 
-    saved = openlibrary.saved_json(path, params)
-    if saved is None or time.time() - saved[0] > PERSONAL_MAX_AGE:
-        _enqueue(f"busqueda {params['q']} {lang}", lambda: openlibrary.refresh(path, params))
+    # La misma búsqueda en el otro idioma de la app: con las dos sabemos
+    # el título de cada libro en español y en inglés (ver openlibrary._get_pair).
+    other_params = {**params, "lang": openlibrary.other_language(lang)}
+    saved = other = None
+    for p in (params, other_params):
+        copy = openlibrary.saved_json(path, p)
+        if copy is None or time.time() - copy[0] > PERSONAL_MAX_AGE:
+            _enqueue(f"busqueda {p['q']} {p['lang']}", lambda p=p: openlibrary.refresh(path, p))
+        if p is params:
+            saved = copy
+        else:
+            other = copy
     if saved is None:
         return [], True
     # Fuera las obras que casi nadie ha leído: suelen ser ediciones
     # repetidas, en otro idioma, o revistas donde sale el autor.
     # Y las que no tienen ninguna edición en español ni en inglés (no las
-    # podrías leer, y su título saldría en otro idioma).
-    works = [w for w in openlibrary.clean_works(saved[1].get("docs") or [], lang)
+    # podrías leer, y su título saldría en otro idioma): eso ya lo hace
+    # clean_works, que también quita los estuches y los repetidos.
+    works = [w for w in openlibrary.clean_works(saved[1].get("docs") or [], lang,
+                                                other[1].get("docs") or [] if other else None)
              if w["read"] + w["want"] + w["reading_now"] >= MIN_READERS
              and (not w["languages"] or {"spa", "eng"} & set(w["languages"]))]
     ids = save_works(conn, works)
-    return [ids[w["ol_key"]] for w in works if w["ol_key"] in ids], False
+    return [ids[w["ol_key"]] for w in works if w["ol_key"] in ids], other is None
 
 
 def _warm_up(conn: Connection, user_id: int, profile: dict, lang: str) -> bool:
@@ -800,6 +804,38 @@ def _readers(conn: Connection, user_id: int, book_ids: list[int]) -> dict[int, d
     return result
 
 
+def showable(conn: Connection, book_ids: list[int]) -> set[int]:
+    """
+    De estos libros, los que se pueden recomendar sin miedo a que salgan
+    con el título en otro idioma: los que ya tienen sus títulos en español
+    e inglés elegidos (titles_checked, ver la migración 007), los que no
+    vienen de Open Library, los que están en la biblioteca de alguien y
+    los que te ha recomendado un amigo. Los demás entraron antes de que
+    eligiéramos los títulos así; se arreglan solos en cuanto vuelven a
+    salir en una lista de Open Library.
+    """
+    if not book_ids:
+        return set()
+    return {r["id"] for r in conn.execute(
+        """SELECT b.id FROM books b
+           WHERE b.id = ANY(%s)
+             AND (b.ol_key IS NULL OR b.titles_checked
+                  OR EXISTS (SELECT 1 FROM user_books ub WHERE ub.book_id = b.id)
+                  OR EXISTS (SELECT 1 FROM recommendations r WHERE r.book_id = b.id))""",
+        [list(book_ids)],
+    ).fetchall()}
+
+
+def _same_book_keys(card: dict) -> set[tuple[str, str]]:
+    """
+    Para no recomendar dos veces el mismo libro con títulos distintos (por
+    ejemplo, dos fichas de Open Library para la misma obra): sus títulos
+    en los dos idiomas, cada uno con su autor.
+    """
+    author = title_key((card.get("authors") or "").split(",")[0])
+    return {(title_key(x), author) for x in (card["title"], card.get("title_en")) if x and title_key(x)}
+
+
 def recommend(conn: Connection, user_id: int, profile: dict, *, mood: str | None = None,
               short: bool = False, limit: int = 40, min_similarity: float | None = None) -> list[dict]:
     """
@@ -824,19 +860,20 @@ def recommend(conn: Connection, user_id: int, profile: dict, *, mood: str | None
         "SELECT b.id, b.ol_key, f.ol_work FROM books b LEFT JOIN book_features f ON f.book_id = b.id WHERE b.id = ANY(%s)", [ids]
     ).fetchall()}
     cards = book_cards(conn, ids)
+    allowed = showable(conn, ids)
     norm = profile["norm"] or 1.0
 
     scored = []
     for book_id in ids:
         card = cards.get(book_id)
-        if card is None:
+        if card is None or book_id not in allowed:
             continue
         # ¿Es otra edición de un libro que ya tienes? (mismo libro en Open Library o mismo título)
         if any(k in profile["owned_keys"] for k in ol_keys.get(book_id, ()) if k):
             continue
         if {title_key(card["title"]), title_key(card.get("title_en"))} & profile["owned_titles"]:
             continue
-        if is_bundle(card["title"]):
+        if is_bundle(card["title"]) or is_bundle(card.get("title_en")):
             continue                      # un estuche o una trilogía entera, no un libro
 
         vector = vectors.get(book_id, {})
@@ -885,16 +922,20 @@ def recommend(conn: Connection, user_id: int, profile: dict, *, mood: str | None
             "_recommended_by": recommended.get(book_id),
         })
     scored.sort(key=lambda s: (-s["score"], s["book"]["title"]))
-    return scored[:limit]
+    # El mismo libro dos veces (dos fichas de la misma obra): nos quedamos
+    # con el que tiene más puntos, que va primero.
+    unique, seen = [], set()
+    for item in scored:
+        keys = _same_book_keys(item["book"])
+        if keys & seen:
+            continue
+        seen |= keys
+        unique.append(item)
+    return unique[:limit]
 
 
-BUNDLE = re.compile(r"\b(box(ed)? set|trilog(y|ía)|saga completa|collection|colecci[oó]n|omnibus|estuche"
-                    r"|books? \d+ ?[-–&] ?\d+|libros? \d+ ?[-–y] ?\d+|1 ?[-–] ?\d+)\b|\(series\)", re.IGNORECASE)
-
-
-def is_bundle(title: str) -> bool:
-    """¿Es un pack ("The Hunger Games Trilogy", "Books 1-3", "Estuche...") y no un libro suelto?"""
-    return bool(BUNDLE.search(title or ""))
+# Los estuches y packs ("Libro 1 / Libro 2", "Box Set"...): ver openlibrary.py.
+is_bundle = openlibrary.is_bundle
 
 
 def diversify(items: list[dict], per_author: int = 1) -> list[dict]:
@@ -1124,6 +1165,7 @@ def from_authors(conn: Connection, profile: dict, lang: str) -> tuple[list[dict]
 
     all_ids = [b for _, ids in per_author for b in ids]
     cards = book_cards(conn, all_ids)
+    allowed = showable(conn, all_ids)
     ol_keys = {r["id"]: (r["ol_key"], r["ol_work"]) for r in conn.execute(
         "SELECT b.id, b.ol_key, f.ol_work FROM books b LEFT JOIN book_features f ON f.book_id = b.id WHERE b.id = ANY(%s)",
         [all_ids],
@@ -1131,7 +1173,9 @@ def from_authors(conn: Connection, profile: dict, lang: str) -> tuple[list[dict]
 
     def wanted(book_id: int, seen_titles: set[str]) -> bool:
         card = cards.get(book_id)
-        if card is None or book_id in profile["owned"] or is_bundle(card["title"]):
+        if card is None or book_id in profile["owned"] or book_id not in allowed:
+            return False
+        if is_bundle(card["title"]) or is_bundle(card.get("title_en")):
             return False
         if any(k in profile["owned_keys"] for k in ol_keys.get(book_id, ()) if k):
             return False

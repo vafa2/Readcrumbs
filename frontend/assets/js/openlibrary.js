@@ -14,26 +14,100 @@
 import { catalogo } from "./api.js";
 import { idioma } from "./i18n.js";
 
-const CAMPOS = "key,title,author_name,first_publish_year,number_of_pages_median,cover_i,isbn,subject";
+// "editions..." nos da la mejor edición de cada obra en el idioma que
+// pidamos (lang=es o lang=en): de ahí sacamos el título en ese idioma.
+const CAMPOS = "key,title,author_name,first_publish_year,number_of_pages_median,cover_i,isbn,subject,"
+  + "editions,editions.title,editions.language,editions.cover_i";
 
-async function buscarDocs(parametros, signal) {
+async function pedirDocs(parametros, signal) {
   const url = new URL("https://openlibrary.org/search.json");
   for (const [clave, valor] of Object.entries(parametros)) url.searchParams.set(clave, valor);
   url.searchParams.set("fields", CAMPOS);
   const respuesta = await fetch(url, { signal });
   if (!respuesta.ok) throw new Error("Open Library no responde");
   const datos = await respuesta.json();
-  return (datos.docs || []).filter((d) => d.title).map(aLibro);
+  return datos.docs || [];
+}
+
+// Hacemos la misma búsqueda en español y en inglés, a la vez: Open Library
+// guarda cada libro como una "obra" con ediciones en muchos idiomas, y así
+// sabemos su título en los dos (igual que hace el servidor en Inicio y
+// Para ti, ver clean_works en backend/app/openlibrary.py). Si un libro no
+// tiene edición ni en español ni en inglés, no sale: su título estaría en
+// francés, en alemán... Tampoco salen los estuches de varios libros.
+async function buscarDocs(parametros, signal) {
+  const [es, en] = await Promise.all([
+    pedirDocs({ ...parametros, lang: "es" }, signal),
+    pedirDocs({ ...parametros, lang: "en" }, signal).catch(() => null),
+  ]);
+  const enIngles = new Map((en || []).map((d) => [d.key, d]));
+  const vistos = new Set();
+  const libros = [];
+  for (const doc of es) {
+    if (!doc.title || esEstuche(doc.title)) continue;
+    const espanol = tituloDeEdicion(doc, "spa");
+    const ingles = tituloDeEdicion(enIngles.get(doc.key), "eng", doc.title);
+    // Sin la búsqueda en inglés (si ha fallado) no lo sabemos: usamos el de la obra.
+    const tituloEn = ingles.titulo || (en ? null : doc.title);
+    const tituloEs = espanol.titulo || tituloEn;
+    if (!tituloEs) continue;
+    const titulo = idioma === "en" ? (tituloEn || tituloEs) : tituloEs;
+    if (esEstuche(titulo)) continue;
+    // El mismo libro dos veces (dos fichas de la misma obra): solo el primero.
+    const autor = normal((doc.author_name || [])[0] || "");
+    const claves = [tituloEs, tituloEn].filter(Boolean).map((x) => normal(x.split(":")[0]) + "|" + autor);
+    if (claves.some((c) => vistos.has(c))) continue;
+    claves.forEach((c) => vistos.add(c));
+    const portada = (idioma === "en" ? ingles.portada || espanol.portada : espanol.portada || ingles.portada) || doc.cover_i;
+    libros.push(aLibro({ ...doc, cover_i: portada }, titulo, tituloEs, tituloEn));
+  }
+  return libros;
 }
 
 // Buscar por título, autor o ambas cosas.
-export const buscar = (texto, signal) => buscarDocs({ q: texto, limit: "10", lang: idioma }, signal);
+export const buscar = (texto, signal) => buscarDocs({ q: texto, limit: "10" }, signal);
 
 // Buscar por ISBN (el número del código de barras).
 export const porIsbn = (isbn, signal) => buscarDocs({ isbn, limit: "3" }, signal);
 
 // Las obras mejor valoradas de un autor.
-export const porAutor = (nombre, signal) => buscarDocs({ author: nombre, sort: "rating", limit: "12", lang: idioma }, signal);
+export const porAutor = (nombre, signal) => buscarDocs({ author: nombre, sort: "rating", limit: "12" }, signal);
+
+// El título de la edición de una obra en ese idioma ("spa" o "eng"), con
+// su portada, si Open Library la tiene y parece el mismo libro (no una
+// guía, de largo parecido y con los mismos números). Si la edición es de
+// ese idioma pero su título no pasa la prueba, el de la obra.
+const NO_ES_EL_LIBRO = /\b(gu[ií]a|resumen|an[aá]lisis|cuaderno|summary|workbook|study)\b/i;
+
+function tituloDeEdicion(doc, lengua) {
+  const edicion = doc?.editions?.docs?.[0];
+  if (!edicion || !(edicion.language || []).includes(lengua)) return { titulo: null, portada: null };
+  const titulo = (edicion.title || "").trim();
+  const numeros = (x) => (x.match(/\d+/g) || []).join(",");
+  const proporcion = titulo.length / doc.title.length;
+  if (titulo && !NO_ES_EL_LIBRO.test(titulo) && proporcion >= 0.5 && proporcion <= 2 && numeros(titulo) === numeros(doc.title)) {
+    return { titulo, portada: edicion.cover_i || null };
+  }
+  return { titulo: doc.title, portada: null };
+}
+
+// Estuches y packs: "Libro 1 / Libro 2", "Box Set", "Trilogy", "Books 1-3"...
+// La misma lista que is_bundle en backend/app/openlibrary.py.
+const ESTUCHE = new RegExp(
+  "\\s/\\s"
+  + "|\\b(box(ed)?[ -]?sets?|boxset|slipcase|gift set|set of \\d+|trilog(y|ía|ia)|tetralog(y|ía|ia)"
+  + "|saga completa|obra completa|complete (series|saga|set|collection)|collection|colecci[oó]n"
+  + "|omnibus|estuche|bundle)\\b"
+  + "|\\b(books?|libros?|vol(ume)?s?\\.?|tomos?|novels?|novelas?) ?#?\\d+ ?(-|–|&|y|and|to|a) ?#?\\d+\\b"
+  + "|\\b\\d+ ?[-–] ?\\d+\\)|\\b1 ?[-–] ?[2-9]\\b"
+  + "|\\b\\d+[- ]in[- ](1|one)\\b|\\b\\d+ (books|libros|novels|novelas)\\b"
+  + "|\\(series\\)",
+  "i",
+);
+export const esEstuche = (titulo) => ESTUCHE.test(titulo || "");
+
+// Sin tildes, sin mayúsculas y sin signos: "Kafka en la orilla" = "kafka en la orilla".
+const normal = (texto) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
 // La sinopsis de una obra (si Open Library la tiene). Unas veces llega
 // como texto y otras como { value: "texto" }.
@@ -82,9 +156,11 @@ export async function enOpenLibrary(olKey, signal) {
   return { nota: doc.ratings_average, notas: doc.ratings_count, leyendo: doc.currently_reading_count || 0 };
 }
 
-function aLibro(doc) {
+function aLibro(doc, titulo, tituloEs, tituloEn) {
   return {
-    title: doc.title,
+    title: titulo,             // el que se ve, en el idioma de la app
+    title_es: tituloEs,        // en español (o en inglés, si no hay)
+    title_en: tituloEn,        // en inglés (null si no hay)
     authors: (doc.author_name || []).slice(0, 3),
     published_year: doc.first_publish_year || null,
     pages: doc.number_of_pages_median || null,

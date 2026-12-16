@@ -92,9 +92,10 @@ def create_book(book: BookCreate, user: dict = Depends(current_user), conn: Conn
 
     if book_id is None:
         book_id = conn.execute(
-            """INSERT INTO books (title, published_year, pages, isbn, cover_url, ol_key, genre)
-               VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id""",
-            [book.title.strip(), book.published_year, book.pages, book.isbn, cover, book.ol_key, genre],
+            """INSERT INTO books (title, title_en, published_year, pages, isbn, cover_url, ol_key, genre)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id""",
+            [book.title.strip(), (book.title_en or "").strip() or None, book.published_year, book.pages,
+             book.isbn, cover, book.ol_key, genre],
         ).fetchone()["id"]
         # RETURNING id: Postgres nos devuelve el id que acaba de generar.
         for name in _clean(book.authors):
